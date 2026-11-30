@@ -35,6 +35,10 @@ async def _set_step(job_id: str | None, step: str, **fields):
                                        {"$set": {f"steps.$.{k}": v for k, v in fields.items()}})
 
 
+async def skip_step(job_id: str | None, step: str) -> None:
+    await _set_step(job_id, step, status="fallback", source="template", elapsed_ms=0)
+
+
 async def fail_job(job_id: str | None, error: str):
     if job_id:
         await get_db().jobs.update_one({"_id": ObjectId(job_id)}, {"$set": {"status": "error", "error": error}})

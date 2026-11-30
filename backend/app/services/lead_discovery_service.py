@@ -1,0 +1,116 @@
+"""Lead finder agent job: queries -> search -> read contact pages -> LLM judgement checked against the page text."""
+import re
+
+from app.core.db import get_db
+from app.core.serialize import public_product
+from app.models.lead import DiscoverIn, Judged, QualifyOut, QueriesOut
+from app.services import agent_steps
+from app.services import lead_search_service as ls
+from app.services.llm_service import generate_json
+from app.services.scoring import _SECTOR_KW
+
+STEPS = ["queries", "search", "read_sites", "qualify"]
+CONTACT_PATHS = ("/contact", "/kontakt", "/impressum", "/contact-us")
+MAX_CANDIDATES = 12
+TEXT_CAP = 12000
+
+
+def fallback_queries(product: dict, sector: str | None, country_name: str, buyer_type: str) -> list[str]:
+    words = _SECTOR_KW.get(sector or "", [])[:3] or [product.get("name_tr", "")]
+    return [f"{w} {buyer_type} {country_name}" for w in words]
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip().casefold()
+
+
+def verify(j: Judged, text: str) -> bool:
+    return bool(j.evidence.strip()) and _norm(j.evidence) in _norm(text)
+
+
+def build_candidates(results: list[dict], judged: dict[str, Judged], country: str) -> list[dict]:
+    out = []
+    for r in results:
+        j = judged.get(r["url"])
+        ok = bool(j) and verify(j, r["text"])
+        if ok and not j.is_buyer:
+            continue
+        out.append({
+            "company_name": j.company_name if ok else r["title"][:200],
+            "website": f"https://{r['domain']}", "domain": r["domain"], "source_url": r["url"],
+            "country": country.upper(), "buyer_type": j.buyer_type if ok else None,
+            "fit_reason": j.fit_reason if ok else "", "evidence": j.evidence if ok else "", "verified": ok,
+            "email": next(iter(ls.role_emails(r["text"], r["domain"])), ""), "lead_id": None})
+    out.sort(key=lambda c: (c["verified"], bool(c["email"])), reverse=True)  # stable: search order otherwise
+    return out[:MAX_CANDIDATES]
+
+
+async def _known_domains(company_id: str) -> set[str]:
+    known = set()
+    async for lead in get_db().leads.find({"company_id": company_id}, {"website": 1, "email": 1}):
+        known.add(ls.domain_of(lead.get("website") or ""))
+        known.add((lead.get("email") or "").rpartition("@")[2].lower())
+    return known - {""}
+
+
+async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, ui: str) -> dict:
+    cid, pub, country = str(company["_id"]), public_product(product), body.country.upper()
+    pfields = {k: pub.get(k) for k in ("name_tr", "description_tr", "material_or_ingredients", "unit")}
+    sector = company.get("sector")
+    base = {"queries": [], "country": country, "buyer_type": body.buyer_type}
+
+    def done(candidates, reason):
+        return {**base, "candidates": candidates, "reason": reason}
+
+    async def skip(*steps):
+        for s in steps:
+            await agent_steps.skip_step(job_id, s)
+
+    async def qcall(t):
+        return (await generate_json(
+            "lead_queries", {"product": pfields, "sector": sector or "", "country_code": country,
+                             "country_name": body.country_name, "buyer_type": body.buyer_type},
+            QueriesOut, run_type="lead_queries", company_id=cid, timeout=t)).queries
+
+    queries, _ = await agent_steps.run_ai_step(
+        job_id, "queries", company, qcall,
+        lambda: fallback_queries(product, sector, body.country_name, body.buyer_type))
+    base["queries"] = queries
+
+    async def scall(t):
+        return await ls.search(queries, company_id=cid)
+
+    results, _ = await agent_steps.run_ai_step(
+        job_id, "search", company, scall, lambda: None,
+        agent_steps.cache_key("lead_search", ui, product["_id"], country, body.buyer_type))
+    if results is None:
+        await skip("read_sites", "qualify")
+        return done([], "search_unavailable")
+    known = await _known_domains(cid)
+    results = [r for r in results if r["domain"] not in known][:MAX_CANDIDATES]
+    if not results:
+        await skip("read_sites", "qualify")
+        return done([], "no_results")
+
+    async def rcall(t):
+        need = [r for r in results if not ls.role_emails(r["text"], r["domain"])]
+        urls = {r["domain"]: [f"https://{r['domain']}{p}" for p in CONTACT_PATHS] for r in need}
+        pages = await ls.extract([u for us in urls.values() for u in us], company_id=cid) if urls else {}
+        return [{**r, "text": (r["text"] + "\n" + "\n".join(pages.get(u, "") for u in urls.get(r["domain"], [])))
+                 [:TEXT_CAP]} for r in results]
+
+    results, _ = await agent_steps.run_ai_step(job_id, "read_sites", company, rcall, lambda: results)
+
+    async def jcall(t):
+        pages = [{"url": r["url"], "title": r["title"], "text": r["text"][:3000]} for r in results]
+        return await generate_json(
+            "lead_qualify", {"product": pfields, "buyer_type": body.buyer_type, "ui_language": ui, "pages": pages},
+            QualifyOut, run_type="lead_qualify", company_id=cid, timeout=t)
+
+    out, _ = await agent_steps.run_ai_step(
+        job_id, "qualify", company, jcall, lambda: {},
+        agent_steps.cache_key("lead_qualify", ui, product["_id"], country, body.buyer_type),
+        QualifyOut.model_validate)
+    judged = {j.url: j for j in out.candidates} if out else {}
+    candidates = build_candidates(results, judged, country)
+    return done(candidates, None if candidates else "no_results")

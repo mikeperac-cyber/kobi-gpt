@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 STATUSES = ["new", "draft_ready", "sent", "replied", "quoted", "won", "lost", "do_not_contact"]
 PATCHABLE = {"new", "won", "lost", "do_not_contact"}  # the rest are set by the outreach flow
@@ -36,3 +36,35 @@ class StatusIn(BaseModel):
     # required when status == "won": what the producer says the deal was worth (self-reported, never converted)
     deal_value: float | None = Field(default=None, gt=0, le=1_000_000_000, allow_inf_nan=False)
     deal_currency: Literal["EUR", "USD", "TRY"] | None = None
+
+
+BUYER_TYPES = ["importer", "distributor", "wholesaler", "retailer"]
+
+
+class DiscoverIn(BaseModel):
+    product_id: str
+    country: str = Field(pattern=r"^[A-Za-z]{2}$")
+    country_name: str = Field(min_length=1, max_length=60)
+    buyer_type: Literal[*BUYER_TYPES]  # type: ignore[valid-type]
+
+    @field_validator("country_name", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+
+class QueriesOut(BaseModel):
+    queries: list[Annotated[str, Field(max_length=120)]] = Field(min_length=1, max_length=3)
+
+
+class Judged(BaseModel):
+    url: str
+    company_name: str = Field(max_length=200)
+    is_buyer: bool
+    buyer_type: Literal[*BUYER_TYPES, "manufacturer", "other"]  # type: ignore[valid-type]
+    fit_reason: str = Field(max_length=300)
+    evidence: str = Field(max_length=300)
+
+
+class QualifyOut(BaseModel):
+    candidates: list[Judged]

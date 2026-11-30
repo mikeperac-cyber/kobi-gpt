@@ -1,12 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SCRIPT, fmt } from '../demo/script'
 import type { StepView } from './AgentSteps'
-
-type Watch = { acc: number; start: number | null }
-type Ctx = { open: boolean; steps: StepView[]; report(s: StepView[]): void; watch: Watch; setWatch(w: Watch): void }
-const DemoGuideContext = createContext<Ctx>({ open: false, steps: [], report: () => {}, watch: { acc: 0, start: null }, setWatch: () => {} })
-export const useDemoGuide = () => useContext(DemoGuideContext)
+import { DemoGuideContext, useDemoGuide, type Watch } from './demoGuideContext'
 
 const WKEY = 'demoGuideWatch'
 const readWatch = (): Watch => { try { const w = JSON.parse(sessionStorage.getItem(WKEY) ?? ''); return { acc: Number(w.acc) || 0, start: w.start ? Number(w.start) : null } } catch { return { acc: 0, start: null } } }
@@ -48,14 +44,15 @@ function Panel({ onClose }: { onClose(): void }) {
   const { steps, watch, setWatch } = useDemoGuide()
   const [idx, setIdx] = useState(readStep)
   const [min, setMin] = useState(false)
-  const [, tick] = useState(0)
+  const [now, setNow] = useState(Date.now)
   const run = watch.start !== null
   useEffect(() => {
     if (!run) return
-    const id = window.setInterval(() => tick((n) => n + 1), 1000)
+    const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
   }, [run])
-  const secs = Math.floor((watch.acc + (watch.start !== null ? Date.now() - watch.start : 0)) / 1000)
+  // now can lag start by one tick right after Start; clamp so the timer never shows negative
+  const secs = Math.floor((watch.acc + (watch.start !== null ? Math.max(0, now - watch.start) : 0)) / 1000)
   const go = (n: number) => {
     setIdx(n)
     try { sessionStorage.setItem(KEY, String(n)) } catch { /* private mode */ }

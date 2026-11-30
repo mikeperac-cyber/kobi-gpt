@@ -27,6 +27,7 @@ async def ensure_indexes(db) -> None:
     await db.users.create_index("email", unique=True)
     await db.companies.create_index("owner_id", unique=True)
     await db.storefronts.create_index("slug", unique=True)
+    await db.storefront_stats.create_index([("storefront_id", 1), ("week", 1)], unique=True)
     await db.storefronts.create_index([("company_id", 1), ("country", 1)], unique=True)
     await db.classifications.create_index("product_id", unique=True)
     await db.leads.create_index([("company_id", 1), ("created_at", -1)])

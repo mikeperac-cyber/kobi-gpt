@@ -9,6 +9,8 @@ import PublicBoundary from './storefront/PublicBoundary'
 
 // Buyer-facing routes load a separate chunk with no producer i18n/auth.
 const isPublic = location.pathname.startsWith('/s/')
+// Installable producer app ("Ana ekrana ekle"); buyers on a storefront are never offered the producer app.
+if (!isPublic) document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: '/manifest.webmanifest' }))
 const PublicApp = lazy(() => import('./PublicApp'))
 const ProducerRoot = lazy(() => import('./ProducerRoot'))
 

@@ -1,3 +1,4 @@
+from bson import ObjectId
 import pytest
 from conftest import onboarding_payload
 from helpers import assert_no_floor
@@ -68,6 +69,7 @@ SWEEP = {
     ("POST", "/api/quotes/{quote_id}/approve"): None,
     ("POST", "/api/quotes/{quote_id}/reject"): _QUOTE_REJECT,
     ("GET", "/api/quotes/{quote_id}/pdf"): None,
+    ("GET", "/api/quotes/{quote_id}/documents/{kind}"): None,
     ("PATCH", "/api/compliance/reports/{report_id}/items/{rule_id}"): {"done": True},
     ("POST", "/api/compliance/reports/{report_id}/next-steps"): None,
     ("GET", "/api/compliance/reports/{report_id}/pdf"): None,
@@ -130,6 +132,9 @@ async def test_ownership_all_routes(producer, db, fake_llm, tmp_path):
     q = await a["client"].post("/api/quotes", json=bodies["quote_in"])  # a real quote, so the owner's PDF/GET succeed
     assert q.status_code == 201, q.text
     ids["quote_id"] = q.json()["id"]
+    ids["kind"] = "proforma"
+    # trade documents exist only for approved quotes; set it directly so the lead stays "new" for the final check
+    await db.quotes.update_one({"_id": ObjectId(ids["quote_id"])}, {"$set": {"status": "sent"}})
 
     def sub(x):
         return x.format(**ids) if isinstance(x, str) else {k: sub(v) for k, v in x.items()} if isinstance(x, dict) else x

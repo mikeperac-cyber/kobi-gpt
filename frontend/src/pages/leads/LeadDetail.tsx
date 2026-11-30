@@ -16,12 +16,14 @@ import ReplyAssistant from './ReplyAssistant'
 import SampleTask from './SampleTask'
 import ScoreBreakdown from './ScoreBreakdown'
 import type { Lead, Message } from './types'
+import type { Quote } from '../quotes/types'
 
 export default function LeadDetail() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
   const [lead, setLead] = useState<Lead | null>(null)
   const [msgs, setMsgs] = useState<Message[]>([])
+  const [sent, setSent] = useState<Quote[]>([])
   const [draft, setDraft] = useState<Message | null>(null)
   const [deal, setDeal] = useState({ amount: '', currency: 'EUR' })
   const [confirm, setConfirm] = useState<'won' | 'lost' | 'do_not_contact' | null>(null)
@@ -34,8 +36,8 @@ export default function LeadDetail() {
 
   const load = useCallback(async () => {
     try {
-      const [l, m] = await Promise.all([api<Lead>(`/api/leads/${id}`), api<Message[]>(`/api/leads/${id}/messages`)])
-      setLead(l); setMsgs(m)
+      const [l, m, q] = await Promise.all([api<Lead>(`/api/leads/${id}`), api<Message[]>(`/api/leads/${id}/messages`), api<Quote[]>('/api/quotes')])
+      setLead(l); setMsgs(m); setSent(q.filter((x) => x.lead_id === id && x.status === 'sent'))
     } catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
   }, [id, t])
   useEffect(() => { void load() }, [load])
@@ -111,6 +113,25 @@ export default function LeadDetail() {
       {sample && <SampleTask lead={id} onClose={() => setSample(false)} />}
 
       <ReplyAssistant lead={id} blocked={blocked} onResult={load} onEditDraft={setDraft} />
+
+      {sent.length > 0 && (
+        <Card className="space-y-3">
+          <h2 className="text-lg font-semibold">{t('quotes.docs.title')}</h2>
+          <p className="text-sm text-slate-700">{t('quotes.docs.hint')}</p>
+          <ul className="space-y-2">
+            {sent.map((q) => (
+              <li key={q.id} className="border border-slate-200 rounded-md p-3 space-y-2">
+                <p className="text-sm font-semibold">{t('quotes.docs.quote', { date: formatDate(q.created_at), total: formatMoney(q.total, q.currency) })}</p>
+                <div className="flex flex-wrap gap-2">
+                  {(['proforma', 'packing'] as const).map((k) => (
+                    <a key={k} href={`/api/quotes/${q.id}/documents/${k}`} className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold border border-slate-300 bg-white">{t(`quotes.docs.${k}`)}</a>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="space-y-3">
         <h2 className="text-lg font-semibold">{t('leads.detail.history')}</h2>

@@ -7,3 +7,7 @@ dist/
 uploads/*
 !uploads/.gitkeep
 .playwright-mcp/
+
+# Playwright
+test-results/
+playwright-report/

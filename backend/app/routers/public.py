@@ -13,6 +13,8 @@ from app.core.db import get_db
 from app.core.ratelimit import RateLimiter
 from app.core.text import EMAIL as _EMAIL
 from app.core.clock import tr_today
+from app.core.security import current_user
+from app.services import analytics_service
 from app.services.scoring import score_for_company
 from app.services.verification_service import public_trust
 
@@ -65,10 +67,21 @@ async def _company(doc: dict) -> dict:
     return await get_db().companies.find_one({"_id": ObjectId(doc["company_id"])}) or {}
 
 
+async def _is_owner(request: Request, co: dict) -> bool:
+    if not request.cookies:
+        return False
+    try:
+        return str((await current_user(request))["_id"]) == co.get("owner_id")
+    except HTTPException:
+        return False
+
+
 @router.get("/storefronts/{slug}")
-async def get_storefront(slug: str):
+async def get_storefront(slug: str, request: Request):
     doc = await _published(slug)
     co, cfg = await _company(doc), doc["site_config"]
+    if not analytics_service.is_bot(request.headers.get("user-agent")) and not await _is_owner(request, co):
+        await analytics_service.record_view(get_db(), str(doc["_id"]))
     contact = co.get("contact") or {}
     pub_contact = {k: contact.get(k) for k in ("phone", "email", "website")}
     return {  # explicit allow-list: never serialize the raw docs

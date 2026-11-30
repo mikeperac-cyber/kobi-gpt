@@ -99,7 +99,7 @@ export default function CompanyFields({ value: v, onChange, errs }: { value: Com
         </Select>
       </Field>
       <Field label={t('company.description')} hint={t('company.descriptionHint')} error={errs.description_tr}>
-        <Textarea value={v.description_tr} onChange={(e) => set('description_tr', e.target.value)} />
+        <Textarea voice value={v.description_tr} onChange={(e) => set('description_tr', e.target.value)} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('company.founded')} error={errs.founded_year}><Input inputMode="numeric" {...txt('founded_year')} /></Field>

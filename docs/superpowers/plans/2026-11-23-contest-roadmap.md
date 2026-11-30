@@ -7,12 +7,12 @@ Goal: win a live 3-minute jury demo (TÜBİTAK / competition) with a product tha
 | M0 | **Live AI** (no code) | Real German copy, green ✓ on every AI step | An LLM API key in `.env`; one rehearsal per demo company to fill `demo_cache`; prompt tweaks where copy reads stiff | — |
 | M1 | **Jury moment** | A judge scans the QR, opens the German shop on their phone, sends a request; a toast pops on the presenter screen within seconds | A public URL (deploy per `docs/RUNNING.md` §11) or the LAN fallback | `2026-11-23-m1-jury-moment.md` |
 | M2 | **Photo-first products** | Owner photographs a product; AI drafts name, material, description; owner confirms | **Licensed real product photos** for the 3 demo companies (we must not scrape or invent them) | later |
-| M3 | **Premium storefront** | One polished mobile-first template, certificate trust badges, fast responsive images, Lighthouse mobile ≥ 90, accessibility pass | Brand colours/logo choices | later |
+| M3 | **Premium storefront** | One polished mobile-first template, certificate trust badges, fast responsive images, Lighthouse mobile ≥ 90, accessibility pass | Brand colours/logo choices | done 2026-11-27 |
 | M4 | **Credibility** | Closing "time to first buyer" impact screen; ~10 real, source-linked EU rules for pistachios | **Expert sign-off** on every rule (gümrük müşaviri / İhracatçı Birliği) before it is seeded as verified | later |
-| M5 | **Voice-first + installable** | Dictation on every free-text field; producers can "Add to home screen" (PWA) | — | later |
-| M6 | **Buyer-language document pack** | Proforma invoice + packing list as German/English PDFs from a quote | — | later |
+| M5 | **Voice-first + installable** | Dictation on every free-text field; producers can "Add to home screen" (PWA) | — | done 2026-11-27 |
+| M6 | **Buyer-language document pack** | Proforma invoice + packing list as German/English PDFs from a quote | — | done 2026-11-27 |
 | M7 | **Second market (NL)** | Market switch DE → NL storefront + checklist | Sourced, expert-checked NL rules (else skip; principle 2) | later |
-| M8 | **Storefront analytics** | Views and RFQ conversion per week, no cookies, no third-party tracker | — | later |
+| M8 | **Storefront analytics** | Views and RFQ conversion per week, no cookies, no third-party tracker | — | done 2026-11-27 |
 
 ## Monetization and legitimacy (added 2026-11-24)
 

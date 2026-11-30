@@ -107,7 +107,7 @@ export default function ProductForm({ value: v, onChange, mode, errs = {} }: {
       </div>
       <Field label={label('name_tr', t('products.name'))} error={errs.name_tr}><Input required {...bind('name_tr')} /></Field>
       <Field label={label('description_tr', t('products.description'))} hint={t('products.descriptionHint')} error={errs.description_tr}>
-        <Textarea {...bind('description_tr')} />
+        <Textarea voice {...bind('description_tr')} />
       </Field>
       <Field label={label('material_or_ingredients', t('products.material'))} hint={t('products.materialHint')} error={errs.material_or_ingredients}><Input {...bind('material_or_ingredients')} /></Field>
       <div className="grid grid-cols-2 gap-3">

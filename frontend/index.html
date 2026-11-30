@@ -3,8 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0B1F3A" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KOBİ-GPT</title>
+    <script>
+      // Buyer storefront: start the data request now instead of after the JS chunks (the hero photo, the LCP, waits on it).
+      var sfm = location.pathname.match(/^\/s\/([^/]+)\/?$/)
+      if (sfm) {
+        window.__sfEarly = { slug: decodeURIComponent(sfm[1]), res: fetch('/api/public/storefronts/' + sfm[1]) }
+        // Same rule as StorefrontView's heroPhoto: warm the cache so the <img> finds it already downloading.
+        window.__sfEarly.res.then(function (r) { return r.ok && r.clone().json() }).then(function (d) {
+          var lang = /[?&]lang=en(&|$)/.test(location.search) ? 'en' : 'de'
+          var ps = (d && d.site_config && d.site_config[lang] && d.site_config[lang].products) || []
+          for (var i = 0; i < ps.length; i++) if (ps[i].photos && ps[i].photos[0]) {
+            var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = ps[i].photos[0]; l.fetchPriority = 'high'
+            document.head.appendChild(l); break
+          }
+        }).catch(function () {})
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

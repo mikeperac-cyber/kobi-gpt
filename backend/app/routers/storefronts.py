@@ -11,7 +11,7 @@ from app.core.db import get_db
 from app.core.security import current_company, current_user
 from app.core.serialize import to_json
 from app.models.storefront import IntakeIn, RegenIn, SiteConfig, SiteConfigIn
-from app.services import agent_steps, storefront_service as sf
+from app.services import agent_steps, analytics_service, storefront_service as sf
 
 router = APIRouter(prefix="/storefronts")
 
@@ -50,6 +50,12 @@ async def get_mine(company: dict = Depends(current_company)):
     cfg = SiteConfig.model_validate(doc["site_config"])
     sf.refresh_checks(cfg)  # stored docs from before the checklist have no blockers
     return to_json({**doc, "site_config": cfg.model_dump()})
+
+
+@router.get("/mine/analytics")
+async def analytics(company: dict = Depends(current_company)):
+    doc = await _mine(company)
+    return {"weeks": await analytics_service.weekly(get_db(), str(doc["_id"]), str(company["_id"]))}
 
 
 @router.put("/mine")

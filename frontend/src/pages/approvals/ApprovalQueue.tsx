@@ -184,7 +184,7 @@ ${text}`)
       {rejecting && (
         <Modal title={t('approvals.rejectTitle')} onClose={() => setRejecting(null)}>
           <label htmlFor="rej" className="block text-sm font-semibold mb-1">{t('approvals.rejectReason')}</label>
-          <Textarea id="rej" rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Textarea voice id="rej" rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
           {rejErr && <p role="alert" className="text-brand font-semibold mt-1">{rejErr}</p>}
           <div className="flex gap-2 mt-4">
             <Button onClick={reject} disabled={busy === idOf(rejecting)}>{t('approvals.rejectConfirm')}</Button>

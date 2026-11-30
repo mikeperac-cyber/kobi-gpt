@@ -120,7 +120,8 @@
     "invalid_quantity": "Miktar sıfırdan büyük olmalı.",
     "needs_weight": "Navlun tahmini için ürünün birim ağırlığını (kg) girin.",
     "invalid_valid_until": "Geçerlilik tarihi bugünden önce olamaz.",
-    "rates_missing": "Lojistik tarifeleri tanımlı değil."
+    "rates_missing": "Lojistik tarifeleri tanımlı değil.",
+    "quote_not_approved": "Bu belge yalnızca onaylanıp gönderilmiş teklifler için hazırlanır."
   },
   "onboarding": {
     "title": "Firmanızı tanıtın",
@@ -198,6 +199,17 @@
     "placeholder": {
       "empty": "Bu bölüm yakında eklenecek.",
       "back": "Panoya dön"
+    },
+    "stats": {
+      "title": "Vitrin ziyaretleri ve teklif talepleri",
+      "week": "Hafta",
+      "weekLabel": "{{n}}. hafta",
+      "views": "Ziyaret",
+      "rfqs": "Teklif talebi",
+      "conversion": "Dönüşüm",
+      "none": "Henüz ziyaret yok. QR kodu veya vitrin bağlantısını alıcılarla paylaşın.",
+      "how": "Vitrin sayfasının açılma sayısı haftalık sayılır; arama motoru botları ve sizin kendi ziyaretleriniz sayılmaz. Çerez kullanılmaz, ziyaretçi bilgisi saklanmaz. Dönüşüm = teklif talebi ÷ ziyaret.",
+      "pct": "%{{v}}"
     }
   },
   "company": {
@@ -698,6 +710,13 @@
       "needs_weight": "Navlun tahmini için birim ağırlığı (kg) girin.",
       "floor_currency_mismatch": "Para birimi ürünün taban fiyat para biriminden farklı; döviz çevrimi yapılmaz. Ürününüzün para birimini seçin.",
       "freight_currency_mismatch": "CIF/DAP navlun tahmini EUR cinsindendir. EUR seçin ya da EXW/FCA/FOB kullanın."
+    },
+    "docs": {
+      "title": "Gönderilen teklifler ve ihracat belgeleri",
+      "hint": "Belgeler alıcının dilinde hazırlanır. Koli sayısı, ölçüler ve son ağırlıkları paketlemeden sonra siz doldurursunuz; gümrük işlemleri için gümrük müşavirinize kontrol ettirin.",
+      "proforma": "Proforma fatura",
+      "packing": "Çeki listesi (packing list)",
+      "quote": "{{date}} tarihli teklif · {{total}}"
     }
   },
   "pipeline": {

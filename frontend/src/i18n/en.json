@@ -120,7 +120,8 @@
     "invalid_quantity": "Quantity must be greater than zero.",
     "needs_weight": "Enter the product's unit weight (kg) to estimate freight.",
     "invalid_valid_until": "The validity date cannot be in the past.",
-    "rates_missing": "Logistics rates are not configured."
+    "rates_missing": "Logistics rates are not configured.",
+    "quote_not_approved": "This document is only available for quotes you approved and sent."
   },
   "onboarding": {
     "title": "Introduce your company",
@@ -198,6 +199,17 @@
     "placeholder": {
       "empty": "This section is coming soon.",
       "back": "Back to dashboard"
+    },
+    "stats": {
+      "title": "Storefront visits and quote requests",
+      "week": "Week",
+      "weekLabel": "Week {{n}}",
+      "views": "Visits",
+      "rfqs": "Quote requests",
+      "conversion": "Conversion",
+      "none": "No visits yet. Share the QR code or the storefront link with buyers.",
+      "how": "Storefront page opens are counted per week; search bots and your own visits are not counted. No cookies, no visitor data stored. Conversion = quote requests ÷ visits.",
+      "pct": "{{v}}%"
     }
   },
   "company": {
@@ -698,6 +710,13 @@
       "needs_weight": "Enter the unit weight (kg) for the freight estimate.",
       "floor_currency_mismatch": "Currency differs from the product's floor-price currency; no currency conversion is done. Pick the product's currency.",
       "freight_currency_mismatch": "The CIF/DAP freight estimate is in EUR. Choose EUR or use EXW/FCA/FOB."
+    },
+    "docs": {
+      "title": "Sent quotes and export documents",
+      "hint": "Documents are prepared in the buyer's language. You fill in the number of packages, dimensions and final weights after packing; have your customs broker check them before customs.",
+      "proforma": "Proforma invoice",
+      "packing": "Packing list",
+      "quote": "Quote of {{date}} · {{total}}"
     }
   },
   "pipeline": {

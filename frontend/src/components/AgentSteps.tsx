@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDemoGuide } from './DemoGuide'
+import { useDemoGuide } from './demoGuideContext'
 
 export type StepView = { key: string; status: 'waiting' | 'running' | 'done' | 'fallback'; elapsed_ms: number | null; source?: string | null }
 

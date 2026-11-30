@@ -140,7 +140,7 @@ def quote_pdf(quote: dict, company_public: dict, product_public: dict, lang: str
     cell = lambda x, st=b: Paragraph(escape(str(x)), st)  # noqa: E731
     line_total = round(quote["quantity"] * quote["unit_price"], 2)
     rows = [[cell(t[k], bold) for k in ("product", "qty", "unit_price", "line_total")],
-            [cell(product_public.get("name_tr", "")), cell(f'{quote["quantity"]:g} {unit}'),
+            [cell(product_public.get("name", "")), cell(f'{quote["quantity"]:g} {unit}'),
              cell(_money(quote["unit_price"], cur, lang)), cell(_money(line_total, cur, lang))]]
     tbl = Table(rows, colWidths=[70 * mm, 30 * mm, 35 * mm, 35 * mm])
     tbl.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, 0), 0.8, BRAND), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
@@ -172,6 +172,80 @@ def quote_pdf(quote: dict, company_public: dict, product_public: dict, lang: str
 
     buf = io.BytesIO()
     doc = BaseDocTemplate(buf, pagesize=A4, title=t["title"], author="KOBİ-GPT")
+    doc.addPageTemplates(PageTemplate(id="p", onPage=page, frames=[
+        Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 34 * mm, id="f")]))
+    doc.build(story)
+    return buf.getvalue()
+
+
+def trade_doc_pdf(kind: str, quote: dict, company_public: dict, product_public: dict, lang: str) -> bytes:
+    """Proforma invoice or packing list for an approved quote, in the buyer's language.
+    Weights not known to the app are left as blanks for the producer; estimates are labelled."""
+    register_fonts()
+    t, tq = STRINGS["docs"][lang], STRINGS["quote"][lang]
+    h1 = _style("h1", "NotoSans-Bold", 20, textColor=BRAND)
+    h2 = _style("h2", "NotoSans-Bold", 10, textColor=BRAND, spaceBefore=8, spaceAfter=2)
+    b, bold = _style("b"), _style("bold", "NotoSans-Bold")
+    small = _style("small", size=8.5, textColor=colors.HexColor("#444444"))
+    d = lambda v: _fmt_date(v, "en" if lang == "en" else "tr", STRINGS["en"]["months"])  # noqa: E731
+    cell = lambda x, st=b: Paragraph(escape(str(x)), st)  # noqa: E731
+    lines = lambda xs: Paragraph("<br/>".join(escape(str(x)) for x in xs if x), b)  # noqa: E731
+    cur, buyer, contact = quote["currency"], quote.get("buyer") or {}, company_public.get("contact") or {}
+    unit = tq["units"].get(quote.get("unit"), quote.get("unit") or "")
+    qty = f'{quote["quantity"]:g} {unit}'
+    hs = product_public.get("hs_code") or t["hs_missing"]
+    seller = [company_public.get("name", ""), company_public.get("city") and f'{company_public["city"]}, {t["origin_val"]}',
+              *(contact.get(k) for k in ("email", "phone", "website"))]
+    party = Table([[cell(t["seller"], bold), cell(t["buyer"], bold)],
+                   [lines(seller), lines((buyer.get("company_name"), buyer.get("contact_name"), buyer.get("country")))]],
+                  colWidths=[87 * mm, 87 * mm])
+    party.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.5, BRAND)]))
+    no = f'{"PI" if kind == "proforma" else "PL"}-{quote["id"][-6:].upper()}'
+    story = [_p(t[kind], h1), _p(f'{t["no"]} {no} · {t["date"]}: {d(datetime.now())}', b),
+             _p(f'{t["ref"]} {d(quote.get("created_at"))}', small), Spacer(1, 6), party, Spacer(1, 8)]
+    grid = TableStyle([("LINEBELOW", (0, 0), (-1, 0), 0.8, BRAND), ("VALIGN", (0, 0), (-1, -1), "TOP")])
+    if kind == "proforma":
+        line_total = round(quote["quantity"] * quote["unit_price"], 2)
+        rows = [[cell(t[k], bold) for k in ("product", "hs", "qty", "unit_price", "line_total")],
+                [cell(product_public.get("name", "")), cell(hs), cell(qty),
+                 cell(_money(quote["unit_price"], cur, lang)), cell(_money(line_total, cur, lang))]]
+        est = quote.get("logistics_estimate") or {}
+        if quote.get("freight_included") and est.get("freight_eur") is not None:
+            rows.append([cell(t["freight"]), "", "", "", cell(_money(est["freight_eur"], "EUR", lang))])
+        tbl = Table(rows, colWidths=[52 * mm, 30 * mm, 28 * mm, 32 * mm, 32 * mm])
+        tbl.setStyle(grid)
+        story += [tbl, Spacer(1, 6), _p(f'{t["total"]}: {_money(quote["total"], cur, lang)}', _style("tot", "NotoSans-Bold", 13)),
+                  _p(t["incoterm"], h2), _p(f'{quote["incoterm"]} – {tq["incoterms"][quote["incoterm"]]}', b),
+                  _p(t["payment"], h2), _p(tq["payment"][quote["payment_terms"]], b),
+                  _p(f'{t["valid"]}: {d(quote["valid_until"])} · {t["origin"]}: {t["origin_val"]}', b),
+                  Spacer(1, 8), _p(t["proforma_note"], small)]
+    else:
+        w = quote.get("unit_weight_kg")
+        net = f'{w * quote["quantity"]:,.1f} kg' if w else t["unknown"]
+        gross = (quote.get("logistics_estimate") or {}).get("gross_kg")
+        rows = [[cell(t[k], bold) for k in ("product", "hs", "qty", "net")],
+                [cell(product_public.get("name", "")), cell(hs), cell(qty), cell(net)]]
+        tbl = Table(rows, colWidths=[62 * mm, 34 * mm, 38 * mm, 40 * mm])
+        tbl.setStyle(grid)
+        blank = "_" * 28
+        story += [tbl, Spacer(1, 8),
+                  _p(f'{t["gross"]}: {f"{gross:,.1f} kg" if gross else t["unknown"]}', b),
+                  _p(f'{t["packages"]}: {blank}', b), _p(f'{t["dims"]}: {blank}', b), _p(f'{t["marks"]}: {blank}', b),
+                  _p(f'{t["incoterm"]}: {quote["incoterm"]} · {t["origin"]}: {t["origin_val"]}', b),
+                  Spacer(1, 8), _p(t["packing_note"], small)]
+    story += [Spacer(1, 28), _p("_" * 50, b), _p(t["sign"], small)]
+
+    def page(canvas, doc):
+        canvas.saveState()
+        canvas.setFillColor(BRAND)
+        canvas.rect(0, A4[1] - 8 * mm, A4[0], 8 * mm, stroke=0, fill=1)
+        canvas.setFillColor(colors.HexColor("#555555"))
+        canvas.setFont("NotoSans", 7.5)
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, t["page"].format(n=doc.page))
+        canvas.restoreState()
+
+    buf = io.BytesIO()
+    doc = BaseDocTemplate(buf, pagesize=A4, title=t[kind], author="KOBİ-GPT")
     doc.addPageTemplates(PageTemplate(id="p", onPage=page, frames=[
         Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 34 * mm, id="f")]))
     doc.build(story)

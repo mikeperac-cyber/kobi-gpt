@@ -50,7 +50,7 @@ export default function LeadForm({ onDone, onCancel }: { onDone(): void; onCance
           <Field label={t('leads.form.email')}><Input type="email" value={f.email} onChange={set('email')} /></Field>
           <Field label={t('leads.form.website')}><Input value={f.website} onChange={set('website')} /></Field>
         </div>
-        <Field label={t('leads.form.notes')}><Textarea value={f.notes} maxLength={2000} onChange={set('notes')} /></Field>
+        <Field label={t('leads.form.notes')}><Textarea voice value={f.notes} maxLength={2000} onChange={set('notes')} /></Field>
         <SourceNoteField value={f.source_note} onChange={(v) => setF({ ...f, source_note: v })} />
         {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
         <div className="flex gap-2">

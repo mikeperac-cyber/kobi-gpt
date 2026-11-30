@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import Literal
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends
@@ -13,7 +14,7 @@ from app.models.message import RejectIn
 from app.models.quote import QuoteIn
 from app.services import logistics_service as lg
 from app.services import outreach_service as svc
-from app.services.pdf_service import STRINGS, quote_pdf
+from app.services.pdf_service import STRINGS, quote_pdf, trade_doc_pdf
 from app.services.storage_service import get_storage
 
 router = APIRouter(prefix="/quotes")
@@ -103,15 +104,48 @@ async def pdf(quote_id: str, preview: int = 0, company: dict = Depends(current_c
     lead = await owned("leads", q["lead_id"], str(company["_id"]))
     product = await db.products.find_one({"_id": ObjectId(q["product_id"])}) or {}
     lang = user.get("ui_language", "tr") if preview else svc.buyer_language(lead.get("country", ""))
-    contact = company.get("contact") or {}
-    cpub = {"name": company.get("name"), "city": company.get("city"),
-            "contact": {k: contact.get(k) for k in ("email", "phone", "website")}}  # allow-list
-    qpub = {**{k: q.get(k) for k in PUBLIC_KEYS},
-            "buyer": {"company_name": lead.get("company_name"), "contact_name": lead.get("contact_name")}}
-    data = quote_pdf(to_json(qpub), cpub, {"name_tr": public_product(product).get("name_tr")}, lang)
+    cpub, qpub = _public_parts(company, q, lead)
+    data = quote_pdf(qpub, cpub, {"name": await _product_name(db, company, product, lang)}, lang)
     if not preview:
         url = await get_storage().save_file(data, f"quotes/{company['_id']}", ".pdf")
         await record_upload(db, url, company["owner_id"])
         await db.quotes.update_one({"_id": q["_id"]}, {"$set": {"pdf_url": url}})
     return Response(data, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{STRINGS["quote"][lang]["file"]}"'})
+
+
+def _public_parts(company: dict, q: dict, lead: dict) -> tuple[dict, dict]:
+    contact = company.get("contact") or {}
+    cpub = {"name": company.get("name"), "city": company.get("city"),
+            "contact": {k: contact.get(k) for k in ("email", "phone", "website")}}  # allow-list
+    qpub = {**{k: q.get(k) for k in PUBLIC_KEYS}, "id": str(q["_id"]),
+            "buyer": {"company_name": lead.get("company_name"), "contact_name": lead.get("contact_name"),
+                      "country": lead.get("country")}}
+    return cpub, to_json(qpub)
+
+
+async def _product_name(db, company: dict, product: dict, lang: str) -> str:
+    """Buyer documents use the storefront's translated name; Turkish only when no translation exists."""
+    if lang in ("de", "en"):
+        sf = await db.storefronts.find_one({"company_id": str(company["_id"])}) or {}
+        for blk in ((sf.get("site_config") or {}).get(lang) or {}).get("products") or []:
+            if blk.get("product_id") == str(product.get("_id")) and blk.get("name"):
+                return blk["name"]
+    return public_product(product).get("name_tr") or ""
+
+
+@router.get("/{quote_id}/documents/{kind}")
+async def trade_document(quote_id: str, kind: Literal["proforma", "packing"], company: dict = Depends(current_company)):
+    """Proforma invoice / packing list in the buyer's language. Only after the producer approved the quote."""
+    db = get_db()
+    q = await owned("quotes", quote_id, str(company["_id"]))
+    if q.get("status") != "sent":
+        raise svc.err(409, "quote_not_approved")
+    lead = await owned("leads", q["lead_id"], str(company["_id"]))
+    product = await db.products.find_one({"_id": ObjectId(q["product_id"])}) or {}
+    lang = svc.buyer_language(lead.get("country", ""))
+    cpub, qpub = _public_parts(company, q, lead)
+    ppub = {"name": await _product_name(db, company, product, lang), "hs_code": product.get("hs_code_confirmed")}
+    data = trade_doc_pdf(kind, {**qpub, "unit_weight_kg": q.get("unit_weight_kg")}, cpub, ppub, lang)
+    return Response(data, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{STRINGS["docs"][lang][f"file_{kind}"]}"'})

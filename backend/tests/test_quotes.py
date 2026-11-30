@@ -314,3 +314,34 @@ async def test_quote_pdf_freight_text_locale(producer):
     tr = text((await p["client"].get(f"/api/quotes/{q['id']}/pdf?preview=1")).content)
     assert "0,35 EUR/kg" in tr and "3.000 kg'a kadar" in tr and tr.count("(tahmini, bağlayıcı değil)") == 1 and "tahmini) (" not in tr
     assert q["logistics_estimate"]["lines"][1]["values"]["rate"] == 0.35
+
+
+async def test_trade_documents_after_approval_only(producer, db):
+    p = await producer("Ali")
+    q = (await make(p)).json()
+    url = f"/api/quotes/{q['id']}/documents"
+    r = await p["client"].get(f"{url}/proforma")
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "quote_not_approved"
+    await p["client"].post(f"/api/quotes/{q['id']}/approve")
+    await db.storefronts.insert_one({"company_id": p["product"]["company_id"], "site_config": {
+        "de": {"products": [{"product_id": p["product"]["id"], "name": "Geröstete Pistazien"}]}}})
+    t = " ".join(text((await p["client"].get(f"{url}/proforma")).content).split())
+    for s in ("Proforma-Rechnung", "PI-", "Müller GmbH", "Türkei", "Geröstete Pistazien", "DAP", "Akkreditiv",
+              "keine Handelsrechnung", "nicht bestätigt"):
+        assert s in t, s
+    for f in ("9.5", "9,5", "price_floor", p["product"]["name_tr"]):
+        assert f not in t, f
+    t = text((await p["client"].get(f"{url}/packing")).content)
+    assert "Packliste" in t and "Nettogewicht" in t and "Anzahl Packstücke" in t and "PL-" in t
+    assert (await p["client"].get(f"{url}/invoice")).status_code == 422
+    b = await producer("Veli")
+    assert (await b["client"].get(f"{url}/proforma")).status_code == 404
+
+
+async def test_trade_documents_english_and_hs_code(producer, db):
+    p = await producer("Ali")
+    q = (await make(p, await lead(p, "GB"))).json()
+    await p["client"].post(f"/api/quotes/{q['id']}/approve")
+    await db.products.update_one({}, {"$set": {"hs_code_confirmed": "080251"}})
+    t = text((await p["client"].get(f"/api/quotes/{q['id']}/documents/proforma")).content)
+    assert "Proforma Invoice" in t and "080251" in t and "Türkiye" in t

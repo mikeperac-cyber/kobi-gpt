@@ -12,6 +12,18 @@ export type PublicData = {
   company: PublicCompany; legal: PublicLegal
 }
 
+type Early = { slug: string; res: Promise<Response> }
+
+/** Uses the request index.html started for this slug once; anything unusual goes through api() for its error handling. */
+function loadPublic(slug: string): Promise<PublicData> {
+  const w = window as unknown as { __sfEarly?: Early }
+  const early = w.__sfEarly
+  w.__sfEarly = undefined
+  const viaApi = () => api<PublicData>(`/api/public/storefronts/${encodeURIComponent(slug)}`)
+  if (!early || early.slug !== slug) return viaApi()
+  return early.res.then((r) => (r.ok ? (r.json() as Promise<PublicData>) : viaApi()), viaApi)
+}
+
 export function usePublic() {
   const { slug = '' } = useParams()
   const [sp, setSp] = useSearchParams()
@@ -20,7 +32,7 @@ export function usePublic() {
   const [err, setErr] = useState<'notFound' | 'loadError' | null>(null)
   useEffect(() => {
     let live = true
-    api<PublicData>(`/api/public/storefronts/${encodeURIComponent(slug)}`)
+    loadPublic(slug)
       .then((d) => live && setData(d))
       .catch((e) => live && setErr(e instanceof ApiError && e.status === 404 ? 'notFound' : 'loadError'))
     return () => { live = false }

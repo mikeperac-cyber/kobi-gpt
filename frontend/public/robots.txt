@@ -1,0 +1,4 @@
+User-agent: *
+# Buyer storefronts are public; the producer app is behind login.
+Allow: /s/
+Disallow: /

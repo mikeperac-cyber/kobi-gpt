@@ -366,3 +366,10 @@ async def regenerate_section(company: dict, products: list[dict], cfg: SiteConfi
     if section == "hero":
         new["cta"] = CTA[lang]
     return new, fb, source
+
+
+async def published_url(company_id: str) -> str | None:
+    from app.core.config import get_settings
+    from app.core.db import get_db
+    sf = await get_db().storefronts.find_one({"company_id": company_id, "status": "published"})
+    return f"{get_settings().frontend_origin}/s/{sf['slug']}" if sf and sf.get("slug") else None

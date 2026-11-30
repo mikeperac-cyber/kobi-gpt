@@ -319,5 +319,43 @@
       "sign": "Place, date, seller's signature and stamp",
       "page": "Page {n}"
     }
+  },
+  "pitch": {
+    "de": {
+      "moq": "Mindestbestellmenge: {moq} {unit}",
+      "certs": "Zertifizierungen: {certs}",
+      "origin": "{city}, Türkiye",
+      "min_order": "Mindestbestellmenge",
+      "certifications": "Zertifizierungen",
+      "why": "Warum Sie",
+      "visit": "Mehr erfahren",
+      "prepared": "Erstellt für {name}",
+      "title": "Produktblatt",
+      "file": "produktblatt.pdf",
+      "units": {
+        "kg": "kg",
+        "adet": "Stk.",
+        "metre": "m",
+        "koli": "Karton"
+      }
+    },
+    "en": {
+      "moq": "Minimum order: {moq} {unit}",
+      "certs": "Certifications: {certs}",
+      "origin": "{city}, Türkiye",
+      "min_order": "Minimum order",
+      "certifications": "Certifications",
+      "why": "Why you",
+      "visit": "Learn more",
+      "prepared": "Prepared for {name}",
+      "title": "Product sheet",
+      "file": "product-sheet.pdf",
+      "units": {
+        "kg": "kg",
+        "adet": "pcs",
+        "metre": "m",
+        "koli": "carton"
+      }
+    }
   }
 }

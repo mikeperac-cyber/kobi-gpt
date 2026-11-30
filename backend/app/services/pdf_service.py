@@ -5,14 +5,16 @@ from datetime import date, datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+import qrcode
 from app.services.logistics_service import render_formula
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import BaseDocTemplate, Frame, Image, PageTemplate, Paragraph, Spacer, Table, TableStyle
 
 BRAND = colors.HexColor("#C8102E")
 _APP = Path(__file__).resolve().parents[1]
@@ -246,6 +248,55 @@ def trade_doc_pdf(kind: str, quote: dict, company_public: dict, product_public: 
 
     buf = io.BytesIO()
     doc = BaseDocTemplate(buf, pagesize=A4, title=t[kind], author="KOBİ-GPT")
+    doc.addPageTemplates(PageTemplate(id="p", onPage=page, frames=[
+        Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 34 * mm, id="f")]))
+    doc.build(story)
+    return buf.getvalue()
+
+
+def pitch_pdf(pitch: dict, company_public: dict, product_public: dict, photo: bytes | None,
+              storefront_url: str | None, lang: str, buyer_name: str = "") -> bytes:
+    """One-page product sheet for a lead. Inputs are already public (no floor, no prices)."""
+    register_fonts()
+    t = STRINGS["pitch"][lang if lang in STRINGS["pitch"] else "en"]
+    h1 = _style("h1", "NotoSans-Bold", 20, textColor=BRAND, spaceAfter=6)
+    h2 = _style("h2", "NotoSans-Bold", 11, textColor=BRAND, spaceBefore=10, spaceAfter=3)
+    b, bold = _style("b", size=10.5), _style("bold", "NotoSans-Bold", 11)
+    city = f', {company_public["city"]}' if company_public.get("city") else ""
+    story = [_p(f'{company_public.get("name", "")}{city}', bold), Spacer(1, 6), _p(pitch["headline"], h1)]
+    if photo:
+        try:
+            w, h = ImageReader(io.BytesIO(photo)).getSize()
+            width = 80 * mm  # <= 8 cm
+            story += [Image(io.BytesIO(photo), width=width, height=width * h / w, hAlign="LEFT"), Spacer(1, 6)]
+        except Exception:  # unreadable photo: the sheet is still useful without it
+            pass
+    story += [_p(f"• {x}", _style("pt", size=10.5, leftIndent=10, spaceBefore=3)) for x in pitch["points"]]
+    if pitch.get("why_you"):
+        story += [_p(t["why"], h2), _p(pitch["why_you"], b)]
+    if product_public.get("moq"):
+        unit = t["units"].get(product_public.get("unit"), product_public.get("unit") or "")
+        story += [Spacer(1, 6), _p(f'{t["min_order"]}: {product_public["moq"]:g} {unit}'.strip(), b)]
+    if company_public.get("certifications"):
+        story.append(_p(f'{t["certifications"]}: {", ".join(company_public["certifications"])}', b))
+    if storefront_url:
+        qr = io.BytesIO()
+        qrcode.make(storefront_url).save(qr, format="PNG")
+        story += [Spacer(1, 10), Image(io.BytesIO(qr.getvalue()), width=28 * mm, height=28 * mm, hAlign="LEFT"),
+                  _url(storefront_url, _style("u", size=9), t["visit"])]
+
+    def page(canvas, doc):
+        canvas.saveState()
+        canvas.setFillColor(BRAND)
+        canvas.rect(0, A4[1] - 8 * mm, A4[0], 8 * mm, stroke=0, fill=1)
+        canvas.setFillColor(colors.HexColor("#555555"))
+        canvas.setFont("NotoSans", 8)
+        if buyer_name:
+            canvas.drawString(18 * mm, 10 * mm, t["prepared"].format(name=buyer_name))
+        canvas.restoreState()
+
+    buf = io.BytesIO()
+    doc = BaseDocTemplate(buf, pagesize=A4, title=t["title"], author="KOBİ-GPT")
     doc.addPageTemplates(PageTemplate(id="p", onPage=page, frames=[
         Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 34 * mm, id="f")]))
     doc.build(story)

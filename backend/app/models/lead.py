@@ -72,3 +72,13 @@ class Judged(BaseModel):
 
 class QualifyOut(BaseModel):
     candidates: list[Judged]
+
+
+class PitchIn(BaseModel):
+    product_id: str
+
+
+class PitchOut(BaseModel):
+    headline: str = Field(max_length=90)
+    points: list[Annotated[str, Field(max_length=160)]] = Field(min_length=2, max_length=4)
+    why_you: str = Field(default="", max_length=300)

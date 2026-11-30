@@ -62,6 +62,7 @@ SWEEP = {
     ("POST", "/api/leads/{lead_id}/draft"): {},
     ("POST", "/api/leads/{lead_id}/reply"): {"text": "hello"},
     ("POST", "/api/leads/{lead_id}/sample-task"): "sample",
+    ("POST", "/api/leads/{lead_id}/pitch"): "pitch",
     ("PUT", "/api/messages/{message_id}"): {"subject": "s", "body": "b"},
     ("POST", "/api/messages/{message_id}/approve"): None,
     ("POST", "/api/messages/{message_id}/reject"): _QUOTE_REJECT,
@@ -126,7 +127,7 @@ async def test_ownership_all_routes(producer, db, fake_llm, tmp_path):
          "created_at": now})).inserted_id)
     ids["rule_id"] = "r1"
     await db.classifications.insert_one({"company_id": cid, "product_id": pid, "candidates": [], "confirmed_code": None})
-    bodies = {"product": onboarding_payload()["product"], "sample": {"product_id": pid, "sample_weight_kg": 1},
+    bodies = {"product": onboarding_payload()["product"], "sample": {"product_id": pid, "sample_weight_kg": 1}, "pitch": {"product_id": pid},
               "quote_in": {"lead_id": ids["lead_id"], "product_id": pid, "quantity": 1, "unit_price": 99,
                            "currency": "EUR", "incoterm": "EXW", "payment_terms": "lc", "valid_until": "2999-01-01"}}
 

@@ -1,12 +1,12 @@
 from bson import ObjectId
 from fastapi import APIRouter, Depends
 
-from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.models.message import DraftIn, MessageEditIn, RejectIn, ReplyIn
 from app.services import outreach_service as svc
+from app.services.storefront_service import published_url
 
 router = APIRouter()
 
@@ -31,8 +31,7 @@ async def draft(lead_id: str, body: DraftIn, company: dict = Depends(current_com
     lead = await owned("leads", lead_id, cid)
     if lead["status"] == "do_not_contact":
         raise svc.err(409, "do_not_contact")
-    sf = await get_db().storefronts.find_one({"company_id": cid, "status": "published"})
-    url = f"{get_settings().frontend_origin}/s/{sf['slug']}" if sf and sf.get("slug") else None
+    url = await published_url(cid)
     msg = await svc.draft_first_contact(lead, company, await _products(cid), url, body.tone,
                                         user.get("ui_language", "tr"))
     return to_json(msg)

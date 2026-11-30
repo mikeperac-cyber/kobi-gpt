@@ -9,10 +9,12 @@ from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.core.text import EMAIL as _EMAIL
-from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, StatusIn
+from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, PitchIn, StatusIn
 from app.services import agent_steps
 from app.services.lead_discovery_service import STEPS, discover
 from app.services.lead_search_service import domain_of
+from app.services.pitch_service import make_pitch
+from app.services.storefront_service import published_url
 from app.services.scoring import score_for_company
 
 router = APIRouter(prefix="/leads")
@@ -176,6 +178,17 @@ async def accept_candidates(job_id: str, body: AcceptIn, company: dict = Depends
         known.add(c["domain"])
         created.append(str(lead["_id"]))
     return {"created": created, "skipped": skipped}
+
+
+@router.post("/{lead_id}/pitch")
+async def pitch(lead_id: str, body: PitchIn, company: dict = Depends(current_company),
+                user: dict = Depends(current_user)):
+    cid = str(company["_id"])
+    lead = await owned("leads", lead_id, cid)
+    product = await owned("products", body.product_id, cid)
+    if lead["status"] == "do_not_contact":
+        raise _err(409, "do_not_contact")
+    return await make_pitch(lead, company, product, await published_url(cid), user.get("ui_language", "tr"))
 
 
 @router.get("/{lead_id}")

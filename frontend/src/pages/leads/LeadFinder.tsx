@@ -33,6 +33,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [note, setNote] = useState('')
+  const [handled, setHandled] = useState<number[]>([]) // accepted here; the polled job result is not refetched
   const [csv, setCsv] = useState(false)
   const { job, done } = useJob(jobId)
 
@@ -48,7 +49,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
   const countries = EXPORT_COUNTRIES.includes(country) ? EXPORT_COUNTRIES : [country, ...EXPORT_COUNTRIES]
 
   async function start() {
-    setErr(''); setBusy(true); setPicked([])
+    setErr(''); setNote(''); setBusy(true); setPicked([]); setHandled([])
     try {
       const r = await api<{ job_id: string }>('/api/leads/discover', { method: 'POST', json: { product_id: productId, country, country_name: countryName(country, 'en'), buyer_type: buyerType } })
       setJobId(r.job_id)
@@ -61,7 +62,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
     try {
       const r = await api<{ skipped: unknown[] }>(`/api/leads/discover/${jobId}/accept`, { method: 'POST', json: { indexes: picked } })
       onDone()
-      if (r.skipped.length > 0) { setPicked([]); setNote(t('leads.finder.skipped', { count: r.skipped.length })) } else onCancel()
+      if (r.skipped.length > 0) { setHandled((h) => [...h, ...picked]); setPicked([]); setNote(t('leads.finder.skipped', { count: r.skipped.length })) } else onCancel()
     } catch (x) { fail(x) }
     setBusy(false)
   }
@@ -96,7 +97,6 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
               </Select>
             </Field>
           </div>
-          {note && <p role="status" className="text-sm font-semibold text-slate-800">{note}</p>}
           {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
           <div className="flex gap-2">
             <Button type="submit" disabled={busy || !productId}>{t('leads.finder.start')}</Button>
@@ -131,7 +131,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
           {candidates.length > 0 && <p className="text-sm text-slate-700">{t('leads.finder.pick', { n: candidates.length })}</p>}
           <ul className="space-y-3">
             {candidates.map((c, i) => {
-              const added = !!c.lead_id // may be "pending" while another accept is in flight
+              const added = !!c.lead_id || handled.includes(i) // lead_id may be "pending" while another accept is in flight
               return (
                 <li key={i} className="border border-slate-200 rounded-md p-3 space-y-2">
                   <label className="flex gap-3 items-start min-h-11 cursor-pointer">
@@ -156,7 +156,8 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
               )
             })}
           </ul>
-          {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
+          {note && <p role="status" className="text-sm font-semibold text-slate-800">{note}</p>}
+          {err &&<p role="alert" className="text-brand font-semibold">{err}</p>}
           <div className="flex flex-wrap gap-2">
             {candidates.length > 0 && <Button disabled={busy || picked.length === 0} onClick={() => void accept()}>{t('leads.finder.accept')}</Button>}
             {candidates.length > 0 && <Button variant="secondary" onClick={() => setJobId(null)}>{t('leads.finder.again')}</Button>}

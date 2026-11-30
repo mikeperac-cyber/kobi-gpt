@@ -98,3 +98,15 @@ async def test_accept_other_companys_job_404(producer, db):
     a, b = await producer("Ali"), await producer("Veli")
     jid = await _job(db, b)
     assert (await a["client"].post(f"/api/leads/discover/{jid}/accept", json={"indexes": [0]})).status_code == 404
+
+
+async def test_accept_concurrent_double_click_creates_one_lead(producer, db):
+    from asyncio import gather
+
+    p = await producer("Ali")
+    jid = await _job(db, p)
+    rs = await gather(*[p["client"].post(f"/api/leads/discover/{jid}/accept", json={"indexes": [0]}) for _ in range(4)])
+    assert sum(len(r.json()["created"]) for r in rs) == 1
+    assert await db.leads.count_documents({"source": "web_search"}) == 1
+    lead = await db.leads.find_one({"source": "web_search"})
+    assert (await db.jobs.find_one({"_id": ObjectId(jid)}))["result"]["candidates"][0]["lead_id"] == str(lead["_id"])

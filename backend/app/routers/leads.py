@@ -1,7 +1,6 @@
 import re
 from datetime import datetime, timedelta, timezone
 
-from bson import ObjectId
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 
 from app.core.csvutil import MAX_IMPORT, parse_csv
@@ -156,19 +155,26 @@ async def accept_candidates(job_id: str, body: AcceptIn, company: dict = Depends
     known.discard("")
     created, skipped, now = [], [], datetime.now(timezone.utc)
     for i in dict.fromkeys(body.indexes):  # a repeated index is handled once
-        c = cands[i]
-        if c.get("lead_id"):
+        c, slot = cands[i], f"result.candidates.{i}.lead_id"
+        # claim the slot atomically so overlapping accepts (double click) cannot both create a lead
+        if (await db.jobs.update_one({"_id": job["_id"], slot: None}, {"$set": {slot: "pending"}})).modified_count == 0:
             skipped.append({"index": i, "reason": "already_added"})
-        elif c["domain"] in known:
-            skipped.append({"index": i, "reason": "duplicate"})
-        else:
+            continue
+        try:
+            if c["domain"] in known:
+                await db.jobs.update_one({"_id": job["_id"]}, {"$set": {slot: None}})
+                skipped.append({"index": i, "reason": "duplicate"})
+                continue
             lead = await _make(db, company, "web_search", {
                 "company_name": c["company_name"], "country": c["country"], "contact_name": "", "email": c["email"] or "",
                 "website": c["website"], "notes": c["fit_reason"], "buyer_type": c["buyer_type"],
                 "evidence": c["evidence"], "source_url": c["source_url"]}, c["source_url"][:200], now)
-            await db.jobs.update_one({"_id": ObjectId(job_id)}, {"$set": {f"result.candidates.{i}.lead_id": str(lead["_id"])}})
-            known.add(c["domain"])
-            created.append(str(lead["_id"]))
+        except BaseException:
+            await db.jobs.update_one({"_id": job["_id"]}, {"$set": {slot: None}})
+            raise
+        await db.jobs.update_one({"_id": job["_id"]}, {"$set": {slot: str(lead["_id"])}})
+        known.add(c["domain"])
+        created.append(str(lead["_id"]))
     return {"created": created, "skipped": skipped}
 
 

@@ -486,7 +486,8 @@
       "rfq": "Teklif talebi",
       "csv_import": "CSV",
       "manual": "Elle eklendi",
-      "demo": "Demo"
+      "demo": "Demo",
+      "web_search": "Web araması (ajan)"
     },
     "empty": "Henüz lead yok. Bir CSV içe aktarın veya bir kişiyi elle ekleyin.",
     "emptyFiltered": "Bu durumda lead yok.",
@@ -585,7 +586,8 @@
         "received": "Alındı"
       },
       "prepareQuote": "Teklif hazırla",
-      "sample": "Numune gönderimi"
+      "sample": "Numune gönderimi",
+      "whereFound": "Bu bilgiyi nereden bulduk?"
     },
     "draft": {
       "title": "İlk temas taslağı",
@@ -640,6 +642,54 @@
       "toApprovals": "Onay kuyruğuna git",
       "optOut": "Alıcı iletişim istemiyor — lead 'İletişim kurma' olarak işaretlendi.",
       "optOutKeyword": "Bu karar, yanıttaki açık bir 'iletişim kurmayın' ifadesinden otomatik alındı."
+    },
+    "finder": {
+      "open": "Alıcı bul (yapay zekâ)",
+      "title": "Alıcı bul (yapay zekâ)",
+      "product": "Ürün",
+      "country": "Ülke",
+      "buyerType": "Alıcı türü",
+      "start": "Alıcıları ara",
+      "legalNote": "Ajan yalnızca firmaların kendi sitelerinde herkese açık yayımladığı kurumsal iletişim adreslerini (ör. info@) alır, kişisel e-postaları kaydetmez. Hiçbir mesaj siz onaylamadan gönderilmez.",
+      "unverified": "Doğrulanmadı — iletişime geçmeden önce firmanın sitesine göz atın.",
+      "unavailable": "Web araması şu an kullanılamıyor. Alıcı listenizi CSV ile yükleyebilirsiniz.",
+      "noResults": "Bu ülke ve ürün için uygun alıcı bulunamadı. Farklı bir alıcı türü veya ülke deneyin.",
+      "noEmail": "E-posta bulunamadı",
+      "added": "Listenizde",
+      "pick": "{{n}} olası alıcı bulundu. Listenize eklemek istediklerinizi seçin.",
+      "accept": "Seçilenleri listeme ekle",
+      "again": "Yeniden ara",
+      "types": {
+        "importer": "İthalatçı",
+        "distributor": "Distribütör",
+        "wholesaler": "Toptancı",
+        "retailer": "Perakendeci"
+      },
+      "steps": {
+        "queries": {
+          "label": "Arama cümleleri hazırlanıyor…",
+          "explain": "Ürününüze ve seçtiğiniz ülkeye göre arama cümleleri yazılır."
+        },
+        "search": {
+          "label": "Web’de firmalar aranıyor…",
+          "explain": "Herkese açık web sitelerindeki olası alıcılar bulunur."
+        },
+        "read_sites": {
+          "label": "Firma siteleri okunuyor…",
+          "explain": "Yalnızca firmanın kendi sitesinde yayımlanan kurumsal bilgiler okunur."
+        },
+        "qualify": {
+          "label": "Alıcılar değerlendiriliyor…",
+          "explain": "Her firmanın ürününüze uyup uymadığı sitedeki kanıta göre kontrol edilir."
+        }
+      }
+    },
+    "pitch": {
+      "prepare": "Ürün sunumu hazırla",
+      "download": "Sunumu indir (PDF)",
+      "product": "Sunulacak ürün",
+      "preparing": "Hazırlanıyor…",
+      "fallback": "Sunum metni yapay zekâ olmadan, hazır şablonla hazırlandı; göndermeden önce kontrol edin."
     }
   },
   "approvals": {

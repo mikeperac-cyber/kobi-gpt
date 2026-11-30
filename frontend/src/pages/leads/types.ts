@@ -6,7 +6,7 @@ export interface Lead {
   email?: string
   website?: string | null
   notes?: string
-  source: 'rfq' | 'csv_import' | 'manual' | 'demo'
+  source: 'rfq' | 'csv_import' | 'manual' | 'demo' | 'web_search'
   source_note: string
   status: string
   score: number
@@ -19,6 +19,12 @@ export interface Lead {
   deal_value?: number | null // self-reported when the lead was marked won
   deal_currency?: 'EUR' | 'USD' | 'TRY' | null
   won_at?: string | null
+  buyer_type?: string | null
+  evidence?: string | null
+  source_url?: string | null
+  pitch_pdf_url?: string | null
+  pitch_product_id?: string | null
+  pitch_fallback?: boolean
 }
 
 export interface Analysis {

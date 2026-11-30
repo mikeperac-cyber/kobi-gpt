@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 
 export type JobStep = { key: string; status: 'waiting' | 'running' | 'done' | 'fallback'; source?: string | null; elapsed_ms: number | null }
-export type Job = { _id: string; status: 'running' | 'done' | 'error'; steps: JobStep[]; result?: Record<string, string> | null }
+export type Job = { _id: string; status: 'running' | 'done' | 'error'; steps: JobStep[]; result?: Record<string, unknown> | null }
 
 /** Polls GET /api/jobs/{id} every 700 ms until the job is no longer running; stops on unmount. */
 export function useJob(jobId: string | null) {

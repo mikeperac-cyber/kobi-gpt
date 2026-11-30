@@ -10,6 +10,7 @@ import { PageSkeleton } from '../../components/ui/Skeleton'
 import DemoBadge from '../../components/DemoBadge'
 import { formatDate } from '../../i18n/format'
 import CsvImport from './CsvImport'
+import LeadFinder from './LeadFinder'
 import LeadForm from './LeadForm'
 import ScoreBreakdown from './ScoreBreakdown'
 import { STATUSES, type Lead } from './types'
@@ -21,7 +22,7 @@ export default function LeadsTable() {
   const [leads, setLeads] = useState<Lead[] | null>(null)
   const [sort, setSort] = useState('')
   const [status, setStatus] = useState('')
-  const [panel, setPanel] = useState<'' | 'csv' | 'form'>('')
+  const [panel, setPanel] = useState<'' | 'csv' | 'form' | 'find'>('')
   const [failed, setFailed] = useState(false)
   const [total, setTotal] = useState(0)
   const [more, setMore] = useState(false)
@@ -51,6 +52,7 @@ export default function LeadsTable() {
       <div className="flex flex-wrap items-end gap-2">
         <Button onClick={() => setPanel('csv')}>{t('leads.importCsv')}</Button>
         <Button variant="secondary" onClick={() => setPanel('form')}>{t('leads.addManual')}</Button>
+        <Button variant="secondary" onClick={() => setPanel('find')}>{t('leads.finder.open')}</Button>
         <label className="text-sm font-semibold sm:ml-auto">{t('leads.sortLabel')}
           <Select value={sort} onChange={(e) => setSort(e.target.value)} className="mt-1 font-normal">
             <option value="">{t('leads.sortDefault')}</option>
@@ -66,6 +68,7 @@ export default function LeadsTable() {
         </label>
       </div>
       {panel === 'csv' && <CsvImport onDone={load} onCancel={() => setPanel('')} />}
+      {panel === 'find' && <LeadFinder onDone={load} onCancel={() => setPanel('')} />}
       {panel === 'form' && <LeadForm onDone={() => { setPanel(''); void load() }} onCancel={() => setPanel('')} />}
       {failed && <p role="alert" className="text-brand font-semibold">{t('errors.network')}</p>}
       {!leads && !failed && <PageSkeleton />}

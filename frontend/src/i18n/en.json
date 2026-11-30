@@ -486,7 +486,8 @@
       "rfq": "Quote request",
       "csv_import": "CSV",
       "manual": "Added manually",
-      "demo": "Demo"
+      "demo": "Demo",
+      "web_search": "Web search (agent)"
     },
     "empty": "No leads yet. Import a CSV or add a contact manually.",
     "emptyFiltered": "No leads with this status.",
@@ -585,7 +586,8 @@
         "received": "Received"
       },
       "prepareQuote": "Prepare quote",
-      "sample": "Sample shipment"
+      "sample": "Sample shipment",
+      "whereFound": "Where did we find this?"
     },
     "draft": {
       "title": "First contact draft",
@@ -640,6 +642,54 @@
       "toApprovals": "Go to approval queue",
       "optOut": "The buyer does not want contact — lead marked 'Do not contact'.",
       "optOutKeyword": "This was decided automatically from an explicit 'do not contact us' phrase in the reply."
+    },
+    "finder": {
+      "open": "Find buyers (AI)",
+      "title": "Find buyers (AI)",
+      "product": "Product",
+      "country": "Country",
+      "buyerType": "Buyer type",
+      "start": "Search for buyers",
+      "legalNote": "The agent only collects business contact addresses (e.g. info@) that companies publish on their own websites, never personal emails. No message is sent without your approval.",
+      "unverified": "Not verified — check the company's website before contacting them.",
+      "unavailable": "Web search is unavailable right now. You can upload your buyer list as a CSV.",
+      "noResults": "No suitable buyers found for this country and product. Try another buyer type or country.",
+      "noEmail": "No email found",
+      "added": "In your list",
+      "pick": "{{n}} possible buyers found. Select the ones to add to your list.",
+      "accept": "Add selected to my list",
+      "again": "Search again",
+      "types": {
+        "importer": "Importer",
+        "distributor": "Distributor",
+        "wholesaler": "Wholesaler",
+        "retailer": "Retailer"
+      },
+      "steps": {
+        "queries": {
+          "label": "Preparing search phrases…",
+          "explain": "Search phrases are written for your product and the country you chose."
+        },
+        "search": {
+          "label": "Searching the web for companies…",
+          "explain": "Possible buyers are found on publicly available websites."
+        },
+        "read_sites": {
+          "label": "Reading company websites…",
+          "explain": "Only business information that the company published on its own site is read."
+        },
+        "qualify": {
+          "label": "Assessing the buyers…",
+          "explain": "Each company is checked against evidence on its site to see if it fits your product."
+        }
+      }
+    },
+    "pitch": {
+      "prepare": "Prepare product sheet",
+      "download": "Download sheet (PDF)",
+      "product": "Product to present",
+      "preparing": "Preparing…",
+      "fallback": "The sheet text was prepared from a ready template without AI; review it before sending."
     }
   },
   "approvals": {

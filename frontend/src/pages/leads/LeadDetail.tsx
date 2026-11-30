@@ -29,6 +29,9 @@ export default function LeadDetail() {
   const [confirm, setConfirm] = useState<'won' | 'lost' | 'do_not_contact' | null>(null)
   const [busy, setBusy] = useState(false)
   const [sample, setSample] = useState(false)
+  const [products, setProducts] = useState<{ id: string; name_tr: string }[]>([])
+  const [pitchProduct, setPitchProduct] = useState('')
+  const [pitching, setPitching] = useState(false)
   const [params] = useSearchParams()
   const [err, setErr] = useState('')
   const draftRef = useRef<HTMLDivElement>(null)
@@ -41,6 +44,7 @@ export default function LeadDetail() {
     } catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
   }, [id, t])
   useEffect(() => { void load() }, [load])
+  useEffect(() => { api<{ id: string; name_tr: string }[]>('/api/products').then((p) => { setProducts(p); setPitchProduct((c) => c || p[0]?.id || '') }).catch(() => undefined) }, [])
   useEffect(() => { // ?draft=<id> comes from the approval queue's Edit button
     const want = params.get('draft')
     const m = want ? msgs.find((x) => x.id === want && x.status === 'draft') : undefined
@@ -53,6 +57,15 @@ export default function LeadDetail() {
     try { setDraft(await api<Message>(`/api/leads/${id}/draft`, { method: 'POST', json: { tone: [] } })); await load() }
     catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
     setBusy(false)
+  }
+
+  async function pitch() {
+    setPitching(true); setErr('')
+    try {
+      const r = await api<{ pitch_pdf_url: string; fallback: boolean }>(`/api/leads/${id}/pitch`, { method: 'POST', json: { product_id: pitchProduct } })
+      setLead((l) => l && { ...l, pitch_pdf_url: r.pitch_pdf_url, pitch_product_id: pitchProduct, pitch_fallback: r.fallback })
+    } catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
+    setPitching(false)
   }
 
   const dealValue = parseLocaleNumber(deal.amount)
@@ -94,6 +107,13 @@ export default function LeadDetail() {
             <p className="whitespace-pre-wrap bg-slate-50 rounded-md p-3">{lead.notes}</p>
           </div>
         )}
+        {lead.source === 'web_search' && lead.source_url && (
+          <div className="rounded-md bg-slate-50 p-3 space-y-1 text-sm">
+            <h2 className="font-semibold">{t('leads.detail.whereFound')}</h2>
+            <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="underline break-all">{lead.source_url}</a>
+            {lead.evidence && <blockquote className="border-l-4 border-slate-300 pl-3 text-slate-700">“{lead.evidence}”</blockquote>}
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button onClick={prepare} disabled={busy || blocked} aria-describedby={blocked ? 'dnc-note' : undefined}>{busy ? t('leads.detail.preparing') : t('leads.detail.prepare')}</Button>
           {!blocked && <Link to={`/leads/${id}/quote`} className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold border border-slate-300 bg-white">{t('leads.detail.prepareQuote')}</Link>}
@@ -102,6 +122,20 @@ export default function LeadDetail() {
           {!closed && <Button variant="secondary" onClick={() => setConfirm('lost')}>{t('leads.detail.markLost')}</Button>}
           {!blocked && <Button variant="secondary" onClick={() => setConfirm('do_not_contact')}>{t('leads.detail.markDnc')}</Button>}
         </div>
+        {!blocked && products.length > 0 && (
+          <div className="flex flex-wrap items-end gap-2">
+            {products.length > 1 && (
+              <label className="text-sm font-semibold">{t('leads.pitch.product')}
+                <Select value={pitchProduct} onChange={(e) => setPitchProduct(e.target.value)} className="mt-1 font-normal">
+                  {products.map((p) => <option key={p.id} value={p.id}>{p.name_tr}</option>)}
+                </Select>
+              </label>
+            )}
+            <Button variant="secondary" onClick={() => void pitch()} disabled={pitching || !pitchProduct}>{pitching ? t('leads.pitch.preparing') : t('leads.pitch.prepare')}</Button>
+            {lead.pitch_pdf_url && <a href={lead.pitch_pdf_url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold border border-slate-300 bg-white">{t('leads.pitch.download')}</a>}
+          </div>
+        )}
+        {lead.pitch_pdf_url && lead.pitch_fallback && <p className="text-sm text-slate-700">{t('leads.pitch.fallback')}</p>}
         {blocked && <p id="dnc-note" className="text-sm text-slate-700">{t('leads.detail.blocked')}</p>}
         {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
       </Card>

@@ -101,6 +101,7 @@
     "unknown_hs_code": "Bu GTİP kodu bilinmiyor; önerilen adaylardan veya bilgi bankasından seçin.",
     "gtip_not_confirmed": "Önce GTİP kodunu onaylayın.",
     "rate_limited": "Çok fazla deneme. Biraz bekleyip tekrar deneyin.",
+    "job_not_ready": "Arama henüz bitmedi, birkaç saniye sonra tekrar deneyin.",
     "unauthenticated": "Oturum süreniz doldu. Lütfen giriş yapın.",
     "too_large": "Dosya çok büyük (en fazla 8 MB).",
     "bad_type": "Desteklenmeyen dosya türü (jpg, png veya webp yükleyin).",

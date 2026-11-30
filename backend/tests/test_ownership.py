@@ -74,6 +74,7 @@ SWEEP = {
     ("POST", "/api/compliance/reports/{report_id}/next-steps"): None,
     ("GET", "/api/compliance/reports/{report_id}/pdf"): None,
     ("GET", "/api/jobs/{job_id}"): None,
+    ("POST", "/api/leads/discover/{job_id}/accept"): {"indexes": [0]},
     ("POST", "/api/notifications/{notification_id}/read"): None,
     ("DELETE", "/api/verifications/{vid}"): None,
 }

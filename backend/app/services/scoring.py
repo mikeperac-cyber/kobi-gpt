@@ -18,7 +18,7 @@ def readiness_score(items: list[dict]) -> int:
 
 
 # ---- lead scoring (deterministic, no LLM)
-SOURCE_POINTS = {"rfq": 40, "csv_import": 20, "manual": 15, "demo": 0}  # demo leads score on content only
+SOURCE_POINTS = {"rfq": 40, "csv_import": 20, "manual": 15, "web_search": 10, "demo": 0}  # demo leads score on content only
 STOPWORDS = {"und", "der", "die", "the", "and", "for", "with", "gmbh", "ltd", "ve", "ile", "icin"}
 _SECTOR_KW = json.loads((Path(__file__).resolve().parents[1] / "seed" / "data" / "keywords.json")
                         .read_text(encoding="utf-8"))
@@ -40,7 +40,7 @@ def product_keywords(products: list[dict], sector: str | None = None) -> set[str
 def lead_score(lead: dict, products: list[dict], target_country: str, sector: str | None = None) -> dict:
     """Score a lead 0-100 from four parts, returned as {total, breakdown}:
 
-    - source: rfq 40, csv_import 20, manual 15, demo 0 (demo leads are scored on content only)
+    - source: rfq 40, csv_import 20, manual 15, web_search 10 (unverified web find), demo 0 (demo leads are scored on content only)
     - product_match: min(30, 10 x number of distinct folded tokens (>= 3 chars, minus stopwords) shared by the
       lead text (company_name, notes, website, products_of_interest) and the product keywords
       (name_tr + material_or_ingredients + the sector's synonyms in seed/data/keywords.json))

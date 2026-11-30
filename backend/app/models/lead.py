@@ -53,6 +53,10 @@ class DiscoverIn(BaseModel):
         return v.strip() if isinstance(v, str) else v
 
 
+class AcceptIn(BaseModel):
+    indexes: list[int] = Field(min_length=1, max_length=20)
+
+
 class QueriesOut(BaseModel):
     queries: list[Annotated[str, Field(max_length=120)]] = Field(min_length=1, max_length=3)
 

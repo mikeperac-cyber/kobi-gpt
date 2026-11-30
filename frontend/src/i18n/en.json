@@ -101,6 +101,7 @@
     "unknown_hs_code": "Unknown HS code; pick one of the suggested candidates or a knowledge-base code.",
     "gtip_not_confirmed": "Confirm the GTIP code first.",
     "rate_limited": "Too many attempts. Wait a moment and try again.",
+    "job_not_ready": "The search hasn't finished yet. Try again in a few seconds.",
     "unauthenticated": "Your session expired. Please log in.",
     "too_large": "File is too large (8 MB at most).",
     "bad_type": "Unsupported file type (upload jpg, png or webp).",

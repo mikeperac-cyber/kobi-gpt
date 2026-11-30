@@ -1,19 +1,25 @@
 import re
 from datetime import datetime, timedelta, timezone
 
+from bson import ObjectId
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 
 from app.core.csvutil import MAX_IMPORT, parse_csv
 from app.core.db import get_db
-from app.core.security import current_company, owned
+from app.core.ratelimit import RateLimiter
+from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.core.text import EMAIL as _EMAIL
-from app.models.lead import PATCHABLE, STATUSES, ImportIn, LeadIn, StatusIn
+from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, StatusIn
+from app.services import agent_steps
+from app.services.lead_discovery_service import STEPS, discover
+from app.services.lead_search_service import domain_of
 from app.services.scoring import score_for_company
 
 router = APIRouter(prefix="/leads")
 pipeline_router = APIRouter()
 IMPORT_TTL = timedelta(hours=1)
+_discover_limiter = RateLimiter(5, 86400)
 
 
 def _err(status, code):
@@ -117,6 +123,53 @@ async def import_leads(body: ImportIn, company: dict = Depends(current_company))
         imported += 1
     await db.lead_imports.delete_one({"_id": imp["_id"]})
     return {"imported": imported, "skipped": skipped, "errors": errors}
+
+
+@router.post("/discover")
+async def start_discover(body: DiscoverIn, user: dict = Depends(current_user),
+                         company: dict = Depends(current_company)):
+    db, cid = get_db(), str(company["_id"])
+    product = await owned("products", body.product_id, cid)
+    _discover_limiter.check(cid)
+    job_id = await agent_steps.create_job(db, cid, "lead_discovery", STEPS)
+    ui = user.get("ui_language", "tr")
+
+    async def run():
+        await agent_steps.finish_job(job_id, await discover(job_id, company, product, body, ui))
+
+    agent_steps.spawn(run(), job_id)
+    return {"job_id": job_id}
+
+
+@router.post("/discover/{job_id}/accept")
+async def accept_candidates(job_id: str, body: AcceptIn, company: dict = Depends(current_company)):
+    db, cid = get_db(), str(company["_id"])
+    job = await owned("jobs", job_id, cid)
+    if job.get("kind") != "lead_discovery" or job.get("status") != "done":
+        raise _err(409, "job_not_ready")
+    cands = (job.get("result") or {}).get("candidates") or []
+    if any(not 0 <= i < len(cands) for i in body.indexes):
+        raise _err(422, "validation_error")
+    known = set()  # domains of every existing lead (any status), by website and by email
+    async for d in db.leads.find({"company_id": cid}, {"website": 1, "email": 1}):
+        known |= {domain_of(d["website"]) if d.get("website") else "", domain_of(d["email"].split("@")[-1]) if d.get("email") else ""}
+    known.discard("")
+    created, skipped, now = [], [], datetime.now(timezone.utc)
+    for i in dict.fromkeys(body.indexes):  # a repeated index is handled once
+        c = cands[i]
+        if c.get("lead_id"):
+            skipped.append({"index": i, "reason": "already_added"})
+        elif c["domain"] in known:
+            skipped.append({"index": i, "reason": "duplicate"})
+        else:
+            lead = await _make(db, company, "web_search", {
+                "company_name": c["company_name"], "country": c["country"], "contact_name": "", "email": c["email"] or "",
+                "website": c["website"], "notes": c["fit_reason"], "buyer_type": c["buyer_type"],
+                "evidence": c["evidence"], "source_url": c["source_url"]}, c["source_url"][:200], now)
+            await db.jobs.update_one({"_id": ObjectId(job_id)}, {"$set": {f"result.candidates.{i}.lead_id": str(lead["_id"])}})
+            known.add(c["domain"])
+            created.append(str(lead["_id"]))
+    return {"created": created, "skipped": skipped}
 
 
 @router.get("/{lead_id}")

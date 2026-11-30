@@ -81,3 +81,38 @@ async def test_extract_batches_and_skips_failed(db, key, monkeypatch):
     out = await ls.extract(urls, company_id="c")
     assert [len(b) for b in batches] == [20, 5]
     assert urls[3] not in out and len(out) == 24 and len(out[urls[0]]) == 6000
+
+
+async def test_extract_one_batch_fails_other_returned(db, key, monkeypatch):
+    urls = [f"https://s{i}.example.com" for i in range(25)]
+
+    async def fake_post(path, body, timeout=20):
+        if body["urls"][0] == urls[0]:
+            raise ls.SearchError("503")
+        return {"results": [{"url": u, "raw_content": "t"} for u in body["urls"]]}
+
+    monkeypatch.setattr(ls, "_post", fake_post)
+    assert set(await ls.extract(urls, company_id="c")) == set(urls[20:])
+
+    async def boom(path, body, timeout=20):
+        raise ls.SearchError("503")
+
+    monkeypatch.setattr(ls, "_post", boom)
+    with pytest.raises(ls.SearchError):
+        await ls.extract(urls, company_id="c")
+
+
+async def test_post_non_dict_json_raises(key, monkeypatch):
+    class R:
+        status_code, text = 200, "[]"
+
+        def json(self):
+            return []
+
+    class C:
+        async def post(self, *a, **k):
+            return R()
+
+    monkeypatch.setattr(ls, "_client", lambda: C())
+    with pytest.raises(ls.SearchError):
+        await ls._post("/search", {})

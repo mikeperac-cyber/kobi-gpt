@@ -267,7 +267,7 @@ def pitch_pdf(pitch: dict, company_public: dict, product_public: dict, photo: by
     if photo:
         try:
             w, h = ImageReader(io.BytesIO(photo)).getSize()
-            width = 80 * mm  # <= 8 cm
+            width = min(80 * mm, 100 * mm * w / h)  # <= 8 cm wide and <= 10 cm tall, aspect kept
             story += [Image(io.BytesIO(photo), width=width, height=width * h / w, hAlign="LEFT"), Spacer(1, 6)]
         except Exception:  # unreadable photo: the sheet is still useful without it
             pass

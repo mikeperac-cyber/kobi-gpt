@@ -64,6 +64,7 @@ async def test_accept_creates_lead_with_source(producer, db):
     assert lead["source_note"] == cand["source_url"][:200] and lead["email"] == cand["email"]
     assert lead["score_breakdown"]["source"] == 10 and lead["website"] == cand["website"]
     assert cand["lead_id"] == str(lead["_id"]) and lead["company_id"] == p["company"]["id"]
+    assert lead["verified"] is True
 
 
 async def test_accept_skips_known_domain_and_repeat(producer, db):

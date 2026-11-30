@@ -77,11 +77,21 @@ async def test_pitch_other_companys_product_404(producer, fake_llm):
 def test_fallback_pitch_uses_templates():
     out = fallback_pitch({"country": "DE"}, {"city": "Gaziantep", "certifications": ["BRC"]},
                          {"name_tr": "Fıstık", "moq": 500, "unit": "kg"}, "de")
-    assert out["headline"] == "Fıstık" and len(out["points"]) == 3 and out["why_you"] == ""
-    assert "500" in out["points"][0] and "BRC" in out["points"][1] and "Gaziantep" in out["points"][2]
+    assert out["headline"] == "Fıstık" and len(out["points"]) == 1 and out["why_you"] == ""
+    assert "Gaziantep" in out["points"][0]  # MOQ and certifications are printed by the PDF, not repeated here
 
 
 def test_pitch_pdf_without_photo_or_storefront():
     out = pitch_pdf({"headline": "H", "points": ["a", "b"], "why_you": ""}, {"name": "X", "city": "Y"},
                     {"name": "P"}, photo=None, storefront_url=None, lang="en")
+    assert out.startswith(b"%PDF")
+
+
+def test_pitch_pdf_tall_photo_does_not_overflow():
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (100, 400), "red").save(buf, format="PNG")
+    out = pitch_pdf({"headline": "H", "points": ["a"], "why_you": ""}, {"name": "X"}, {"name": "P"},
+                    photo=buf.getvalue(), storefront_url="https://x.example.com", lang="en")
     assert out.startswith(b"%PDF")

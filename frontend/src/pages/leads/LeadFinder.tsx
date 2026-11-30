@@ -32,6 +32,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
   const [picked, setPicked] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [note, setNote] = useState('')
   const [csv, setCsv] = useState(false)
   const { job, done } = useJob(jobId)
 
@@ -56,10 +57,11 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
   }
 
   async function accept() {
-    setErr(''); setBusy(true)
+    setErr(''); setNote(''); setBusy(true)
     try {
-      await api(`/api/leads/discover/${jobId}/accept`, { method: 'POST', json: { indexes: picked } })
-      onDone(); onCancel()
+      const r = await api<{ skipped: unknown[] }>(`/api/leads/discover/${jobId}/accept`, { method: 'POST', json: { indexes: picked } })
+      onDone()
+      if (r.skipped.length > 0) { setPicked([]); setNote(t('leads.finder.skipped', { count: r.skipped.length })) } else onCancel()
     } catch (x) { fail(x) }
     setBusy(false)
   }
@@ -94,6 +96,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
               </Select>
             </Field>
           </div>
+          {note && <p role="status" className="text-sm font-semibold text-slate-800">{note}</p>}
           {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
           <div className="flex gap-2">
             <Button type="submit" disabled={busy || !productId}>{t('leads.finder.start')}</Button>
@@ -146,7 +149,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
                   <div className="pl-8 space-y-1 text-sm">
                     <a href={c.website} target="_blank" rel="noopener noreferrer" className="underline break-all">{c.domain}</a>
                     {c.evidence && <blockquote className="border-l-4 border-slate-300 pl-3 text-slate-700">“{c.evidence}”</blockquote>}
-                    <p>{c.email ?? t('leads.finder.noEmail')}</p>
+                    <p>{c.email || t('leads.finder.noEmail')}</p>
                     {!c.verified && <p className="font-semibold text-amber-800">{t('leads.finder.unverified')}</p>}
                   </div>
                 </li>

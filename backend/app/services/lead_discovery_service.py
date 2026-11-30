@@ -2,6 +2,7 @@
 import re
 
 from app.core.db import get_db
+from app.core.text import EMAIL_ANY
 from app.core.serialize import public_product
 from app.models.lead import DiscoverIn, Judged, QualifyOut, QueriesOut
 from app.services import agent_steps
@@ -24,6 +25,13 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().casefold()
 
 
+_CONTACT = re.compile(r"https?://|www\.|\+?\d[\d\s()./-]{7,}\d", re.I)
+
+
+def _has_contact(*fields: str) -> bool:
+    return any(EMAIL_ANY.search(f) or _CONTACT.search(f) for f in fields)
+
+
 def verify(j: Judged, text: str) -> bool:
     return bool(j.evidence.strip()) and _norm(j.evidence) in _norm(text)
 
@@ -32,7 +40,8 @@ def build_candidates(results: list[dict], judged: dict[str, Judged], country: st
     out = []
     for r in results:
         j = judged.get(r["url"])
-        ok = bool(j) and verify(j, r["text"])
+        # LLM output never carries emails, URLs or phone numbers (personal data): such a judgement is unverified
+        ok = bool(j) and verify(j, r["text"]) and not _has_contact(j.company_name, j.fit_reason, j.evidence)
         if ok and not j.is_buyer:
             continue
         out.append({

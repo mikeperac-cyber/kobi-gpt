@@ -89,9 +89,12 @@ async def _post(path: str, body: dict, timeout: float = 20) -> dict:
     if not 200 <= r.status_code < 300:
         raise SearchError(f"{r.status_code}: {r.text[:300]}")
     try:
-        return r.json()
+        data = r.json()
     except ValueError as e:
         raise SearchError(f"non-JSON response: {r.text[:200]}") from e
+    if not isinstance(data, dict):
+        raise SearchError(f"unexpected response shape: {r.text[:200]}")
+    return data
 
 
 def _require_key() -> None:
@@ -153,8 +156,16 @@ async def extract(urls: list[str], *, company_id: str) -> dict[str, str]:
     _require_key()
     start, error, out = time.perf_counter(), None, {}
     try:
-        for i in range(0, len(urls), 20):
-            data = await _post("/extract", {"urls": urls[i:i + 20], "extract_depth": "basic", "format": "text"}, 30)
+        # concurrent batches, 20 s HTTP cap (Tavily's own timeout 15 s) so extract fits the 25 s demo step budget
+        replies = await asyncio.gather(
+            *(_post("/extract", {"urls": urls[i:i + 20], "extract_depth": "basic", "format": "text", "timeout": 15}, 20)
+              for i in range(0, len(urls), 20)),
+            return_exceptions=True,
+        )
+        ok = [r for r in replies if not isinstance(r, BaseException)]
+        if replies and not ok:
+            raise SearchError(f"all {len(replies)} extract batches failed: {replies[0]}")
+        for data in ok:
             for item in data.get("results", []):
                 if item.get("url") and item.get("raw_content"):
                     out[item["url"]] = item["raw_content"][:6000]

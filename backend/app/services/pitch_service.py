@@ -11,13 +11,8 @@ from app.models.lead import PitchOut
 
 def fallback_pitch(lead: dict, company: dict, product: dict, lang: str) -> dict:
     t = STRINGS["pitch"][lang]
-    points = []
-    if product.get("moq"):
-        unit = t["units"].get(product.get("unit"), product.get("unit") or "")
-        points.append(t["moq"].format(moq=f"{product['moq']:g}", unit=unit).strip())
-    if company.get("certifications"):
-        points.append(t["certs"].format(certs=", ".join(company["certifications"])))
-    points.append(t["origin"].format(city=company.get("city") or "").lstrip(", "))
+    # MOQ and certifications are printed by pitch_pdf itself; not repeated as bullets
+    points = [t["origin"].format(city=company.get("city") or "").lstrip(", ")]
     return {"headline": product["name_tr"], "points": points, "why_you": ""}
 
 

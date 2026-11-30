@@ -655,6 +655,7 @@
       "unavailable": "Web search is unavailable right now. You can upload your buyer list as a CSV.",
       "noResults": "No suitable buyers found for this country and product. Try another buyer type or country.",
       "noEmail": "No email found",
+      "skipped": "{{count}} companies were not added because they are already in your list.",
       "added": "In your list",
       "pick": "{{n}} possible buyers found. Select the ones to add to your list.",
       "accept": "Add selected to my list",
@@ -663,7 +664,9 @@
         "importer": "Importer",
         "distributor": "Distributor",
         "wholesaler": "Wholesaler",
-        "retailer": "Retailer"
+        "retailer": "Retailer",
+        "manufacturer": "Manufacturer",
+        "other": "Other"
       },
       "steps": {
         "queries": {

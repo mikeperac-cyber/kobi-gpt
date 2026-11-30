@@ -112,6 +112,7 @@ export default function LeadDetail() {
             <h2 className="font-semibold">{t('leads.detail.whereFound')}</h2>
             <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="underline break-all">{lead.source_url}</a>
             {lead.evidence && <blockquote className="border-l-4 border-slate-300 pl-3 text-slate-700">“{lead.evidence}”</blockquote>}
+            {lead.verified === false && <p className="font-semibold text-amber-800">{t('leads.finder.unverified')}</p>}
           </div>
         )}
         <div className="flex flex-wrap gap-2">

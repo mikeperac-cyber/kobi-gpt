@@ -21,6 +21,7 @@ export interface Lead {
   won_at?: string | null
   buyer_type?: string | null
   evidence?: string | null
+  verified?: boolean
   source_url?: string | null
   pitch_pdf_url?: string | null
   pitch_product_id?: string | null

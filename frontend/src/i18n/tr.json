@@ -655,6 +655,7 @@
       "unavailable": "Web araması şu an kullanılamıyor. Alıcı listenizi CSV ile yükleyebilirsiniz.",
       "noResults": "Bu ülke ve ürün için uygun alıcı bulunamadı. Farklı bir alıcı türü veya ülke deneyin.",
       "noEmail": "E-posta bulunamadı",
+      "skipped": "{{count}} firma zaten listenizde olduğu için eklenmedi.",
       "added": "Listenizde",
       "pick": "{{n}} olası alıcı bulundu. Listenize eklemek istediklerinizi seçin.",
       "accept": "Seçilenleri listeme ekle",
@@ -663,7 +664,9 @@
         "importer": "İthalatçı",
         "distributor": "Distribütör",
         "wholesaler": "Toptancı",
-        "retailer": "Perakendeci"
+        "retailer": "Perakendeci",
+        "manufacturer": "Üretici",
+        "other": "Diğer"
       },
       "steps": {
         "queries": {

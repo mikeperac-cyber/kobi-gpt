@@ -149,3 +149,14 @@ async def test_read_sites_appends_contact_page_text(db, fake_llm, monkeypatch):
     out = await discover(job_id, company, product, BODY, "tr")
     assert seen == ["https://a.de/contact", "https://a.de/kontakt", "https://a.de/impressum", "https://a.de/contact-us"]
     assert out["candidates"][0]["email"] == "einkauf@a.de"
+
+
+def test_contact_data_in_llm_fields_makes_candidate_unverified():
+    quote = "Inhaber: max.mustermann@nuss-import.de"
+    r = R("nuss-import.de", f"Impressum. {quote}. Import von Nüssen")
+    for field in ("evidence", "fit_reason", "company_name"):
+        bad = quote if field == "evidence" else "see www.nuss-import.de or +49 30 1234567"
+        out = build_candidates([r], {r["url"]: J(r["url"], **{field: bad})}, "de")
+        c = out[0]
+        assert not c["verified"] and c["evidence"] == "" and c["fit_reason"] == "" and "@" not in c["company_name"]
+        assert c["company_name"] == "nuss-import.de"

@@ -50,3 +50,12 @@ def test_render_prompt_rejects_unit_cost():
     from app.services.llm_service import render_prompt
     with pytest.raises(ValueError):
         render_prompt("next_steps", {"ui_language": "tr", "open_items": [{"unit_cost": 1}]})
+
+
+def test_leak_check_covers_floor_only():
+    from app.services.outreach_service import floors_of
+    from app.services.storefront_service import contains_floor
+    floors = floors_of([{"price_floor": 9.5, "unit_cost": 10, "list_price": 12}])
+    assert floors == [9.5]
+    assert not contains_floor("Seit 10 Jahren, 12 Sorten", floors)  # cost/list price are never in prompts: no false positives
+    assert contains_floor("Ab 9.5 EUR", floors)

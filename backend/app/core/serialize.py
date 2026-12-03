@@ -20,11 +20,6 @@ def to_json(value: Any) -> Any:
 PRIVATE_PRICE_KEYS = ("price_floor", "unit_cost", "list_price")
 
 
-def private_prices(products: list[dict]) -> list[float]:
-    """Every private price of the products: what generated buyer-facing text must never contain."""
-    return [p[k] for p in products for k in PRIVATE_PRICE_KEYS if p.get(k)]
-
-
 def public_product(doc: dict) -> dict:
     """Buyer/LLM-safe product: the private floor, cost and list price are dropped."""
     return to_json({k: v for k, v in doc.items() if k not in PRIVATE_PRICE_KEYS and not k.startswith("price_floor")})

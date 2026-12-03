@@ -177,7 +177,7 @@ from datetime import datetime, timezone  # noqa: E402
 from pydantic import BaseModel, TypeAdapter, field_validator  # noqa: E402
 from pymongo.errors import DuplicateKeyError  # noqa: E402
 
-from app.core.serialize import private_prices, public_product  # noqa: E402
+from app.core.serialize import public_product  # noqa: E402
 from app.models.storefront import (  # noqa: E402
     About, ExportInfo, Footer, Hero, MarketAdaptation, ProductAnalysis, Rfq, Seo)
 from app.services import agent_steps  # noqa: E402
@@ -240,7 +240,7 @@ def _photos(products: list[dict], limit: int = 3) -> list[bytes]:
 
 
 def _floors(products: list[dict]) -> list[float]:
-    return private_prices(products)
+    return [p["price_floor"] for p in products if p.get("price_floor")]
 
 
 async def generate_site_config(job_id: str, company: dict, products: list[dict], intake: IntakeIn,

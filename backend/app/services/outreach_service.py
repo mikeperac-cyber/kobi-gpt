@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from app.core.clock import tr_day_start_utc
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.serialize import private_prices, public_product
+from app.core.serialize import public_product
 from app.core.text import EMAIL_ANY, tr_fold
 from app.models.message import DraftOut, ReplyAnalysisOut, TranslationOut
 from app.services import agent_steps
@@ -122,7 +122,7 @@ def fallback_draft(lead: dict, company: dict, products: list[dict], url: str | N
 
 
 def floors_of(products: list[dict]) -> list[float]:
-    return private_prices(products)
+    return [p["price_floor"] for p in products if p.get("price_floor")]
 
 
 def lead_ref(lead: dict) -> str:

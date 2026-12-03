@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
 
@@ -6,14 +6,17 @@ from app.core.db import get_db
 from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user
 from app.core.serialize import to_json
-from app.models.business import PROFILE_VERSION, BusinessProfileIn, ProfileDraftOut
+from app.models.business import PROFILE_VERSION, BusinessProfileIn, ProfileDraftOut, PulseOut
 from app.services import agent_steps
-from app.services.business_service import (LOW_MARGIN_PCT, STAGES, crm_stage, fallback_profile, ledger_row,
-                                           profile_context, read_profile)
+from app.services.analytics_service import week_key
+from app.services.business_service import (ACTION_LINKS, LOW_MARGIN_PCT, STAGES, check_narrative, compute_pulse_metrics,
+                                           crm_stage, fallback_profile, fallback_pulse, ledger_row, profile_context,
+                                           read_profile)
 from app.services.llm_service import generate_json
 
 router = APIRouter(prefix="/business")
 _draft_limiter = RateLimiter(10, 86400)
+_pulse_limiter = RateLimiter(10, 86400)
 
 
 @router.get("/ledger")
@@ -74,6 +77,42 @@ async def draft_profile(user: dict = Depends(current_user), company: dict = Depe
             cache_key=agent_steps.cache_key("profile", ui, cid), restore=lambda d: ProfileDraftOut.model_validate(d))
         await agent_steps.finish_job(job_id, {"draft": ProfileDraftOut.model_validate(draft).model_dump(),
                                               "source": "template" if fell_back else "llm"})
+
+    agent_steps.spawn(run(), job_id)
+    return {"job_id": job_id}
+
+
+@router.get("/pulse")
+async def get_pulse(company: dict = Depends(current_company)):
+    doc = await get_db().business_pulses.find_one({"company_id": str(company["_id"])}, sort=[("created_at", -1)])
+    at = doc and doc["created_at"].replace(tzinfo=doc["created_at"].tzinfo or timezone.utc)  # mongo returns naive UTC
+    return {"pulse": to_json(doc) if doc else None,
+            "stale": not doc or datetime.now(timezone.utc) - at > timedelta(days=7)}
+
+
+@router.post("/pulse")
+async def make_pulse(user: dict = Depends(current_user), company: dict = Depends(current_company)):
+    db, cid = get_db(), str(company["_id"])
+    _pulse_limiter.check(cid)
+    job_id = await agent_steps.create_job(db, cid, "business_pulse", ["metrics", "narrative"])
+    ui = user.get("ui_language", "tr")
+
+    async def run():
+        now = datetime.now(timezone.utc)
+        metrics = await compute_pulse_metrics(db, cid, now)
+        await agent_steps._set_step(job_id, "metrics", status="done", source="template", elapsed_ms=0)
+
+        async def call(t):
+            out = await generate_json("business_pulse", {"metrics": metrics, "ui_language": ui, "links": list(ACTION_LINKS)},
+                                      PulseOut, run_type="business_pulse", company_id=cid, timeout=t)
+            return check_narrative(out, metrics)
+
+        narrative, fell_back = await agent_steps.run_ai_step(job_id, "narrative", company, call,
+                                                             lambda: fallback_pulse(metrics, ui))
+        doc = {"company_id": cid, "week": week_key(now), "metrics": metrics, "narrative": narrative.model_dump(),
+               "source": "template" if fell_back else "llm", "ui_language": ui, "created_at": now}
+        await db.business_pulses.insert_one(doc)
+        await agent_steps.finish_job(job_id, {"pulse": to_json(doc)})
 
     agent_steps.spawn(run(), job_id)
     return {"job_id": job_id}

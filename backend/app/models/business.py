@@ -28,3 +28,19 @@ class BusinessProfileIn(BaseModel):
 
 
 ProfileDraftOut = BusinessProfileIn  # the LLM schema
+
+
+class PulseHighlight(BaseModel):
+    metric: str
+    text: str = Field(max_length=240)
+
+
+class PulseAction(BaseModel):
+    text: str = Field(max_length=240)
+    link: str
+
+
+class PulseOut(BaseModel):
+    headline: str = Field(max_length=160)
+    highlights: list[PulseHighlight] = Field(default_factory=list, max_length=4)
+    actions: list[PulseAction] = Field(default_factory=list, max_length=3)

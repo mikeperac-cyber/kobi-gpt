@@ -9,8 +9,9 @@ from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.core.text import EMAIL as _EMAIL
-from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, PitchIn, StatusIn
+from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, LoyalIn, PitchIn, StatusIn
 from app.services import agent_steps
+from app.services.business_service import crm_stage
 from app.services.lead_discovery_service import STEPS, discover
 from app.services.lead_search_service import domain_of
 from app.services.pitch_service import make_pitch
@@ -59,7 +60,8 @@ async def list_leads(response: Response, sort: str | None = None, status: str | 
     db = get_db()
     response.headers["X-Total-Count"] = str(await db.leads.count_documents(q))
     order = _SORTS.get(sort, _SORTS[None]) + [("_id", -1)]  # _id: stable pages on ties
-    return to_json(await db.leads.find(q).sort(order).skip(offset).limit(limit).to_list(limit))
+    docs = await db.leads.find(q).sort(order).skip(offset).limit(limit).to_list(limit)
+    return [{**d, "stage": crm_stage(d)} for d in to_json(docs)]
 
 
 @router.post("", status_code=201)
@@ -193,7 +195,18 @@ async def pitch(lead_id: str, body: PitchIn, company: dict = Depends(current_com
 
 @router.get("/{lead_id}")
 async def get_lead(lead_id: str, company: dict = Depends(current_company)):
-    return to_json(await owned("leads", lead_id, str(company["_id"])))
+    lead = to_json(await owned("leads", lead_id, str(company["_id"])))
+    return {**lead, "stage": crm_stage(lead)}
+
+
+@router.patch("/{lead_id}/loyal")
+async def set_loyal(lead_id: str, body: LoyalIn, company: dict = Depends(current_company)):
+    lead = await owned("leads", lead_id, str(company["_id"]))
+    if lead["status"] != "won":
+        raise _err(409, "not_won")
+    await get_db().leads.update_one({"_id": lead["_id"]}, {"$set": {"loyal": body.loyal}})
+    lead = {**lead, "loyal": body.loyal}
+    return {**to_json(lead), "stage": crm_stage(lead)}
 
 
 @router.patch("/{lead_id}")

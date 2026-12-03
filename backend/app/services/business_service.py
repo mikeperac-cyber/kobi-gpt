@@ -2,6 +2,15 @@
 from app.models.business import PROFILE_VERSION, BusinessProfileIn
 
 LOW_MARGIN_PCT = 15.0
+STAGES = ["lead", "negotiating", "active", "loyal"]
+_STAGE_OF = {"new": "lead", "draft_ready": "lead", "sent": "lead", "replied": "lead", "quoted": "negotiating"}
+
+
+def crm_stage(lead: dict) -> str:
+    """Pipeline stage derived from the lead status; lost / do_not_contact are "closed" even when flagged loyal."""
+    if lead.get("status") == "won":
+        return "loyal" if lead.get("loyal") else "active"
+    return _STAGE_OF.get(lead.get("status"), "closed")
 
 
 def margin_pct(price: float | None, cost: float | None) -> float | None:

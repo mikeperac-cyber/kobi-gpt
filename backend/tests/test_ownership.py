@@ -58,6 +58,7 @@ SWEEP = {
     ("DELETE", "/api/products/{pid}"): None,
     ("GET", "/api/leads/{lead_id}"): None,
     ("PATCH", "/api/leads/{lead_id}"): {"status": "contacted"},
+    ("PATCH", "/api/leads/{lead_id}/loyal"): {"loyal": True},
     ("GET", "/api/leads/{lead_id}/messages"): None,
     ("POST", "/api/leads/{lead_id}/draft"): {},
     ("POST", "/api/leads/{lead_id}/reply"): {"text": "hello"},

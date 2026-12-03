@@ -38,6 +38,10 @@ class StatusIn(BaseModel):
     deal_currency: Literal["EUR", "USD", "TRY"] | None = None
 
 
+class LoyalIn(BaseModel):
+    loyal: bool
+
+
 BUYER_TYPES = ["importer", "distributor", "wholesaler", "retailer"]
 
 

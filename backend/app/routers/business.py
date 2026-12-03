@@ -8,8 +8,8 @@ from app.core.security import current_company, current_user
 from app.core.serialize import to_json
 from app.models.business import PROFILE_VERSION, BusinessProfileIn, ProfileDraftOut
 from app.services import agent_steps
-from app.services.business_service import (LOW_MARGIN_PCT, fallback_profile, ledger_row, profile_context,
-                                           read_profile)
+from app.services.business_service import (LOW_MARGIN_PCT, STAGES, crm_stage, fallback_profile, ledger_row,
+                                           profile_context, read_profile)
 from app.services.llm_service import generate_json
 
 router = APIRouter(prefix="/business")
@@ -22,6 +22,24 @@ async def ledger(company: dict = Depends(current_company)):
     rows = sorted((ledger_row(d) for d in docs), key=lambda r: r["name_tr"])
     return {"rows": rows, "missing_cost": sum(r["unit_cost"] is None for r in rows),
             "low_margin": sum(r["margin_pct"] is not None and r["margin_pct"] < LOW_MARGIN_PCT for r in rows)}
+
+
+@router.get("/crm")
+async def crm(company: dict = Depends(current_company)):
+    leads = await get_db().leads.find({"company_id": str(company["_id"])},
+                                      {"status": 1, "loyal": 1, "deal_value": 1, "deal_currency": 1}).to_list(5000)
+    counts, totals = dict.fromkeys(STAGES, 0), {}
+    closed = 0
+    for d in leads:
+        st = crm_stage(d)
+        if st == "closed":
+            closed += 1
+            continue
+        counts[st] += 1
+        if st in ("active", "loyal") and d.get("deal_value") and d.get("deal_currency"):  # as dashboard.roi: never converted
+            totals[d["deal_currency"]] = totals.get(d["deal_currency"], 0) + d["deal_value"]
+    return {"stages": [{"stage": k, "count": v} for k, v in counts.items()], "closed": closed,
+            "won_totals": [{"currency": c, "amount": round(v, 2)} for c, v in sorted(totals.items())]}
 
 
 @router.get("/profile")

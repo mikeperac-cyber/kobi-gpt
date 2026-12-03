@@ -1,6 +1,6 @@
 import { applyDraft, type Draft } from './productDraft.ts'
 
-const blank = { name_tr: '', description_tr: ' ', material_or_ingredients: '', unit: 'kg', moq: '', unit_weight_kg: '', price_floor: '', photos: ['/p.webp'] }
+const blank = { name_tr: '', description_tr: ' ', material_or_ingredients: '', unit: 'kg', moq: '', unit_weight_kg: '', price_floor: '', unit_cost: '', list_price: '', photos: ['/p.webp'] }
 const full: Draft = { name_tr: 'Pamuk Havlu', description_tr: 'Beyaz havlu.', material_or_ingredients: 'Pamuk', unit: 'adet' }
 const fails: string[] = []
 const eq = (name: string, got: unknown, want: unknown) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`${name}: want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`) }

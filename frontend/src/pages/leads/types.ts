@@ -9,6 +9,8 @@ export interface Lead {
   source: 'rfq' | 'csv_import' | 'manual' | 'demo' | 'web_search'
   source_note: string
   status: string
+  stage?: 'lead' | 'negotiating' | 'active' | 'loyal' | 'closed'
+  loyal?: boolean
   score: number
   score_breakdown?: Record<string, number>
   is_hot: boolean

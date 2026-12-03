@@ -70,6 +70,7 @@
     "placeholderNote": "Fields in square brackets must be completed by the platform operator before launch."
   },
   "errors": {
+    "not_won": "The loyal customer mark is only available for won buyers.",
     "not_pending": "This document is no longer under review; refresh the page.",
     "deal_value_required": "Enter the amount and currency of the won deal.",
     "unknown_certificate": "This certificate is not in your company profile. Add it there first.",
@@ -298,7 +299,11 @@
     "floor": "Secret floor price",
     "floorTip": "This price is never shown to buyers; the agent will not quote below it.",
     "photos": "Photos",
-    "errPositive": "Enter a number greater than 0 (e.g. 12.50)."
+    "errPositive": "Enter a number greater than 0 (e.g. 12.50).",
+    "unitCost": "Unit cost (€ / unit)",
+    "listPrice": "List price (€ / unit)",
+    "costTip": "Only you see this; never shown to buyers or the AI",
+    "errPositiveOrEmpty": "Leave empty, or enter a number greater than 0 (e.g. 12.50)."
   },
   "storefront": {
     "title": "Storefront",
@@ -465,6 +470,8 @@
     "unconfirmed": "Not yet verified (demo data)"
   },
   "leads": {
+    "loyal": "Loyal customer",
+    "loyalHint": "Mark a trusted buyer who orders again. Only you see this.",
     "shown": "Showing {{n}} of {{total}} buyers",
     "loadMore": "Load more",
     "title": "Buyers",

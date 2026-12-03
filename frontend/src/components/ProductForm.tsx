@@ -15,18 +15,19 @@ export { UNITS }
 
 export interface ProductDraft {
   name_tr: string; description_tr: string; material_or_ingredients: string; unit: string
-  moq: string; unit_weight_kg: string; price_floor: string; photos: string[]
+  moq: string; unit_weight_kg: string; price_floor: string; unit_cost: string; list_price: string; photos: string[]
 }
 export const emptyProduct: ProductDraft = {
-  name_tr: '', description_tr: '', material_or_ingredients: '', unit: 'kg', moq: '', unit_weight_kg: '', price_floor: '', photos: [],
+  name_tr: '', description_tr: '', material_or_ingredients: '', unit: 'kg', moq: '', unit_weight_kg: '', price_floor: '', unit_cost: '', list_price: '', photos: [],
 }
 export interface ProductDoc {
   id: string; name_tr: string; description_tr: string; material_or_ingredients: string; unit: string
-  moq: number; unit_weight_kg: number | null; price_floor: number; photos: string[]
+  moq: number; unit_weight_kg: number | null; price_floor: number; unit_cost?: number | null; list_price?: number | null; photos: string[]
 }
 export const productFromDoc = (p: ProductDoc): ProductDraft => ({
   name_tr: p.name_tr, description_tr: p.description_tr, material_or_ingredients: p.material_or_ingredients, unit: p.unit,
-  moq: numToInput(p.moq), unit_weight_kg: numToInput(p.unit_weight_kg), price_floor: numToInput(p.price_floor), photos: p.photos,
+  moq: numToInput(p.moq), unit_weight_kg: numToInput(p.unit_weight_kg), price_floor: numToInput(p.price_floor),
+  unit_cost: numToInput(p.unit_cost), list_price: numToInput(p.list_price), photos: p.photos,
 })
 
 /** Client-side check + payload. Photos are required only while onboarding (the API enforces the same). */
@@ -40,12 +41,19 @@ export function productPayload(d: ProductDraft, mode: 'onboarding' | 'edit'): { 
   else if ((d.unit === 'adet' || d.unit === 'koli') && !Number.isInteger(moq)) errs.moq = 'products.errInteger'
   if (floor === null || floor <= 0) errs.price_floor = 'products.errPositive'
   if (d.unit_weight_kg.trim() && (weight === null || weight <= 0)) errs.unit_weight_kg = 'products.errPositive'
+  // optional private numbers: empty is sent as null (PUT replaces the whole product), anything else must be > 0
+  const opt = (k: 'unit_cost' | 'list_price') => {
+    const n = d[k].trim() ? parseLocaleNumber(d[k]) : null
+    if (d[k].trim() && (n === null || n <= 0)) errs[k] = 'products.errPositiveOrEmpty'
+    return n
+  }
+  const unit_cost = opt('unit_cost'), list_price = opt('list_price')
   if (mode === 'onboarding' && !d.photos.length) errs.photos = 'errors.photo_required'
   return {
     errs,
     payload: {
       name_tr: d.name_tr.trim(), description_tr: d.description_tr.trim(), material_or_ingredients: d.material_or_ingredients.trim(),
-      unit: d.unit, moq, unit_weight_kg: weight, price_floor: floor, photos: d.photos,
+      unit: d.unit, moq, unit_weight_kg: weight, price_floor: floor, unit_cost, list_price, photos: d.photos,
     },
   }
 }
@@ -120,6 +128,11 @@ export default function ProductForm({ value: v, onChange, mode, errs = {} }: {
       <Field label={`${t('products.floor')} (${t('products.floorCur')})`} hint={<><Lock />{t('products.floorTip')}</>} error={errs.price_floor}>
         <Input inputMode="decimal" className="bg-slate-50 border-navy/40" {...bind('price_floor')} />
       </Field>
+      {(['unit_cost', 'list_price'] as const).map((k) => (
+        <Field key={k} label={t(k === 'unit_cost' ? 'products.unitCost' : 'products.listPrice')} hint={<><Lock />{t('products.costTip')}</>} error={errs[k]}>
+          <Input inputMode="decimal" className="bg-slate-50 border-navy/40" {...bind(k)} />
+        </Field>
+      ))}
     </div>
   )
 }

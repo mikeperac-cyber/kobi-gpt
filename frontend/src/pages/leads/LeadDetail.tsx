@@ -76,6 +76,12 @@ export default function LeadDetail() {
     catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
   }
 
+  async function setLoyal(loyal: boolean) {
+    setErr('')
+    try { setLead(await api<Lead>(`/api/leads/${id}/loyal`, { method: 'PATCH', json: { loyal } })) }
+    catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
+  }
+
   if (!lead) return <PageSkeleton error={err} />
   const blocked = lead.status === 'do_not_contact'
   const closed = blocked || lead.status === 'won' || lead.status === 'lost'
@@ -137,6 +143,12 @@ export default function LeadDetail() {
           </div>
         )}
         {lead.pitch_pdf_url && lead.pitch_fallback && <p className="text-sm text-slate-700">{t('leads.pitch.fallback')}</p>}
+        {lead.status === 'won' && (
+          <label className="min-h-11 flex items-center gap-3 font-semibold">
+            <input type="checkbox" className="size-5" checked={!!lead.loyal} onChange={(e) => void setLoyal(e.target.checked)} />
+            <span>{t('leads.loyal')}<span className="block text-sm font-normal text-slate-700">{t('leads.loyalHint')}</span></span>
+          </label>
+        )}
         {blocked && <p id="dnc-note" className="text-sm text-slate-700">{t('leads.detail.blocked')}</p>}
         {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
       </Card>

@@ -16,6 +16,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.config import get_settings
 from app.core.db import get_db
+from app.core.serialize import PRIVATE_PRICE_KEYS
 
 PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
 log = logging.getLogger(__name__)
@@ -184,17 +185,17 @@ def _get_provider() -> Provider:
     return cls(s.llm_key, s.llm_model)
 
 
-def _has_price_floor(v) -> bool:
+def _has_private_price(v) -> bool:
     if isinstance(v, dict):
-        return "price_floor" in v or any(_has_price_floor(x) for x in v.values())
+        return any(k in v for k in PRIVATE_PRICE_KEYS) or any(_has_private_price(x) for x in v.values())
     if isinstance(v, (list, tuple)):
-        return any(_has_price_floor(x) for x in v)
+        return any(_has_private_price(x) for x in v)
     return False
 
 
 def render_prompt(name: str, context: dict) -> str:
-    if _has_price_floor(context):
-        raise ValueError("price_floor in prompt context")
+    if _has_private_price(context):
+        raise ValueError("private price field in prompt context")
     values = {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) for k, v in context.items()}
     return Template((PROMPTS / f"{name}.md").read_text(encoding="utf-8")).substitute(values)
 

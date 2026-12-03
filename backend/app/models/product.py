@@ -14,6 +14,9 @@ class ProductIn(BaseModel):
     unit_weight_kg: float | None = Field(default=None, gt=0)
     price_floor: float = Field(gt=0)  # private: owner only, never in buyer/LLM output
     price_floor_currency: Literal["EUR", "USD"] = "EUR"
+    # private (owner only, same currency as price_floor): feed the ledger margins
+    unit_cost: float | None = Field(default=None, gt=0, le=1_000_000, allow_inf_nan=False)
+    list_price: float | None = Field(default=None, gt=0, le=1_000_000, allow_inf_nan=False)
     photos: list[str] = Field(default_factory=list, max_length=6)
 
 

@@ -51,6 +51,17 @@ def decode(value: Any) -> Any:
 
 # --- matcher ---------------------------------------------------------------
 
+def _norm(v: Any) -> Any:
+    """Filter values: datetimes become naive UTC at ms precision, like stored docs."""
+    if isinstance(v, datetime):
+        return decode(encode(v))
+    if isinstance(v, (list, tuple)):
+        return [_norm(e) for e in v]
+    if isinstance(v, dict):
+        return {k: _norm(e) for k, e in v.items()}
+    return v
+
+
 def _values(node: Any, parts: list[str]):
     """Yield every value at a dotted path, walking dicts and each array element."""
     if not parts:
@@ -131,6 +142,7 @@ def matches(doc: dict, flt: dict) -> bool:
         if key.startswith("$"):
             raise NotImplementedError(f"Unsupported query operator: {key}")
         vals = list(_values(doc, key.split(".")))
+        cond = _norm(cond)
         if isinstance(cond, dict) and any(k.startswith("$") for k in cond):
             if not _match_ops(vals, cond):
                 return False
@@ -185,7 +197,7 @@ def apply_update(doc: dict, update: dict, flt: dict, *, insert: bool) -> dict:
         if op == "$setOnInsert" and not insert:
             continue
         for key, value in fields.items():
-            parts = _resolve_path(out, key, flt)
+            parts = _resolve_path(doc, key, flt)  # index fixed by the original doc, as in Mongo
             if op in ("$set", "$setOnInsert"):
                 _set(out, parts, value)
             elif op == "$unset":

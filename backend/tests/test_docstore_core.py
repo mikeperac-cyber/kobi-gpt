@@ -70,3 +70,21 @@ def test_projection_inclusion():
     assert project(d, {"a": 1}) == {"_id": 1, "a": 1}
     assert project(d, {"_id": 1}) == {"_id": 1}
     assert project(d, None) == d
+
+def test_positional_index_fixed_from_original_doc():
+    doc = {"steps": [{"status": "idle"}, {"status": "running"}]}
+    upd = {"$set": {"steps.$.status": "done", "steps.$.out": 1}}
+    out = apply_update(doc, upd, {"steps.status": "running"}, insert=False)
+    assert out["steps"] == [{"status": "idle"}, {"status": "done", "out": 1}]
+
+def test_aware_datetimes_in_filters_match_naive_stored_values():
+    from datetime import timedelta
+    d = {"at": datetime(2026, 1, 1, 12)}
+    assert matches(d, {"at": {"$gte": datetime(2026, 1, 1, 11, tzinfo=timezone.utc)}})
+    assert not matches(d, {"at": {"$gt": datetime(2026, 1, 1, 12, tzinfo=timezone.utc)}})
+    assert matches(d, {"at": datetime(2026, 1, 1, 12, tzinfo=timezone.utc)})
+    assert matches(d, {"at": {"$in": [datetime(2026, 1, 1, 12, tzinfo=timezone.utc)]}})
+    assert not matches(d, {"at": {"$nin": [datetime(2026, 1, 1, 12, tzinfo=timezone.utc)]}})
+    plus3 = timezone(timedelta(hours=3))
+    assert matches(d, {"at": datetime(2026, 1, 1, 15, tzinfo=plus3)})
+    assert not matches(d, {"at": datetime(2026, 1, 1, 12, tzinfo=plus3)})

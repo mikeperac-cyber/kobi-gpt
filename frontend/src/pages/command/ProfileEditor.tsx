@@ -9,7 +9,7 @@ import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import { useJob } from '../../hooks/useJob'
 
-const BUYER_TYPES = ['importer', 'distributor', 'wholesaler', 'retailer', 'manufacturer', 'other'] as const
+const BUYER_TYPES = ['importer', 'distributor', 'wholesaler', 'retailer'] as const // what the backend accepts
 const MAX = 5
 
 interface Segment { name: string; countries: string[]; buyer_type: string; needs: string }
@@ -18,7 +18,7 @@ interface FormSegment extends Omit<Segment, 'countries'> { countries: string }
 
 const toForm = (p: Profile) => ({
   brand_voice: p.brand_voice, vp: [...p.value_propositions], adv: [...p.competitive_advantages],
-  icp: p.icp.map((s) => ({ ...s, countries: s.countries.join(', ') })),
+  icp: p.icp.map((s) => ({ ...s, countries: s.countries.join(', '), buyer_type: (BUYER_TYPES as readonly string[]).includes(s.buyer_type) ? s.buyer_type : 'importer' })),
 })
 
 function Lines({ label, values, onChange, error, add, remove }: {

@@ -13,15 +13,14 @@ import PulseCard, { type PulseData } from './PulseCard'
 function useLoad<T>(path: string) {
   const [s, setS] = useState<{ data?: T; err?: string }>({})
   const [n, setN] = useState(0)
-  const { t } = useTranslation()
+  // err is a message key, translated at render: a language switch must not re-run the load or remount sections
   useEffect(() => {
     let off = false
-    setS({})
     api<T>(path)
       .then((data) => !off && setS({ data }))
-      .catch((x) => !off && setS({ err: x instanceof ApiError ? t(x.messageKey) : t('errors.network') }))
+      .catch((x) => !off && setS({ err: x instanceof ApiError ? x.messageKey : 'errors.network' }))
     return () => { off = true }
-  }, [path, n, t])
+  }, [path, n])
   return { ...s, reload: () => setN((v) => v + 1) }
 }
 
@@ -32,7 +31,7 @@ function Section<T>({ title, load, children }: { title: string; load: { data?: T
       <h2 className="text-lg font-semibold">{title}</h2>
       {load.err ? (
         <div className="space-y-2">
-          <p role="alert" className="text-brand font-semibold">{load.err}</p>
+          <p role="alert" className="text-brand font-semibold">{t(load.err)}</p>
           <Button variant="secondary" onClick={load.reload}>{t('common.retry')}</Button>
         </div>
       ) : load.data === undefined ? (

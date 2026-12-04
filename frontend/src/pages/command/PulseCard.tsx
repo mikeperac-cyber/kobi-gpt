@@ -41,7 +41,7 @@ export default function PulseCard({ data }: { data: PulseData }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- first load only
   }, [])
 
-  const running = !!jobId && !done
+  const running = (!!jobId && !done) || (busy && !jobId) // busy && !jobId: the POST is in flight
   const failed = done && job?.status === 'error'
   const fresh = done && job?.status === 'done' ? (job.result as unknown as { pulse: Pulse } | null)?.pulse : null
   const pulse = fresh ?? data.pulse

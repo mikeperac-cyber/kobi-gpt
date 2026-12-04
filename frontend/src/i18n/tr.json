@@ -37,6 +37,7 @@
     "nameRequired": "Ad soyad gerekli."
   },
   "nav": {
+    "commandCenter": "Komuta Merkezi",
     "verifications": "Belgeler",
     "dashboard": "Panel",
     "privacy": "Aydınlatma Metni",
@@ -1109,5 +1110,88 @@
     "revoke": "Doğrulamayı geri al",
     "reject": "Reddet",
     "reason": "Red nedeni (üreticiye gösterilir)"
+  },
+  "command": {
+    "title": "Komuta Merkezi",
+    "pulse": {
+      "title": "Haftalık işletme özeti",
+      "refresh": "Yenile",
+      "aiSummary": "Yapay zekâ özeti",
+      "autoSummary": "Otomatik özet",
+      "updated": "Güncelleme: {{date}}",
+      "empty": "Henüz bir özet yok. Yenile'ye basarak oluşturun.",
+      "steps": {
+        "metrics": {
+          "label": "Kayıtlarınız sayılıyor…",
+          "explain": "Alıcılar, mesajlar, teklifler ve ürünler gerçek kayıtlarınızdan sayılır."
+        },
+        "narrative": {
+          "label": "Özet yazılıyor…",
+          "explain": "Yazı yalnızca bu sayılara dayanır; sayılarla desteklenmeyen cümleler atılır."
+        }
+      },
+      "metrics": {
+        "pending_approvals": "Onay bekleyen taslak",
+        "new_leads_7d": "Yeni alıcı (7 gün)",
+        "rfqs_7d": "Teklif talebi (7 gün)",
+        "messages_sent_7d": "Giden mesaj (7 gün)",
+        "quotes_open": "Açık teklif",
+        "won_7d": "Kazanılan (7 gün)",
+        "products_missing_cost": "Maliyeti girilmemiş ürün",
+        "products_low_margin": "Düşük marjlı ürün"
+      }
+    },
+    "crm": {
+      "title": "Müşteri hunisi",
+      "stages": {
+        "lead": "Aday",
+        "negotiating": "Görüşmede",
+        "active": "Aktif",
+        "loyal": "Sadık"
+      },
+      "closed": "Kapanan (kaybedilen veya iletişimi reddeden): {{count}}",
+      "won": "Kazanılan toplam (para birimleri çevrilmez)",
+      "open": "Süreç sayfasını aç"
+    },
+    "ledger": {
+      "title": "Ürün kârlılığı",
+      "product": "Ürün",
+      "cost": "Birim maliyet",
+      "listPrice": "Liste fiyatı",
+      "floor": "Taban fiyat",
+      "margin": "Marj",
+      "enter": "Değer girmek için Ürünlerim sayfasına gidin",
+      "negative": "Zarar: fiyat maliyetin altında",
+      "belowFloor": "Liste fiyatı taban fiyatın altında",
+      "empty": "Henüz ürün yok.",
+      "note": "Marjlar yalnızca sizin girdiğiniz maliyet ve fiyatlardan hesaplanır; tahmini bir değerdir ve vergi veya lojistik içermez."
+    },
+    "profile": {
+      "title": "İşletme profili",
+      "intro": "Yapay zekâ bu profili mesaj ve metin taslaklarında kullanır. Hiçbir şey siz Kaydet'e basmadan kaydedilmez.",
+      "draft": "AI ile taslak oluştur",
+      "draftNote": "Yapay zekâ taslağı — kaydetmeden önce kontrol edin",
+      "brandVoice": "Marka sesi",
+      "brandVoiceHint": "Firmanız nasıl konuşur? Örn. sıcak, güvenilir, sade.",
+      "valueProps": "Değer önerileri (en fazla 5)",
+      "advantages": "Rekabet avantajları (en fazla 5)",
+      "add": "Satır ekle",
+      "remove": "Sil",
+      "icp": "Hedef müşteri kesimleri",
+      "icpName": "Kesim adı",
+      "icpCountries": "Ülkeler",
+      "icpCountriesHint": "İki harfli kodlar, virgülle ayırın (DE, FR)",
+      "icpType": "Alıcı türü",
+      "icpNeeds": "İhtiyaçları",
+      "addIcp": "Kesim ekle",
+      "fieldError": "Bu alanı kontrol edin.",
+      "saved": "Profil kaydedildi.",
+      "steps": {
+        "profile": {
+          "label": "Profil taslağı hazırlanıyor…",
+          "explain": "Firma ve ürün bilgileriniz okunur; yalnızca bunlarda geçen bilgiler kullanılır."
+        }
+      }
+    }
   }
 }

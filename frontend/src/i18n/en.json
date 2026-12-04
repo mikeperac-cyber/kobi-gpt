@@ -37,6 +37,7 @@
     "nameRequired": "Full name is required."
   },
   "nav": {
+    "commandCenter": "Command Center",
     "verifications": "Documents",
     "dashboard": "Dashboard",
     "privacy": "Privacy Notice",
@@ -1109,5 +1110,88 @@
     "revoke": "Revoke verification",
     "reject": "Reject",
     "reason": "Reason (shown to the producer)"
+  },
+  "command": {
+    "title": "Command Center",
+    "pulse": {
+      "title": "Weekly business pulse",
+      "refresh": "Refresh",
+      "aiSummary": "AI summary",
+      "autoSummary": "Automatic summary",
+      "updated": "Updated: {{date}}",
+      "empty": "No summary yet. Press Refresh to create one.",
+      "steps": {
+        "metrics": {
+          "label": "Counting your records…",
+          "explain": "Buyers, messages, quotes and products are counted from your real records."
+        },
+        "narrative": {
+          "label": "Writing the summary…",
+          "explain": "The text is based only on these numbers; sentences the numbers do not back are dropped."
+        }
+      },
+      "metrics": {
+        "pending_approvals": "Drafts awaiting approval",
+        "new_leads_7d": "New buyers (7 days)",
+        "rfqs_7d": "Quote requests (7 days)",
+        "messages_sent_7d": "Messages sent (7 days)",
+        "quotes_open": "Open quotes",
+        "won_7d": "Won (7 days)",
+        "products_missing_cost": "Products without cost",
+        "products_low_margin": "Low-margin products"
+      }
+    },
+    "crm": {
+      "title": "Customer funnel",
+      "stages": {
+        "lead": "Lead",
+        "negotiating": "Negotiating",
+        "active": "Active",
+        "loyal": "Loyal"
+      },
+      "closed": "Closed (lost or opted out): {{count}}",
+      "won": "Won total (currencies are never converted)",
+      "open": "Open the Pipeline page"
+    },
+    "ledger": {
+      "title": "Product profitability",
+      "product": "Product",
+      "cost": "Unit cost",
+      "listPrice": "List price",
+      "floor": "Floor price",
+      "margin": "Margin",
+      "enter": "Go to My products to enter a value",
+      "negative": "Loss: price is below cost",
+      "belowFloor": "List price is below the floor price",
+      "empty": "No products yet.",
+      "note": "Margins are computed only from the costs and prices you entered; they are estimated and exclude tax and logistics."
+    },
+    "profile": {
+      "title": "Business profile",
+      "intro": "The AI uses this profile in message and text drafts. Nothing is saved until you press Save.",
+      "draft": "Draft with AI",
+      "draftNote": "AI draft — review before saving",
+      "brandVoice": "Brand voice",
+      "brandVoiceHint": "How does your company speak? E.g. warm, reliable, plain.",
+      "valueProps": "Value propositions (up to 5)",
+      "advantages": "Competitive advantages (up to 5)",
+      "add": "Add line",
+      "remove": "Remove",
+      "icp": "Target customer segments",
+      "icpName": "Segment name",
+      "icpCountries": "Countries",
+      "icpCountriesHint": "Two-letter codes, comma-separated (DE, FR)",
+      "icpType": "Buyer type",
+      "icpNeeds": "Their needs",
+      "addIcp": "Add segment",
+      "fieldError": "Check this field.",
+      "saved": "Profile saved.",
+      "steps": {
+        "profile": {
+          "label": "Preparing the profile draft…",
+          "explain": "Your company and product details are read; only facts found in them are used."
+        }
+      }
+    }
   }
 }

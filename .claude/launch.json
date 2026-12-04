@@ -6,7 +6,14 @@
       "runtimeExecutable": "C:/Users/MIKE/Documents/KOBI-GPT/backend/.venv/Scripts/python.exe",
       "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--port", "8000", "--app-dir", "C:/Users/MIKE/Documents/KOBI-GPT/backend"],
       "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/backend",
-      "env": { "MONGO_URI": "mongomock://" },
+      "env": { "DATABASE_URL": "mongomock://" },
+      "port": 8000
+    },
+    {
+      "name": "backend-neon",
+      "runtimeExecutable": "C:/Users/MIKE/Documents/KOBI-GPT/backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--port", "8000", "--app-dir", "C:/Users/MIKE/Documents/KOBI-GPT/backend"],
+      "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/backend",
       "port": 8000
     },
     {

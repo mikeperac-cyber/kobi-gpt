@@ -33,14 +33,14 @@ A small producer (e.g. a pistachio processor in Gaziantep, a towel workshop in D
 
 - **Frontend:** React (Vite or CRA, your choice) + Tailwind CSS + shadcn/ui-style components. React Router. i18n via `react-i18next` (Turkish default; English available).
 - **Backend:** Python FastAPI. Pydantic models. Async.
-- **Database:** MongoDB (Motor async driver).
+- **Database:** PostgreSQL on Neon (asyncpg), accessed through the document store in backend/app/core/pgstore.py (Motor-style API, one JSONB table per collection). mongomock:// in-memory mode for dev and default tests.
 - **LLM:** a single `llm_service` module in the backend that wraps the provider (use an OpenAI, Gemini or Anthropic API key from `.env`). Every LLM call goes through it. It must support: plain text, **JSON output validated against a Pydantic schema** (retry up to 2 times on invalid JSON), image input (product photos), and a timeout.
 - **File storage:** local `/uploads` folder served statically for the MVP (abstract it behind a `storage_service` so it can be swapped for S3 later).
 - **PDF generation:** server-side (WeasyPrint or ReportLab) for reports and quotes.
 - **Auth:** email + password, JWT, bcrypt. Single role "producer" plus an "admin" flag.
 - Secrets only in `.env`. Never hard-code keys.
 
-## 6. Core data model (MongoDB collections — extend as needed)
+## 6. Core data model — Collections (one Postgres JSONB table each), extend as needed
 
 - `users` — email, password_hash, name, is_admin, created_at, kvkk_consent_at
 - `companies` — owner_id, name, city, sector (tekstil | gida | otomotiv_yan_sanayi | diger), description_tr, founded_year, employee_count, certifications[], contact {phone, email, website}, logo_url, min_order_note

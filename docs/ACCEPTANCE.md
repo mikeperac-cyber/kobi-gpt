@@ -3,6 +3,8 @@
 One section per phase; later phases append their own `## Phase N` section below.
 Rule: PASS only for what was actually run. Anything not run, or that misbehaved, is FAIL.
 
+> Note (2026-12-04): the backend now uses Postgres; MONGO_URI was replaced by DATABASE_URL. The runs below predate that change.
+
 ## Summary
 
 Date of last runs: 2026-11-17. All verification ran on an in-memory database (`mongomock://`) with no LLM key; every AI path was exercised on its fallback, and live-LLM code paths only through a fake LLM in pytest.

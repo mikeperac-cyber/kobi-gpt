@@ -14,7 +14,7 @@ export default defineConfig({
       // mongomock + no LLM key: the seeded demo runs on templates and fallbacks, no network needed
       command: `${py} -m uvicorn app.main:app --port 8000`,
       cwd: '../backend',
-      env: { MONGO_URI: 'mongomock://', SEED_PASSWORD: '', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', GEMINI_API_KEY: '' },
+      env: { DATABASE_URL: 'mongomock://', SEED_PASSWORD: '', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', GEMINI_API_KEY: '' },
       url: 'http://localhost:8000/api/health',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

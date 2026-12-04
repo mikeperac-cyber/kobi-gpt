@@ -1,16 +1,15 @@
 # Running KOBİ-GPT locally (Windows, PowerShell)
 
 Commands below were run on Windows 11 / PowerShell with Python 3.12 and Node 26. The only things not run on this machine are
-the ones that need a real MongoDB or an LLM key (marked "not run here").
+the ones that need a real database or an LLM key (marked "not run here").
 
 ## 1. Prerequisites
 
 - Python 3.11 or newer.
 - Node.js LTS (includes npm).
 - A database, one of:
-  - local MongoDB (`mongodb://localhost:27017`), or
-  - a MongoDB Atlas connection string, or
-  - **in-memory dev mode** (no install): `MONGO_URI=mongomock://`, see section 5. Data is lost on every restart.
+  - a free Neon Postgres database (see "Free Neon Postgres database" in section 3), or
+  - **in-memory dev mode** (no install): `DATABASE_URL=mongomock://`, see section 5. Data is lost on every restart.
 - Optional: an LLM key (Anthropic, OpenAI or Gemini). Without one every AI step uses its built-in fallback and says so.
 
 ## 2. Backend setup
@@ -34,8 +33,8 @@ Copy-Item .env.example .env
 
 | Variable | Meaning |
 |----------|---------|
-| `MONGO_URI` | MongoDB connection string. `mongomock://` = in-memory dev DB (seeded on startup, lost on restart). |
-| `MONGO_DB` | Database name (default `kobigpt`). |
+| `DATABASE_URL` | Database connection string. `postgresql://` or `postgres://` = Postgres (Neon); tables are created automatically on first use. `mongomock://` (default) = in-memory dev DB (seeded on startup, lost on restart). With a non-localhost `FRONTEND_ORIGIN` the backend refuses to start while this is still `mongomock://`. |
+| `TEST_DATABASE_URL` | Optional. When set, the tests run on this Postgres database. Its name must end in `_test`, because the tests wipe it. See section 7. |
 | `JWT_SECRET` | Signs the login cookie. Empty = built-in dev default, accepted only when `FRONTEND_ORIGIN` is localhost / 127.0.0.1. For any other origin the app refuses to start unless it is 32+ random characters. Generate one: `[Convert]::ToBase64String((1..48 \| % {Get-Random -Max 256}))` |
 | `LLM_PROVIDER` | `anthropic` (default), `openai` or `gemini`. Selects which key below is used. |
 | `LLM_MODEL` | Model name for that provider (default `claude-sonnet-5-5`). |
@@ -44,10 +43,18 @@ Copy-Item .env.example .env
 | `DEMO_LLM_TIMEOUT_SECONDS` | Timeout for demo companies before the cached output is used (default 25). |
 | `FRONTEND_ORIGIN` | The only origin allowed by CORS, also used in links inside drafts (default `http://localhost:5173`). |
 | `EMAIL_PROVIDER` | Leave empty. No email is ever sent by the server; "Onayla ve Gönder" opens a `mailto:` draft. |
-| `SEED_PASSWORD` | Password for the seeded demo accounts. Leave empty in `.env.example`; with real MongoDB you must set it before `python -m app.seed` (that value is the password). With `MONGO_URI=mongomock://` and `SEED_PASSWORD` empty the password is `demo12345`; if you set it, your value applies. |
+| `SEED_PASSWORD` | Password for the seeded demo accounts. Leave empty in `.env.example`; with a real database you must set it before `python -m app.seed` (that value is the password). With `DATABASE_URL=mongomock://` and `SEED_PASSWORD` empty the password is `demo12345`; if you set it, your value applies. |
 | `ADMIN_EMAIL` | Email of the seeded admin account (default `admin@kobi-gpt.local`). |
 
-## 4. Seed the database (real MongoDB)
+### Free Neon Postgres database
+
+1. Sign up at https://neon.com and create a project. Choose the **Free** plan and the region nearest Türkiye, e.g. AWS Frankfurt (`eu-central-1`).
+2. In the Neon dashboard click **Connect**, turn **Connection pooling** on, and copy the connection string.
+3. In `.env` set `DATABASE_URL=<that string>` and a `SEED_PASSWORD`.
+4. Seed it (section 4): `python -m app.seed`.
+5. You do not create tables. They are created automatically on first use.
+
+## 4. Seed the database (real database)
 
 ```powershell
 cd C:\path\to\KOBI-GPT\backend
@@ -57,7 +64,7 @@ $env:SEED_PASSWORD="choose-a-demo-password"   # or put it in .env
 
 It creates the admin, three demo producers, 6 products, 18 demo leads, 15 compliance rules, 9 incentives, 8 GTİP records and
 the logistics rates. It is idempotent. Against an in-memory DB the command works but changes nothing you can keep.
-Not run here against real MongoDB (none installed); run here against `mongomock://` only.
+Not run here against a real database; run here against `mongomock://` only.
 
 ## 5. Start the backend
 
@@ -66,15 +73,15 @@ cd C:\path\to\KOBI-GPT\backend
 .venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-In-memory dev mode (no MongoDB):
+In-memory dev mode (no database):
 
 ```powershell
 cd C:\path\to\KOBI-GPT\backend
-$env:MONGO_URI="mongomock://"
+$env:DATABASE_URL="mongomock://"
 .venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 ```
 
-`$env:MONGO_URI` stays set for the whole PowerShell session (later runs stay in-memory until you `Remove-Item Env:MONGO_URI`).
+`$env:DATABASE_URL` stays set for the whole PowerShell session (later runs stay in-memory until you `Remove-Item Env:DATABASE_URL`).
 
 Check it: `curl.exe http://localhost:8000/api/health` (in PowerShell plain `curl` is an alias of `Invoke-WebRequest`; or use `Invoke-RestMethod http://localhost:8000/api/health`) returns `{"status":"ok","llm":{"provider":...,"key_set":...}}`.
 
@@ -107,11 +114,22 @@ cd C:\path\to\KOBI-GPT\backend
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Uses `mongomock-motor` and a fake LLM; needs no MongoDB, no key and no network. There is no frontend unit-test suite; the frontend is checked by `npm run build`.
+By default the tests use `mongomock-motor` and a fake LLM; they need no database, no key and no network.
+
+To run the suite on Postgres, create an empty database whose name ends in `_test` (for example a separate Neon database or branch) and set `TEST_DATABASE_URL`. The tests wipe that database, so never point it at real data.
+
+```powershell
+cd C:\path\to\KOBI-GPT\backend
+$env:TEST_DATABASE_URL="postgresql://user:password@host/kobigpt_test"
+.venv\Scripts\python.exe -m pytest -q
+Remove-Item Env:TEST_DATABASE_URL
+```
+
+There is no frontend unit-test suite; the frontend is checked by `npm run build`.
 
 ## 8. Demo logins
 
-Password: real MongoDB = the `SEED_PASSWORD` you seeded with. `mongomock://` = `demo12345` if `SEED_PASSWORD` is empty, otherwise your `SEED_PASSWORD`.
+Password: real database = the `SEED_PASSWORD` you seeded with. `mongomock://` = `demo12345` if `SEED_PASSWORD` is empty, otherwise your `SEED_PASSWORD`.
 
 | Role | Email | Company |
 |------|-------|---------|
@@ -129,7 +147,10 @@ Password: real MongoDB = the `SEED_PASSWORD` you seeded with. `mongomock://` = `
 
 ## 10. Honest limits
 
-- `mongomock://` data is lost on restart; persistence across restarts is **not verified** (no real MongoDB was used).
+- `mongomock://` data is lost on restart. Use a Neon database to keep your data.
+- Neon Free plan limits: 100 CU-hours a month and 1 GB of storage per project.
+- Neon compute sleeps after 5 minutes idle. The first request after that waits for the database to wake up.
+- Over the monthly limit, Neon pauses the compute until next month. Your data is kept.
 - No live LLM call has been verified (no key was available). All checks ran on the fallbacks and with a fake LLM in tests.
 - Sending is a `mailto:` hand-off to the producer's own mail client; the app never sends mail itself.
 - Uploaded files go to local `uploads\` (behind `storage_service`, swappable for S3).
@@ -138,6 +159,7 @@ Password: real MongoDB = the `SEED_PASSWORD` you seeded with. `mongomock://` = `
 
 ## 10. Before the jury
 
+- Open the app about 1 minute before presenting, so the Neon database is awake.
 - Do one full run with a live LLM key so `demo_cache` is filled (the cache only holds outputs from successful live calls).
 - Web-check the firm names of the demo leads: they must not point at a real company that could be bothered.
 - Tick a few checklist items live in the readiness report (the score starts at 0).
@@ -147,10 +169,10 @@ Password: real MongoDB = the `SEED_PASSWORD` you seeded with. `mongomock://` = `
 
 The backend cannot run as Vercel serverless functions: AI jobs keep running after the response (`agent_steps.spawn`) and uploads/PDFs are written to disk. Run it as a long-lived container instead; Vercel serves the frontend and forwards `/api` and `/uploads` to it, so the login cookie stays on one domain.
 
-1. **Database:** create a MongoDB Atlas cluster and copy its connection string.
+1. **Database:** create a Neon Postgres project (see section 3) and copy its pooled connection string.
 2. **Backend:** deploy `backend/Dockerfile` (build context `backend/`) on Render, Railway, Fly.io or Cloud Run.
    - Attach a persistent disk at `/srv/uploads`, or photos and PDFs vanish on redeploy.
-   - Env vars: `MONGO_URI`, `JWT_SECRET` (long random; weak secrets are refused on https origins), `FRONTEND_ORIGIN=https://<app>.vercel.app`, `LLM_PROVIDER` + its API key (e.g. `ANTHROPIC_API_KEY`), `SEED_PASSWORD`, `ADMIN_EMAIL`, and `DEMO_WHATSAPP_PHONE` (your own phone: the storefront's WhatsApp button for demo companies dials it; empty = no button, because the seeded demo numbers are invented).
+   - Env vars: `DATABASE_URL`, `JWT_SECRET` (long random; weak secrets are refused on https origins), `FRONTEND_ORIGIN=https://<app>.vercel.app`, `LLM_PROVIDER` + its API key (e.g. `ANTHROPIC_API_KEY`), `SEED_PASSWORD`, `ADMIN_EMAIL`, and `DEMO_WHATSAPP_PHONE` (your own phone: the storefront's WhatsApp button for demo companies dials it; empty = no button, because the seeded demo numbers are invented).
    - Seed once from the host's shell: `python -m app.seed`.
 3. **Frontend:** in `frontend/vercel.json` replace both `YOUR-BACKEND-HOST` with the backend's host name, commit, then import the GitHub repo in Vercel with **Root Directory = `frontend`**. Build settings come from `vercel.json`.
 4. **Check:** log in, generate a storefront, open `/s/<slug>`; `/uploads/quotes/...` must return 404.

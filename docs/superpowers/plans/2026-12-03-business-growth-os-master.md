@@ -6,7 +6,7 @@
 
 **Architecture:** A four-phase sequential evolution. The system moves from Internal Stability (Command Center) → External Presentation (Identity) → Client Acquisition (Growth Engine) → Long-term Scaling (Strategic Roadmap).
 
-**Tech Stack:** React, Tailwind CSS, shadcn/ui, FastAPI, MongoDB, LLM (via llm_service), Figma/Canva API integrations.
+**Tech Stack:** React, Tailwind CSS, shadcn/ui, FastAPI, Postgres (Neon), LLM (via llm_service), Figma/Canva API integrations.
 
 **Phase plans:**
 - Phase 1: [2026-12-03-phase1-command-center.md](2026-12-03-phase1-command-center.md)
@@ -59,7 +59,7 @@
 ## 🛠️ Technical Constraints & Engineering Rules
 
 1. **Human-in-the-Loop:** Non-negotiable. The AI drafts; the Producer approves ("Onayla ve Gönder").
-2. **Schema Evolution:** Use migration-friendly MongoDB patterns to support the addition of CRM and Brand data.
+2. **Schema Evolution:** documents live in JSONB tables; add fields freely, add a unique index in ensure_indexes when a field must be unique.
 3. **Service-Oriented Architecture:**
    - `business_service.py` (Internal/CRM)
    - `identity_service.py` (Web/Design)

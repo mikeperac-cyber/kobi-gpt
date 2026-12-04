@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Seed test accounts: with MONGO_URI=mongomock:// and SEED_PASSWORD empty the password is the documented demo default.
+// Seed test accounts: with DATABASE_URL=mongomock:// and SEED_PASSWORD empty the password is the documented demo default.
 const PASS = process.env.SEED_PASSWORD || 'demo12345'
 
 async function login(page: Page, email: string) {

@@ -1,7 +1,7 @@
 import asyncio, pytest
 from bson import ObjectId
 from pymongo.errors import DuplicateKeyError
-from app.core.pgstore import normalize_dsn, pool_kwargs, prefilter, PgDatabase
+from app.core.pgstore import changed, normalize_dsn, pool_kwargs, prefilter, PgDatabase
 from tests.helpers import pg_test_url
 
 def test_normalize_dsn_strips_channel_binding():
@@ -17,6 +17,11 @@ def test_prefilter_narrows_by_id_and_strings_only():
     sql, args = prefilter({"_id": oid, "company_id": "c1", "n": {"$gte": 1}})
     assert "id = $1" in sql and "doc->'company_id' @> $2::jsonb" in sql and args == [str(oid), '"c1"']
     assert prefilter({"n": {"$gte": 1}}) == ("TRUE", [])
+
+def test_changed_is_type_strict():
+    assert changed({"x": True}, {"x": 1}) and changed({"x": 0}, {"x": False})
+    assert changed({"x": 1}, {"x": 1.0}) and changed({"a": [{"x": True}]}, {"a": [{"x": 1}]})
+    assert not changed({"a": 1, "b": [1, "x"]}, {"b": [1, "x"], "a": 1})
 
 def test_pg_test_url_refuses_non_test_db(monkeypatch):
     monkeypatch.setenv("TEST_DATABASE_URL", "postgresql://u:p@h/neondb")
@@ -66,13 +71,15 @@ async def test_positional_update_persists(pg):
 
 async def test_concurrent_slot_claim_single_winner(pg):
     r = await pg.jobs.insert_one({"lead_id": None})
+    await asyncio.gather(*[pg.jobs.count_documents({}) for _ in range(5)])  # warm the pool so the racers truly overlap
     claims = await asyncio.gather(*[pg.jobs.update_one({"_id": r.inserted_id, "lead_id": None},
                                                        {"$set": {"lead_id": "pending"}}) for _ in range(5)])
-    assert sum(c.modified_count for c in claims) == 1
+    assert sum(c.modified_count for c in claims) == 1 and sum(c.matched_count for c in claims) == 1
 
 async def test_concurrent_inc_upsert_counts_both(pg):
     await pg.storefront_stats.create_index([("storefront_id", 1), ("week", 1)], unique=True)
     f = {"storefront_id": "s1", "week": "2026-W49"}
+    await asyncio.gather(*[pg.storefront_stats.count_documents({}) for _ in range(2)])  # warm the pool
     await asyncio.gather(*[pg.storefront_stats.update_one(f, {"$inc": {"views": 1}}, upsert=True) for _ in range(2)])
     assert (await pg.storefront_stats.find_one(f))["views"] == 2
 
@@ -81,3 +88,9 @@ async def test_replace_one_upsert_and_delete(pg):
     await pg.c.replace_one({"product_id": "p"}, {"product_id": "p", "v": 2}, upsert=True)
     assert await pg.c.count_documents({}) == 1 and (await pg.c.find_one({}))["v"] == 2
     assert (await pg.c.delete_many({"product_id": "p"})).deleted_count == 1
+
+async def test_set_changes_bool_to_int(pg):
+    r = await pg.t.insert_one({"f": True})
+    res = await pg.t.update_one({"_id": r.inserted_id}, {"$set": {"f": 1}})
+    got = (await pg.t.find_one({"_id": r.inserted_id}))["f"]
+    assert res.modified_count == 1 and got == 1 and type(got) is int

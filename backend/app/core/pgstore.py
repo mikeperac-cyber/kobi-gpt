@@ -70,6 +70,11 @@ def prefilter(flt: dict) -> tuple[str, list]:
     return (" AND ".join(conds) or "TRUE"), args
 
 
+def changed(a: Any, b: Any) -> bool:
+    """Type-strict inequality of two encoded docs (plain `!=` treats True == 1 == 1.0)."""
+    return json.dumps(a, sort_keys=True) != json.dumps(b, sort_keys=True)
+
+
 def _dup(e: UniqueViolationError) -> DuplicateKeyError:
     return DuplicateKeyError(str(e))
 
@@ -232,7 +237,7 @@ class PgCollection:
                 modified = 0
                 for id_, raw, dec in hits[: None if many else 1]:
                     enc = encode(make(dec))
-                    if enc != raw:
+                    if changed(enc, raw):
                         await conn.execute(f"UPDATE {self._t} SET doc = $2 WHERE id = $1", id_, enc)
                         modified += 1
                 return UpdateResult(len(hits) if many else min(len(hits), 1), modified)

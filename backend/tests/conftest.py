@@ -3,16 +3,25 @@ import pytest
 from mongomock_motor import AsyncMongoMockClient
 
 from app.core.db import ensure_indexes, set_db
+from app.core.pgstore import PgDatabase
 from app.main import create_app
+from tests.helpers import pg_test_url
 
 
 @pytest.fixture
 async def db():
-    database = AsyncMongoMockClient()["kobigpt_test"]
+    url = pg_test_url()
+    if url:  # new store per test: the pool and its locks bind to this test's event loop
+        database = PgDatabase(url)
+        await database.truncate_all()
+    else:
+        database = AsyncMongoMockClient()["kobigpt_test"]
     set_db(database)
     await ensure_indexes(database)
     yield database
     set_db(None)
+    if url:
+        await database.close()
 
 
 @pytest.fixture

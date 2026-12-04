@@ -95,8 +95,9 @@ async def test_insecure_secret_guard(monkeypatch):
 
     monkeypatch.setenv("JWT_SECRET", "dev-secret-change-me")
     monkeypatch.setenv("FRONTEND_ORIGIN", "https://kobi.example.com")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@h/x")  # lazy pool: never connects
     get_settings.cache_clear()
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="JWT_SECRET"):
         create_app()
 
 

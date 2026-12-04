@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
-from app.core.db import ensure_indexes, get_db
+from app.core.db import close_db, ensure_indexes, get_db
 from app.services import lead_search_service, llm_service
 from app.routers import account, admin, admin_kb, auth, business, company, compliance, dashboard, demo, health, jobs, leads, logistics, messages, products, public, quotes, storefronts, uploads, verifications
 
@@ -53,9 +53,9 @@ async def lifespan(_app):
     db = get_db()
     await ensure_indexes(db)
     s = get_settings()
-    if s.mongo_uri.startswith("mongomock://"):  # in-memory dev DB starts empty: seed demo logins
+    if s.database_url.startswith("mongomock://"):  # in-memory dev DB starts empty: seed demo logins
         if not s.seed_password:
-            logging.getLogger(__name__).warning("SEED_PASSWORD unset in mongomock mode; demo password is demo12345")
+            logging.getLogger(__name__).warning("SEED_PASSWORD unset in in-memory mode; demo password is demo12345")
             s.seed_password = "demo12345"
         from app.seed import seed
 
@@ -63,6 +63,7 @@ async def lifespan(_app):
     yield
     await llm_service.aclose()
     await lead_search_service.aclose()
+    await close_db()
 
 
 WEAK_SECRETS = {"", "dev-secret-change-me", "change-me"}
@@ -75,9 +76,16 @@ def check_jwt_secret(s) -> None:
         raise RuntimeError("Refusing to start: set JWT_SECRET to a private random value of 32+ characters")
 
 
+def check_database_url(s) -> None:
+    """Public (non-localhost) deployments must not run on the in-memory dev DB (data lost on every restart)."""
+    if urlparse(s.frontend_origin).hostname not in {"localhost", "127.0.0.1"} and s.database_url.startswith("mongomock://"):
+        raise RuntimeError("Refusing to start: set DATABASE_URL to your Neon connection string")
+
+
 def create_app() -> FastAPI:
     s = get_settings()
     check_jwt_secret(s)
+    check_database_url(s)
     app = FastAPI(title="KOBI-GPT", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,

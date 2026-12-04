@@ -10,8 +10,7 @@ ENV_FILE = Path(__file__).resolve().parents[3] / ".env"  # repo root
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding="utf-8", extra="ignore")
 
-    mongo_uri: str = "mongodb://localhost:27017"
-    mongo_db: str = "kobigpt"
+    database_url: str = "mongomock://"  # postgresql://... (Neon) in production; mongomock:// = in-memory dev DB
     jwt_secret: str = "dev-secret-change-me"
     llm_provider: str = "anthropic"
     llm_model: str = "claude-sonnet-5-5"

@@ -1,26 +1,37 @@
-from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
-
 from app.core.config import get_settings
 
-_db: AsyncIOMotorDatabase | None = None
+_db = None
 
 
-def get_db() -> AsyncIOMotorDatabase:
+def get_db():
     global _db
     if _db is None:
-        s = get_settings()
-        if s.mongo_uri.startswith("mongomock://"):  # dev-only in-memory mode, data is lost on restart
+        url = get_settings().database_url
+        if url.startswith("mongomock://"):  # dev-only in-memory mode, data is lost on restart
             from mongomock_motor import AsyncMongoMockClient
 
-            _db = AsyncMongoMockClient()[s.mongo_db]
+            _db = AsyncMongoMockClient()["kobigpt"]
+        elif url.startswith(("postgresql://", "postgres://")):
+            from app.core.pgstore import PgDatabase
+
+            _db = PgDatabase(url)
         else:
-            _db = AsyncIOMotorClient(s.mongo_uri)[s.mongo_db]
+            raise ValueError("DATABASE_URL must start with postgresql:// or mongomock://")
     return _db
 
 
 def set_db(db) -> None:
     global _db
     _db = db
+
+
+async def close_db() -> None:
+    global _db
+    from app.core.pgstore import PgDatabase
+
+    db, _db = _db, None  # reset first: a store is bound to the event loop that first used it
+    if isinstance(db, PgDatabase):
+        await db.close()
 
 
 async def ensure_indexes(db) -> None:

@@ -7,7 +7,7 @@ from app.services import storage_service
 
 
 async def test_mongomock_mode_serves_and_seeds(monkeypatch, tmp_path):
-    monkeypatch.setenv("MONGO_URI", "mongomock://")
+    monkeypatch.setenv("DATABASE_URL", "mongomock://")
     monkeypatch.delenv("SEED_PASSWORD", raising=False)
     get_settings.cache_clear()
     dbmod.set_db(None)

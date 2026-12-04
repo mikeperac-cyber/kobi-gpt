@@ -13,6 +13,7 @@ export interface Pulse {
   metrics: Record<string, number>
   narrative: { headline: string; highlights: { metric: string; text: string }[]; actions: { text: string; link: string }[] }
   source: 'llm' | 'template'
+  ui_language?: string
   created_at: string
 }
 export interface PulseData { pulse: Pulse | null; stale: boolean }
@@ -21,7 +22,7 @@ const STEPS = ['metrics', 'narrative']
 const TILES = ['pending_approvals', 'new_leads_7d', 'rfqs_7d', 'messages_sent_7d', 'quotes_open', 'won_7d', 'products_missing_cost', 'products_low_margin']
 
 export default function PulseCard({ data }: { data: PulseData }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [jobId, setJobId] = useState<string | null>(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -61,9 +62,9 @@ export default function PulseCard({ data }: { data: PulseData }) {
         <>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {TILES.map((k) => (
-              <div key={k} className="rounded-md bg-slate-50 border border-slate-200 p-3">
-                <dd className="text-2xl font-bold">{formatNumber(pulse.metrics[k] ?? 0)}</dd>
+              <div key={k} className="flex flex-col-reverse rounded-md bg-slate-50 border border-slate-200 p-3">
                 <dt className="text-sm text-slate-700">{t(`command.pulse.metrics.${k}`)}</dt>
+                <dd className="text-2xl font-bold">{formatNumber(pulse.metrics[k] ?? 0)}</dd>
               </div>
             ))}
           </dl>
@@ -72,6 +73,7 @@ export default function PulseCard({ data }: { data: PulseData }) {
               <Badge>{t(pulse.source === 'llm' ? 'command.pulse.aiSummary' : 'command.pulse.autoSummary')}</Badge>
               {t('command.pulse.updated', { date: formatDate(pulse.created_at) })}
             </p>
+            {pulse.ui_language && pulse.ui_language !== (i18n.language === 'en' ? 'en' : 'tr') && <p className="text-sm text-slate-600" role="note">{t('command.pulse.langNote')}</p>}
             {n?.headline && <p className="font-semibold">{n.headline}</p>}
             {!!n?.highlights.length && <ul className="list-disc pl-5 space-y-1">{n.highlights.map((h, i) => <li key={i}>{h.text}</li>)}</ul>}
             {!!n?.actions.length && (

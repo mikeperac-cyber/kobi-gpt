@@ -36,7 +36,7 @@ async def test_metrics_windows(producer, db):
 
 def test_narrative_drops_unbacked_numbers():
     out = PulseOut.model_validate({
-        "headline": "Hafta 7 oldu",
+        "headline": "Hafta 8 oldu",
         "highlights": [{"metric": "new_leads_7d", "text": "Bu hafta 3 yeni müşteri adayı"},
                        {"metric": "new_leads_7d", "text": "Satışlar %40 arttı"}, {"metric": "made_up", "text": "x"}],
         "actions": [{"text": "Onayla", "link": "https://evil.example"}, {"text": "2 onay bekliyor", "link": "/approvals"},
@@ -45,6 +45,19 @@ def test_narrative_drops_unbacked_numbers():
     assert r.headline == ""
     assert [h.text for h in r.highlights] == ["Bu hafta 3 yeni müşteri adayı"]
     assert [a.link for a in r.actions] == ["/approvals"]
+
+
+def test_narrative_keeps_window_length():
+    out = PulseOut.model_validate({"headline": "Son 7 günde 3 yeni alıcı", "highlights": [], "actions": []})
+    assert check_narrative(out, {"new_leads_7d": 3}).headline == "Son 7 günde 3 yeni alıcı"
+
+
+async def test_pulse_job_emptied_narrative_uses_template(producer, fake_llm):
+    c = (await producer("Ali"))["client"]
+    fake_llm.responses = [json.dumps({"headline": "Hafta 99 oldu", "highlights": [], "actions": []})]
+    job = await wait_job(c, (await c.post("/api/business/pulse")).json()["job_id"])
+    p = job["result"]["pulse"]
+    assert job["status"] == "done" and p["source"] == "template" and p["narrative"]["headline"]
 
 
 def test_fallback_pulse_tr_en():

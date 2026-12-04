@@ -48,22 +48,24 @@ export default function ProfileEditor({ initial }: { initial: Profile }) {
   const [err, setErr] = useState('')
   const [fields, setFields] = useState<string[]>([])
   const [saved, setSaved] = useState(false)
+  const [dirty, setDirty] = useState(false) // unsaved manual edits
   const { job, done } = useJob(jobId)
   const running = !!jobId && !done
 
   useEffect(() => {
     if (!done || job?.status !== 'done') return
     const d = (job.result as unknown as { draft: Profile } | null)?.draft
-    if (d) { setForm(toForm(d)); setDrafted(true); setSaved(false) }
+    if (d) { setForm(toForm(d)); setDrafted(true); setSaved(false); setDirty(false) }
   }, [done, job])
 
   const fail = (x: unknown) => setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network'))
   const bad = (prefix: string) => fields.some((f) => f === prefix || f.startsWith(`${prefix}.`))
   const msg = (prefix: string) => (bad(prefix) ? t('command.profile.fieldError') : undefined)
-  const set = (patch: Partial<typeof form>) => { setForm((f) => ({ ...f, ...patch })); setSaved(false) }
+  const set = (patch: Partial<typeof form>) => { setForm((f) => ({ ...f, ...patch })); setSaved(false); setDirty(true) }
   const setSeg = (i: number, patch: Partial<FormSegment>) => set({ icp: form.icp.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
 
   async function draft() {
+    if (dirty && !window.confirm(t('command.profile.draftConfirm'))) return
     setErr(''); setBusy(true)
     try { setJobId((await api<{ job_id: string }>('/api/business/profile/draft', { method: 'POST' })).job_id) } catch (x) { fail(x) }
     setBusy(false)
@@ -77,7 +79,7 @@ export default function ProfileEditor({ initial }: { initial: Profile }) {
         brand_voice: form.brand_voice.trim(), value_propositions: lines(form.vp), competitive_advantages: lines(form.adv),
         icp: form.icp.map((s) => ({ ...s, name: s.name.trim(), countries: s.countries.split(/[\s,;]+/).filter(Boolean) })),
       } })
-      setSaved(true); setDrafted(false)
+      setSaved(true); setDrafted(false); setDirty(false)
     } catch (x) {
       if (x instanceof ApiError && x.status === 422 && x.fields.length) setFields(x.fields)
       fail(x)
@@ -126,7 +128,7 @@ export default function ProfileEditor({ initial }: { initial: Profile }) {
             <Field label={t('command.profile.icpNeeds')} error={msg(`icp.${i}.needs`)}>
               <Input value={s.needs} maxLength={500} onChange={(e) => setSeg(i, { needs: e.target.value })} />
             </Field>
-            <Button type="button" variant="secondary" onClick={() => set({ icp: form.icp.filter((_, j) => j !== i) })}>{t('command.profile.remove')}</Button>
+            <Button type="button" variant="secondary" aria-label={`${t('command.profile.remove')}: ${s.name || i + 1}`} onClick={() => set({ icp: form.icp.filter((_, j) => j !== i) })}>{t('command.profile.remove')}</Button>
           </div>
         ))}
         {bad('icp') && !form.icp.some((_, i) => bad(`icp.${i}`)) && <p role="alert" className="text-brand font-semibold">{t('command.profile.fieldError')}</p>}

@@ -6,6 +6,7 @@ Task: explain the weekly metrics below in plain language: one short headline, at
 Rules:
 - Do not invent facts that are not in the provided context. Explain only the given metrics.
 - Every number you write must be exactly one of the metric values. No other numbers.
+- Do not write day counts; say "bu hafta" / "this week" instead.
 - No forecasts, no percentages, no money amounts.
 - Each highlight's "metric" must be a key of metrics.
 - Each action's "link" must be one of the listed links.

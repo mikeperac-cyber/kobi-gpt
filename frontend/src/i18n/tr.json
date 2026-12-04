@@ -1118,6 +1118,7 @@
       "refresh": "Yenile",
       "aiSummary": "Yapay zekâ özeti",
       "autoSummary": "Otomatik özet",
+      "langNote": "Özet, hazırlandığı dilde gösteriliyor. Seçili dilde görmek için Yenile'ye basın.",
       "updated": "Güncelleme: {{date}}",
       "empty": "Henüz bir özet yok. Yenile'ye basarak oluşturun.",
       "steps": {
@@ -1160,6 +1161,7 @@
       "listPrice": "Liste fiyatı",
       "floor": "Taban fiyat",
       "margin": "Marj",
+      "marginPct": "%{{n}}",
       "enter": "Değer girmek için Ürünlerim sayfasına gidin",
       "negative": "Zarar: fiyat maliyetin altında",
       "belowFloor": "Liste fiyatı taban fiyatın altında",
@@ -1168,9 +1170,10 @@
     },
     "profile": {
       "title": "İşletme profili",
-      "intro": "Yapay zekâ bu profili mesaj ve metin taslaklarında kullanır. Hiçbir şey siz Kaydet'e basmadan kaydedilmez.",
+      "intro": "Bu profil, ileride yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olacak. Hiçbir şey siz Kaydet'e basmadan kaydedilmez.",
       "draft": "AI ile taslak oluştur",
       "draftNote": "Yapay zekâ taslağı — kaydetmeden önce kontrol edin",
+      "draftConfirm": "Kaydedilmemiş değişiklikleriniz var. Taslak oluşturulursa bunların yerine geçer. Devam edilsin mi?",
       "brandVoice": "Marka sesi",
       "brandVoiceHint": "Firmanız nasıl konuşur? Örn. sıcak, güvenilir, sade.",
       "valueProps": "Değer önerileri (en fazla 5)",

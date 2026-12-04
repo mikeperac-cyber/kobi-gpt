@@ -1118,6 +1118,7 @@
       "refresh": "Refresh",
       "aiSummary": "AI summary",
       "autoSummary": "Automatic summary",
+      "langNote": "The summary is shown in the language it was generated in. Press Refresh to see it in the selected language.",
       "updated": "Updated: {{date}}",
       "empty": "No summary yet. Press Refresh to create one.",
       "steps": {
@@ -1160,6 +1161,7 @@
       "listPrice": "List price",
       "floor": "Floor price",
       "margin": "Margin",
+      "marginPct": "{{n}}%",
       "enter": "Go to My products to enter a value",
       "negative": "Loss: price is below cost",
       "belowFloor": "List price is below the floor price",
@@ -1168,9 +1170,10 @@
     },
     "profile": {
       "title": "Business profile",
-      "intro": "The AI uses this profile in message and text drafts. Nothing is saved until you press Save.",
+      "intro": "This profile will be the basis for the AI's future message and text drafts. Nothing is saved until you press Save.",
       "draft": "Draft with AI",
       "draftNote": "AI draft — review before saving",
+      "draftConfirm": "You have unsaved changes. Creating a draft will replace them. Continue?",
       "brandVoice": "Brand voice",
       "brandVoiceHint": "How does your company speak? E.g. warm, reliable, plain.",
       "valueProps": "Value propositions (up to 5)",

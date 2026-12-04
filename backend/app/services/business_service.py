@@ -94,7 +94,7 @@ async def compute_pulse_metrics(db, company_id: str, now: datetime) -> dict:
 
 def check_narrative(out: PulseOut, metrics: dict) -> PulseOut:
     """Drop anything the metrics do not back: unknown metric keys, off-list links, numbers that are not a metric value."""
-    allowed = {str(v) for v in metrics.values()}
+    allowed = {str(v) for v in metrics.values()} | {"7"}  # "7" = the window length ("son 7 gün")
     ok = lambda text: all(n in allowed for n in _NUM.findall(text))  # noqa: E731
     return PulseOut(headline=out.headline if ok(out.headline) else "",
                     highlights=[h for h in out.highlights if h.metric in metrics and ok(h.text)],

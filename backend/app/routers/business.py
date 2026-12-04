@@ -12,7 +12,7 @@ from app.services.analytics_service import week_key
 from app.services.business_service import (ACTION_LINKS, LOW_MARGIN_PCT, STAGES, check_narrative, compute_pulse_metrics,
                                            crm_stage, fallback_profile, fallback_pulse, ledger_row, profile_context,
                                            read_profile)
-from app.services.llm_service import generate_json
+from app.services.llm_service import LLMError, generate_json
 
 router = APIRouter(prefix="/business")
 _draft_limiter = RateLimiter(10, 86400)
@@ -105,7 +105,10 @@ async def make_pulse(user: dict = Depends(current_user), company: dict = Depends
         async def call(t):
             out = await generate_json("business_pulse", {"metrics": metrics, "ui_language": ui, "links": list(ACTION_LINKS)},
                                       PulseOut, run_type="business_pulse", company_id=cid, timeout=t)
-            return check_narrative(out, metrics)
+            checked = check_narrative(out, metrics)
+            if not checked.headline and not checked.highlights:  # nothing survived: use the template, not an empty "AI summary"
+                raise LLMError("narrative emptied by the number check")
+            return checked
 
         narrative, fell_back = await agent_steps.run_ai_step(job_id, "narrative", company, call,
                                                              lambda: fallback_pulse(metrics, ui))

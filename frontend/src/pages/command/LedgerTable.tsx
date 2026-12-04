@@ -31,7 +31,7 @@ export default function LedgerTable({ data }: { data: LedgerData }) {
                 <td className="py-2 pr-3">{money(r.list_price, r.currency)}</td>
                 <td className="py-2 pr-3">{money(r.price_floor, r.currency)}</td>
                 <td className="py-2 pr-3">
-                  {r.margin_pct == null ? <Link to="/products" className="underline" aria-label={t('command.ledger.enter')}>—</Link> : `${formatNumber(r.margin_pct)}%`}
+                  {r.margin_pct == null ? <Link to="/products" className="underline" aria-label={t('command.ledger.enter')}>—</Link> : t('command.ledger.marginPct', { n: formatNumber(r.margin_pct) })}
                   {r.margin_pct != null && r.margin_pct < 0 && <span className="block font-semibold text-amber-800">⚠ {t('command.ledger.negative')}</span>}
                   {r.below_floor && <span className="block font-semibold text-amber-800">⚠ {t('command.ledger.belowFloor')}</span>}
                 </td>

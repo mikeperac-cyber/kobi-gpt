@@ -27,3 +27,13 @@ def publishable_site_config(**over) -> dict:
     data = cfg.model_dump()
     data.update(over)
     return data
+
+
+def pg_test_url() -> str | None:
+    """TEST_DATABASE_URL, or None when unset. Refuses any database not named *_test (tests truncate it)."""
+    import os
+    from urllib.parse import urlsplit
+    url = os.environ.get("TEST_DATABASE_URL")
+    if url and not urlsplit(url).path.endswith("_test"):
+        raise RuntimeError("TEST_DATABASE_URL must name a database ending in _test")
+    return url

@@ -252,7 +252,9 @@ async def import_items(body: ImportIn, company: dict = Depends(current_company))
     if errors:
         raise HTTPException(422, {"code": "import_rows_invalid", "message_key": "errors.import_rows_invalid",
                                   "rows": errors})
-    seen = {k for d in await db.money_items.find({"company_id": cid}).to_list(5000) if (k := _dup_key(d))}
+    invs = sorted({f["invoice_no"] for f in parsed if f["invoice_no"]})
+    existing = db.money_items.find({"company_id": cid, "kind": body.kind, "invoice_no": {"$in": invs}}) if invs else None
+    seen = {k async for d in existing if (k := _dup_key(d))} if existing else set()
     imported = 0
     for f in parsed:
         k = _dup_key(f)

@@ -10,10 +10,13 @@ MAP = {"counterparty": "Müşteri", "amount": "Tutar", "due_date": "Vade"}
 
 def test_parse_amount_formats():
     for s, v in [("1.234,56", 1234.56), ("1,234.56", 1234.56), ("1.500", 1500.0), ("1500,5", 1500.5),
-                 ("12.50", 12.5), ("₺ 2.000", 2000.0), ("1.234.567", 1234567.0), ("100 TL", 100.0)]:
+                 ("12.50", 12.5), ("₺ 2.000", 2000.0), ("1.234.567", 1234567.0), ("100 TL", 100.0),
+                 ("0.500", 0.5), ("0,500", 0.5), ("1.234", 1234.0), ("1,500", 1500.0), ("1,5", 1.5),
+                 ("1.234.567,89", 1234567.89)]:
         assert parse_amount(s) == v, s
     assert parse_amount("abc") is None and parse_amount("-5") is None and parse_amount("") is None
     assert parse_amount("0") is None and parse_amount("1.2.3") is None
+    assert parse_amount("1234.567") is None and parse_amount("1.2345") is None
 
 
 def test_parse_date_formats():
@@ -136,3 +139,13 @@ async def test_import_validation_and_limits(producer):
     assert r.status_code == 422 and r.json()["detail"]["code"] == "too_many_rows"
     other = (await producer("Veli"))["client"]
     assert (await other.post("/api/cash/import", json=_body(fid))).status_code == 404
+
+
+async def test_dedup_scoped_by_kind(producer):
+    c = (await producer("Ali"))["client"]
+    data = "Fatura No;Müşteri;Tutar;Vade\nF1;Özdemir;100;15.01.2027\n".encode()
+    mp = MAP | {"invoice_no": "Fatura No"}
+    for kind, imported in [("receivable", 1), ("payable", 1), ("payable", 0)]:
+        p = (await _prev(c, "a.csv", data)).json()
+        r = await c.post("/api/cash/import", json=_body(p["file_id"], kind=kind, mapping=mp))
+        assert r.json()["imported"] == imported, kind

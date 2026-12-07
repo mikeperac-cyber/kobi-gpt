@@ -37,10 +37,15 @@ def parse_amount(s: str) -> float | None:
         s = s.replace("," if dec == "." else ".", "").replace(dec, ".")
     elif seps:
         parts = s.split(seps[0])
-        grouped = all(len(p) == 3 for p in parts[1:])
-        if len(seps) > 1 and not grouped:
+        first = parts[0]
+        # thousands marks only if the first group is 1-3 digits without a leading 0 and the rest are exactly 3 digits
+        grouped = (1 <= len(first) <= 3 and not first.startswith("0") and all(len(p) == 3 for p in parts[1:]))
+        if grouped:
+            s = "".join(parts)
+        elif len(seps) > 1 or (first != "0" and len(parts[1]) > 2):  # several marks or >2 decimals: ambiguous
             return None
-        s = "".join(parts) if grouped else ".".join(parts)
+        else:
+            s = ".".join(parts)
     if not re.fullmatch(r"\d+(\.\d+)?", s):
         return None
     v = float(s)

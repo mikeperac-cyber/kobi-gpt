@@ -88,3 +88,24 @@ def test_aware_datetimes_in_filters_match_naive_stored_values():
     plus3 = timezone(timedelta(hours=3))
     assert matches(d, {"at": datetime(2026, 1, 1, 15, tzinfo=plus3)})
     assert not matches(d, {"at": datetime(2026, 1, 1, 12, tzinfo=plus3)})
+
+
+def test_numeric_path_indexes_array_in_filter():
+    doc = {"result": {"candidates": [{"lead_id": "pending"}, {"name": "b"}]}}
+    assert not matches(doc, {"result.candidates.0.lead_id": None})
+    assert matches(doc, {"result.candidates.1.lead_id": None})
+    assert matches(doc, {"result.candidates.0.lead_id": "pending"})
+
+
+def test_numeric_path_sets_array_element():
+    doc = {"result": {"candidates": [{"name": "a"}, {"name": "b"}]}}
+    out = apply_update(doc, {"$set": {"result.candidates.1.lead_id": "L1"}}, {}, insert=False)
+    assert out["result"]["candidates"] == [{"name": "a"}, {"name": "b", "lead_id": "L1"}]
+
+
+def test_exclusion_projection():
+    doc = {"_id": 1, "a": 1, "b": 2, "c": 3}
+    assert project(doc, {"b": 0, "c": 0}) == {"_id": 1, "a": 1}
+    assert project(doc, {"b": 0, "_id": 0}) == {"a": 1, "c": 3}
+    with pytest.raises(NotImplementedError):
+        project(doc, {"a": 1, "b": 0})

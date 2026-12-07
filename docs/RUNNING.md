@@ -149,7 +149,9 @@ Password: real database = the `SEED_PASSWORD` you seeded with. `mongomock://` = 
 
 - `mongomock://` data is lost on restart. Use a Neon database to keep your data.
 - Neon Free plan limits: 100 CU-hours a month and 1 GB of storage per project.
-- Neon compute sleeps after 5 minutes idle. The first request after that waits for the database to wake up.
+- Neon compute sleeps after 5 minutes idle. The first request after that waits for the database to wake up: measured 2.5 s for the first login after 6.5 minutes idle (0.65 s warm), backend on a laptop, database in Frankfurt (2026-12-07).
+- Verified on Neon (2026-12-07): seed, login, storefront generate + publish + public page, approve-and-send, and the data still there after a backend restart. The full test suite also passed against a Neon test database.
+- Every database call is a network round trip to Frankfurt. "Reset demo" took 12 s on Neon from a laptop (under 3 s in memory, per the test budget), so reset before the jury arrives, not during the demo. A backend hosted near Frankfurt cuts this sharply.
 - Over the monthly limit, Neon pauses the compute until next month. Your data is kept.
 - No live LLM call has been verified (no key was available). All checks ran on the fallbacks and with a fake LLM in tests.
 - Sending is a `mailto:` hand-off to the producer's own mail client; the app never sends mail itself.

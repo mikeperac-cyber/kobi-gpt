@@ -70,6 +70,10 @@ def _values(node: Any, parts: list[str]):
         if parts[0] in node:
             yield from _values(node[parts[0]], parts[1:])
     elif isinstance(node, list):
+        if parts[0].isdigit():  # shortcut: a numeric segment only indexes the array (Mongo also tries a field named "0")
+            if int(parts[0]) < len(node):
+                yield from _values(node[int(parts[0])], parts[1:])
+            return
         for el in node:
             yield from _values(el, parts)
 
@@ -175,7 +179,7 @@ def _walk(node: Any, parts: list, create: bool):
     """Return the container holding parts[-1], or None if absent and not creating."""
     for p in parts[:-1]:
         if isinstance(node, list):
-            node = node[p]
+            node = node[int(p)]
         elif p in node:
             node = node[p]
         elif create:
@@ -186,7 +190,8 @@ def _walk(node: Any, parts: list, create: bool):
 
 
 def _set(doc: dict, parts: list, value: Any) -> None:
-    _walk(doc, parts, True)[parts[-1]] = copy.deepcopy(value)
+    node, key = _walk(doc, parts, True), parts[-1]
+    node[int(key) if isinstance(node, list) else key] = copy.deepcopy(value)
 
 
 def apply_update(doc: dict, update: dict, flt: dict, *, insert: bool) -> dict:
@@ -246,14 +251,16 @@ def sort_docs(docs: list[dict], spec: list[tuple[str, int]]) -> list[dict]:
 def project(doc: dict, projection: dict | None) -> dict:
     if not projection:
         return doc
+    fields = {k: v for k, v in projection.items() if k != "_id"}
+    keep_id = bool(projection.get("_id", 1))
+    if fields and not any(fields.values()) and not any("." in k for k in fields):  # exclusion
+        drop = set(fields) | (set() if keep_id else {"_id"})
+        return {k: v for k, v in doc.items() if k not in drop}
     include = []
-    for k, v in projection.items():
-        if k == "_id":
-            continue
+    for k, v in fields.items():
         if not v or "." in k:
             raise NotImplementedError(f"Unsupported projection: {k!r}: {v!r}")
         include.append(k)
-    keep_id = bool(projection.get("_id", 1))
     if not include:  # only _id given: {"_id": 1} -> just _id, {"_id": 0} -> everything else
         return {"_id": doc["_id"]} if keep_id and "_id" in doc else {k: v for k, v in doc.items() if k != "_id"}
     out = {"_id": doc["_id"]} if keep_id and "_id" in doc else {}

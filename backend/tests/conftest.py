@@ -34,6 +34,7 @@ async def client(db):
 @pytest.fixture(autouse=True)
 def _fresh_settings(monkeypatch):
     monkeypatch.setenv("JWT_SECRET", "test-secret-test-secret-test-secret-0123")
+    monkeypatch.setenv("DATABASE_URL", "mongomock://")  # a real URL in .env must never reach tests
     from app.core.config import get_settings
 
     get_settings.cache_clear()

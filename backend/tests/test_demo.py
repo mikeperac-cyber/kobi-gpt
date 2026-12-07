@@ -10,6 +10,7 @@ from app.services.agent_steps import cache_key, create_job, run_ai_step
 from app.services.demo_service import reset_demo_company
 from app.services.llm_service import LLMProviderError
 from app.core.serialize import public_product
+from tests.helpers import pg_test_url
 from app.services.storefront_service import fallback_site_config, save_generated
 from tests.helpers import assert_no_floor
 from tests.test_gtip import _run as run_gtip, cand, kb  # noqa: F401
@@ -50,7 +51,8 @@ async def test_reset_clean_state_under_3s(db, seeded):
     await db.companies.update_one({"_id": c["_id"]}, {"$set": {"description_tr": "değişti"}})
     await db.leads.update_one({"_id": lead["_id"]}, {"$set": {"status": "sent", "score": 1}})
     out = await reset_demo_company(db, "gaziantep")
-    assert out["elapsed_ms"] < 3000  # mongomock; a real Mongo adds a few round trips, still well below
+    if not pg_test_url():  # in-memory budget; on Neon from a laptop each of ~35 calls is a network round trip (~12 s)
+        assert out["elapsed_ms"] < 3000
     for coll in ("storefronts", "classifications", "readiness_reports", "messages", "quotes", "tasks",
                  "notifications", "jobs", "lead_imports"):
         assert await db[coll].count_documents({"company_id": cid}) == 0

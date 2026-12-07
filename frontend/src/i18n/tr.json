@@ -71,7 +71,16 @@
     "placeholderNote": "Köşeli parantezli alanlar yayın öncesinde platform işletmecisi tarafından doldurulmalıdır."
   },
   "errors": {
-    "not_won": "Sadık müşteri işareti yalnızca kazanılan alıcılar için kullanılabilir.",
+    "not_won": "Bu işlem yalnızca kazanılan (satışı kapanan) alıcılar için kullanılabilir.",
+    "overpayment": "Ödeme tutarı kalan bakiyeden büyük olamaz.",
+    "amount_below_paid": "Yeni tutar, şimdiye kadar kaydedilen ödemelerin toplamından az olamaz.",
+    "item_cancelled": "Bu kayıt iptal edilmiş. Ödeme eklemek için önce yeniden açın.",
+    "payment_not_found": "Bu ödeme bulunamadı; sayfayı yenileyin.",
+    "invalid_end_date": "Bitiş tarihi başlangıç tarihinden önce olamaz.",
+    "invalid_as_of": "Kasa bakiyesi tarihi bugünden sonra olamaz.",
+    "due_dates_mismatch": "Vade tarihi sayısı ödeme planıyla uyuşmuyor.",
+    "already_created": "Bu kayıt için nakit planına zaten giriş yapılmış.",
+    "quote_not_sent": "Teklif henüz gönderilmedi; önce onaylayıp gönderin.",
     "not_pending": "Bu belge artık incelemede değil; sayfayı yenileyin.",
     "deal_value_required": "Kazanılan bir satış için tutar ve para birimi girin.",
     "unknown_certificate": "Bu sertifika firma profilinizde yok. Önce profilinize ekleyin.",

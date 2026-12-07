@@ -71,7 +71,16 @@
     "placeholderNote": "Fields in square brackets must be completed by the platform operator before launch."
   },
   "errors": {
-    "not_won": "The loyal customer mark is only available for won buyers.",
+    "not_won": "This action is only available for won buyers (closed sales).",
+    "overpayment": "The payment cannot be larger than the remaining balance.",
+    "amount_below_paid": "The new amount cannot be less than the payments already recorded.",
+    "item_cancelled": "This entry is cancelled. Reopen it before adding a payment.",
+    "payment_not_found": "This payment was not found; refresh the page.",
+    "invalid_end_date": "The end date cannot be before the start date.",
+    "invalid_as_of": "The cash balance date cannot be in the future.",
+    "due_dates_mismatch": "The number of due dates does not match the payment plan.",
+    "already_created": "This item is already in the cash plan.",
+    "quote_not_sent": "The quote has not been sent yet; approve and send it first.",
     "not_pending": "This document is no longer under review; refresh the page.",
     "deal_value_required": "Enter the amount and currency of the won deal.",
     "unknown_certificate": "This certificate is not in your company profile. Add it there first.",

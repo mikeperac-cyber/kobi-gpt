@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import get_settings
 from app.core.db import close_db, ensure_indexes, get_db
 from app.services import lead_search_service, llm_service
-from app.routers import account, admin, admin_kb, auth, business, company, compliance, dashboard, demo, health, jobs, leads, logistics, messages, products, public, quotes, storefronts, uploads, verifications
+from app.routers import account, admin, admin_kb, auth, business, cash, company, compliance, dashboard, demo, health, jobs, leads, logistics, messages, products, public, quotes, storefronts, uploads, verifications
 
 KNOWN_CODES = {"password_too_long", "invalid_city", "invalid_certification", "photo_required", "gdpr_required", "invalid_email", "product_too_long"}
 
@@ -117,6 +117,7 @@ def create_app() -> FastAPI:
     app.include_router(quotes.router, prefix="/api")
     app.include_router(logistics.router, prefix="/api")
     app.include_router(business.router, prefix="/api")
+    app.include_router(cash.router, prefix="/api")
     app.add_exception_handler(RequestValidationError, validation_handler)
     UPLOADS.mkdir(exist_ok=True)
     app.mount("/uploads", PublicUploads(directory=UPLOADS), name="uploads")

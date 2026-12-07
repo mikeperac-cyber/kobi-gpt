@@ -52,6 +52,9 @@ def test_public_product_drops_floor_and_helper_detects_leaks():
 # get 404 (the handler's ownership check runs before any side effect). Adding a route with an id param fails
 # test_sweep_covers_every_id_route until it is listed here.
 _QUOTE_REJECT = {"reason": "no"}
+_CASH_ITEM = {"kind": "receivable", "counterparty": "X", "amount": 10, "currency": "EUR", "due_date": "2027-01-10"}
+_CASH_COST = {"name": "Kira", "category": "rent", "amount": 10, "currency": "TRY", "cadence": "monthly",
+              "day_of_month": 1, "start_date": "2027-01-01"}
 SWEEP = {
     ("GET", "/api/products/{pid}"): None,
     ("PUT", "/api/products/{pid}"): "product",
@@ -79,6 +82,14 @@ SWEEP = {
     ("POST", "/api/leads/discover/{job_id}/accept"): {"indexes": [0]},
     ("POST", "/api/notifications/{notification_id}/read"): None,
     ("DELETE", "/api/verifications/{vid}"): None,
+    ("PUT", "/api/cash/items/{item_id}"): _CASH_ITEM,
+    ("PATCH", "/api/cash/items/{item_id}"): {"cancelled": True},
+    ("POST", "/api/cash/items/{item_id}/payments"): {"date": "2026-12-07", "amount": 1},
+    ("DELETE", "/api/cash/items/{item_id}/payments/{n}"): None,
+    ("PUT", "/api/cash/recurring/{cost_id}"): _CASH_COST,
+    ("DELETE", "/api/cash/recurring/{cost_id}"): None,
+    ("POST", "/api/cash/from-deal/{lead_id}"): {"due_date": "2027-01-10"},
+    ("POST", "/api/cash/from-quote/{quote_id}"): {"due_dates": ["2027-01-10"]},
 }
 # Same guarantee for ids passed in the query string / body (no path parameter, so not enumerable from app.routes).
 SWEEP_OTHER = [
@@ -113,14 +124,16 @@ async def test_ownership_all_routes(producer, db, fake_llm, tmp_path):
     a, b = await producer("Aaa"), await producer("Bbb")
     cid, pid = a["company"]["id"], a["product"]["id"]
     now = datetime.now(timezone.utc)
-    ids = {"pid": pid}
+    ids = {"pid": pid, "n": "0"}
     ids["lead_id"] = str((await db.leads.insert_one({"company_id": cid, "company_name": "L", "status": "new",
                                                      "country": "DE", "created_at": now})).inserted_id)
     for key, coll, doc in (
             ("message_id", "messages", {"lead_id": ids["lead_id"], "status": "draft", "direction": "outbound"}),
             ("job_id", "jobs", {"kind": "x", "status": "done"}),
             ("notification_id", "notifications", {"read": False}),
-            ("vid", "verifications", {"status": "pending", "kind": "certificate", "name": "ISO 22000"})):
+            ("vid", "verifications", {"status": "pending", "kind": "certificate", "name": "ISO 22000"}),
+            ("item_id", "money_items", {**_CASH_ITEM, "payments": [{"date": "2026-12-01", "amount": 1}]}),
+            ("cost_id", "recurring_costs", _CASH_COST)):
         ids[key] = str((await db[coll].insert_one({"company_id": cid, "created_at": now, **doc})).inserted_id)
     ids["report_id"] = str((await db.readiness_reports.insert_one(
         {"company_id": cid, "product_id": pid, "checklist": [{"rule_id": "r1", "done": False, "side": "TR", "level": "zorunlu", "title_tr": "t", "title_en": "t",

@@ -16,7 +16,7 @@ router = APIRouter(prefix="/account")
 EXPORT = ("products", "markets", "storefronts", "classifications", "leads", "messages", "quotes", "tasks",
           "notifications", "verifications")
 # Deleted = everything company-scoped, internal collections included.
-DELETE = EXPORT + ("readiness_reports", "jobs", "agent_runs", "demo_cache", "lead_imports")
+DELETE = EXPORT + ("readiness_reports", "jobs", "agent_runs", "demo_cache", "lead_imports", "cash_imports")
 WORDS = {"tr": "SİL", "en": "DELETE"}
 log = logging.getLogger(__name__)
 

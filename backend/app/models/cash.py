@@ -52,3 +52,20 @@ class FromQuoteIn(BaseModel):
 
 class FromDealIn(BaseModel):
     due_date: date
+
+
+class ImportMapping(BaseModel):  # CSV/XLSX header per field; the first three are required
+    counterparty: str
+    amount: str
+    due_date: str
+    currency: str | None = None
+    issue_date: str | None = None
+    invoice_no: str | None = None
+    description: str | None = None
+
+
+class ImportIn(BaseModel):
+    file_id: str
+    kind: Literal["receivable", "payable"]
+    mapping: ImportMapping
+    default_currency: Currency

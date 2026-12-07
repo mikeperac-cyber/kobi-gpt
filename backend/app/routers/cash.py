@@ -1,19 +1,23 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 
 from app.core.clock import tr_today
+from app.core.csvutil import MAX_IMPORT
 from app.core.db import get_db
 from app.core.security import current_company, owned
 from app.core.serialize import to_json
-from app.models.cash import CancelIn, FromDealIn, FromQuoteIn, MoneyItemIn, PaymentIn, RecurringIn, SnapshotIn
+from app.core.text import tr_fold
+from app.models.cash import CancelIn, FromDealIn, FromQuoteIn, ImportIn, MoneyItemIn, PaymentIn, RecurringIn, SnapshotIn
+from app.services.cash_import import guess_mapping, parse_row, read_table
 from app.services.cash_service import forecast, item_status, remaining
 from app.services.fx_service import get_rates
 
 router = APIRouter(prefix="/cash")
 SPLITS = {"advance_30_70": [(0.3, "Peşinat %30"), (None, "Bakiye %70")]}  # None = the rest, so no rounding drift
 ONE_SHARE = [(None, "Teklif")]
+IMPORT_TTL = timedelta(hours=1)
 
 
 def _err(status, code):
@@ -207,3 +211,55 @@ async def from_quote(quote_id: str, body: FromQuoteIn, company: dict = Depends(c
             "currency": quote["currency"], "due_date": due.isoformat(), "description": desc, "source": "quote",
             "source_ref": quote_id, "lead_id": quote["lead_id"]})))
     return out
+
+
+@router.post("/import/preview")
+async def import_preview(file: UploadFile = File(), company: dict = Depends(current_company)):
+    raw = await file.read(MAX_IMPORT + 1)
+    if len(raw) > MAX_IMPORT:
+        raise _err(413, "file_too_large")
+    try:
+        headers, rows = read_table(file.filename or "", raw)
+    except ValueError as e:
+        raise _err(422, str(e))
+    db, now = get_db(), datetime.now(timezone.utc)
+    await db.cash_imports.delete_many({"created_at": {"$lt": now - IMPORT_TTL}})  # lazy expiry
+    fid = (await db.cash_imports.insert_one({"company_id": str(company["_id"]), "headers": headers, "rows": rows,
+                                             "created_at": now})).inserted_id
+    return {"file_id": str(fid), "headers": headers, "rows": [[r.get(h, "") for h in headers] for r in rows[:5]],
+            "total": len(rows), "mapping": guess_mapping(headers)}
+
+
+def _dup_key(f: dict):  # rows without an invoice number are never duplicates
+    inv = (f.get("invoice_no") or "").strip()
+    return (inv, tr_fold(f["counterparty"])) if inv else None
+
+
+@router.post("/import")
+async def import_items(body: ImportIn, company: dict = Depends(current_company)):
+    db, cid = get_db(), str(company["_id"])
+    imp = await owned("cash_imports", body.file_id, cid)
+    mapping = body.mapping.model_dump()
+    if any(h and h not in imp["headers"] for h in mapping.values()):
+        raise _err(422, "validation_error")
+    parsed, errors = [], []
+    for n, row in enumerate(imp["rows"], start=2):  # row 1 is the header
+        fields, reason = parse_row(row, mapping, body.kind, body.default_currency)
+        if reason:
+            errors.append({"row": n, "reason": reason})
+        else:
+            parsed.append(fields)
+    if errors:
+        raise HTTPException(422, {"code": "import_rows_invalid", "message_key": "errors.import_rows_invalid",
+                                  "rows": errors})
+    seen = {k for d in await db.money_items.find({"company_id": cid}).to_list(5000) if (k := _dup_key(d))}
+    imported = 0
+    for f in parsed:
+        k = _dup_key(f)
+        if k and k in seen:
+            continue
+        seen.add(k)
+        await _create(db, company, f | {"source": "import", "source_ref": None})
+        imported += 1
+    await db.cash_imports.delete_one({"_id": imp["_id"]})
+    return {"imported": imported, "skipped_duplicates": len(parsed) - imported}

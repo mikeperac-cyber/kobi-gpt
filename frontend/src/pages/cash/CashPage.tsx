@@ -46,7 +46,7 @@ export default function CashPage() {
         <h1 className="text-2xl font-semibold">{t('cash.title')}</h1>
         <div className="flex gap-2">
           <Button onClick={() => setModal('add')}>{t('cash.add')}</Button>
-          <Button variant="secondary" onClick={() => setImporting(true)}>{t('cash.import')}</Button>
+          <Button variant="secondary" onClick={() => setImporting(true)}>{t('cash.importButton')}</Button>
         </div>
       </div>
       <p className="text-slate-700">{t('cash.intro')}</p>

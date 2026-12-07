@@ -1413,6 +1413,7 @@
       "short": "Month a shortfall is expected",
       "none": "none",
       "open": "Cash plan"
-    }
+    },
+    "importButton": "Import"
   }
 }

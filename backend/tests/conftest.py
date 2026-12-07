@@ -80,6 +80,16 @@ def _no_network_fx(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+async def _fx_state():
+    # a background rate refresh must not outlive its test (or leak a failure timestamp into the next one)
+    from app.services import fx_service
+
+    await fx_service._reset_state()
+    yield
+    await fx_service._reset_state()
+
+
+@pytest.fixture(autouse=True)
 def _reset_rate_limits():
     from app.core.ratelimit import reset_all
 

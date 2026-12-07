@@ -1413,6 +1413,7 @@
       "short": "Nakit açığı beklenen ay",
       "none": "yok",
       "open": "Nakit planı"
-    }
+    },
+    "importButton": "İçe aktar"
   }
 }

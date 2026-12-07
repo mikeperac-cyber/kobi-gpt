@@ -72,6 +72,14 @@ def fake_llm():
 
 
 @pytest.fixture(autouse=True)
+def _no_network_fx(monkeypatch):
+    async def boom():
+        raise RuntimeError("network disabled in tests")
+
+    monkeypatch.setattr("app.services.fx_service._fetch", boom)
+
+
+@pytest.fixture(autouse=True)
 def _reset_rate_limits():
     from app.core.ratelimit import reset_all
 

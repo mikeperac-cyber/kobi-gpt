@@ -44,3 +44,4 @@ async def ensure_indexes(db) -> None:
     await db.leads.create_index([("company_id", 1), ("created_at", -1)])
     await db.verifications.create_index([("company_id", 1), ("status", 1)])
     await db.business_pulses.create_index([("company_id", 1), ("created_at", -1)])
+    await db.fx_rates.create_index("date", unique=True)

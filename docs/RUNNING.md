@@ -173,6 +173,7 @@ The backend cannot run as Vercel serverless functions: AI jobs keep running afte
 
 1. **Database:** create a Neon Postgres project (see section 3) and copy its pooled connection string.
 2. **Backend:** deploy `backend/Dockerfile` (build context `backend/`) on Render, Railway, Fly.io or Cloud Run.
+   - **Render (set up):** Dashboard → New → Blueprint → this repo. `render.yaml` creates `kobi-gpt-api` in Frankfurt (Starter plan, 1 GB disk at `/srv/uploads`, `JWT_SECRET` generated) and asks for `DATABASE_URL`, `FRONTEND_ORIGIN` and `ANTHROPIC_API_KEY`. `frontend/vercel.json` already points at `https://kobi-gpt-api.onrender.com`; if Render gives the service another address, replace it there.
    - Attach a persistent disk at `/srv/uploads`, or photos and PDFs vanish on redeploy.
    - Env vars: `DATABASE_URL`, `JWT_SECRET` (long random; weak secrets are refused on https origins), `FRONTEND_ORIGIN=https://<app>.vercel.app`, `LLM_PROVIDER` + its API key (e.g. `ANTHROPIC_API_KEY`), `SEED_PASSWORD`, `ADMIN_EMAIL`, and `DEMO_WHATSAPP_PHONE` (your own phone: the storefront's WhatsApp button for demo companies dials it; empty = no button, because the seeded demo numbers are invented).
    - Seed once from the host's shell: `python -m app.seed`.

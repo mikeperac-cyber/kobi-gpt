@@ -13,15 +13,15 @@
           "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot).*"
         }
       ],
-      "destination": "https://YOUR-BACKEND-HOST/api/public/storefronts/:slug/share"
+      "destination": "https://kobi-gpt-api.onrender.com/api/public/storefronts/:slug/share"
     },
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-BACKEND-HOST/api/:path*"
+      "destination": "https://kobi-gpt-api.onrender.com/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://YOUR-BACKEND-HOST/uploads/:path*"
+      "destination": "https://kobi-gpt-api.onrender.com/uploads/:path*"
     },
     {
       "source": "/(.*)",

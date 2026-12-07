@@ -1,0 +1,35 @@
+# Render Blueprint: the FastAPI backend as one Docker web service in Frankfurt, next to the Neon database.
+# Vercel serves the frontend and forwards /api and /uploads here (frontend/vercel.json). See docs/RUNNING.md section 11.
+services:
+  - type: web
+    name: kobi-gpt-api
+    runtime: docker
+    region: frankfurt
+    plan: starter # a persistent disk needs a paid instance; free instances also sleep when idle
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: uploads
+      mountPath: /srv/uploads # product photos, logos, PDFs; lost on redeploy without this
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL # Neon pooled connection string
+        sync: false
+      - key: FRONTEND_ORIGIN # the Vercel address, e.g. https://kobi-gpt.vercel.app
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: LLM_PROVIDER
+        value: anthropic
+      - key: LLM_MODEL
+        value: claude-sonnet-5-5
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY # optional: lead-finder web search
+        sync: false
+      - key: ADMIN_EMAIL # optional: the account that gets the admin pages
+        sync: false
+      - key: DEMO_WHATSAPP_PHONE # optional: your own phone for the demo companies' WhatsApp button
+        sync: false

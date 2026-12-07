@@ -31,6 +31,16 @@ async def test_pulse_get_includes_cash(producer):
     assert cash["next_month_net"] == {"TRY": -987654.0}
     assert cash["next_month_net_try"] == -987654.0
     assert cash["overdue_receivables"] == {} and cash["short_cash_month"] is None
+    assert cash["has_snapshot"] is False  # no shortfall month can be known without cash on hand
+
+
+async def test_pulse_has_snapshot_true_with_cash_on_hand(producer):
+    c = (await producer("Ali"))["client"]
+    await add_payable(c)
+    r = await c.put("/api/cash/snapshot", json={"as_of": tr_today().isoformat(), "amounts": {"TRY": 1}})
+    assert r.status_code == 200
+    cash = (await c.get("/api/business/pulse")).json()["cash"]
+    assert cash["has_snapshot"] is True and cash["short_cash_month"] is not None
 
 
 async def test_cash_never_in_pulse_prompt(producer, fake_llm):

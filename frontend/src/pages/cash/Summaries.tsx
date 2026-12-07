@@ -12,8 +12,8 @@ export default function Summaries({ f }: { f: Forecast }) {
   const od = f.overdue_receivables
   // payable rows carry due_date, recurring rows carry date; one sorted list for the owner
   const soon = f.due_soon.items
-    .map((r) => (r.kind === 'payable' ? { key: `p${r.id}`, name: r.counterparty, date: r.due_date, amount: r.remaining, currency: r.currency }
-      : { key: `r${r.name}${r.date}`, name: r.name, date: r.date, amount: r.amount, currency: r.currency }))
+    .map((r) => (r.kind === 'payable' ? { key: `p${r.id}`, name: r.counterparty, date: r.due_date, amount: r.remaining, currency: r.currency, overdue: r.overdue }
+      : { key: `r${r.name}${r.date}`, name: r.name, date: r.date, amount: r.amount, currency: r.currency, overdue: false }))
     .sort((a, b) => a.date.localeCompare(b.date))
   const { deals, quotes } = f.possible
   return (
@@ -31,7 +31,7 @@ export default function Summaries({ f }: { f: Forecast }) {
           {t('cash.dueSoon')}: {soon.length ? t('cash.dueSoonLine', { count: soon.length, amount: fmtAmounts(f.due_soon.totals) }) : t('cash.dueSoonNone')}
         </summary>
         <ul className="space-y-1 pb-2">
-          {soon.map((r) => <li key={r.key} className={li}><span>{r.name} · {formatDate(r.date)}</span><span>{formatMoney(r.amount, r.currency)}</span></li>)}
+          {soon.map((r) => <li key={r.key} className={li}><span>{r.name} · {formatDate(r.date)}{r.overdue && <strong className="ml-2 text-brand">{t('cash.status.overdue')}</strong>}</span><span>{formatMoney(r.amount, r.currency)}</span></li>)}
         </ul>
       </details>
       <details>

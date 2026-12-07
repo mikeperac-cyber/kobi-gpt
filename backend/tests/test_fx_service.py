@@ -102,3 +102,29 @@ async def test_cache_fetched_today_starts_no_refresh(db, monkeypatch):
 async def test_no_cache_and_fetch_fails_returns_none(db):
     assert await fx_service.get_rates(db, TODAY) is None
     await fx_service._drain()
+
+
+async def test_failure_log_shows_exception_type(db, monkeypatch, caplog):
+    import httpx
+
+    async def timeout():
+        raise httpx.ReadTimeout("")  # str() of it is empty
+
+    monkeypatch.setattr(fx_service, "_fetch", timeout)
+    assert await fx_service.refresh_rates(db, TODAY) is None
+    assert "ReadTimeout" in caplog.text
+
+
+async def test_aclose_cancels_in_flight_refresh(db, monkeypatch):
+    gate = asyncio.Event()
+
+    async def slow():
+        await gate.wait()
+        return XML
+
+    monkeypatch.setattr(fx_service, "_fetch", slow)
+    await fx_service.get_rates(db, TODAY)
+    task = fx_service._task
+    assert task and not task.done()
+    await fx_service.aclose()
+    assert task.cancelled() and fx_service._task is None

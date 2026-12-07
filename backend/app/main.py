@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.db import close_db, ensure_indexes, get_db
-from app.services import lead_search_service, llm_service
+from app.services import fx_service, lead_search_service, llm_service
 from app.routers import account, admin, admin_kb, auth, business, cash, company, compliance, dashboard, demo, health, jobs, leads, logistics, messages, products, public, quotes, storefronts, uploads, verifications
 
 KNOWN_CODES = {"password_too_long", "invalid_city", "invalid_certification", "photo_required", "gdpr_required", "invalid_email", "product_too_long"}
@@ -63,6 +63,7 @@ async def lifespan(_app):
     yield
     await llm_service.aclose()
     await lead_search_service.aclose()
+    await fx_service.aclose()
     await close_db()
 
 

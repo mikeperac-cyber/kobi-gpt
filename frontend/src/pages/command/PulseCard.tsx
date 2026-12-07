@@ -18,7 +18,7 @@ export interface Pulse {
   created_at: string
 }
 /** Plain forecast arithmetic from the cash plan; it never goes through the AI. */
-export interface PulseCash { next_month_net: Amounts; next_month_net_try: number | null; overdue_receivables: Amounts; short_cash_month: string | null }
+export interface PulseCash { next_month_net: Amounts; next_month_net_try: number | null; overdue_receivables: Amounts; short_cash_month: string | null; has_snapshot: boolean }
 export interface PulseData { pulse: Pulse | null; stale: boolean; cash: PulseCash | null }
 
 const STEPS = ['metrics', 'narrative']
@@ -97,7 +97,9 @@ export default function PulseCard({ data }: { data: PulseData }) {
               <dd className="font-semibold">{fmtAmounts(data.cash.next_month_net)}{data.cash.next_month_net_try != null && Object.keys(data.cash.next_month_net).some((c) => c !== 'TRY') && ` (${t('cash.approx', { amount: formatMoney(data.cash.next_month_net_try, 'TRY') })})`}</dd></div>
             <div className="flex flex-wrap justify-between gap-x-3"><dt>{t('cash.pulse.overdue')}</dt><dd className="font-semibold">{fmtAmounts(data.cash.overdue_receivables)}</dd></div>
             <div className="flex flex-wrap justify-between gap-x-3"><dt>{t('cash.pulse.short')}</dt>
-              <dd className="font-semibold">{data.cash.short_cash_month ? monthName(data.cash.short_cash_month) : t('cash.pulse.none')}</dd></div>
+              {data.cash.has_snapshot
+                ? <dd className="font-semibold">{data.cash.short_cash_month ? monthName(data.cash.short_cash_month) : t('cash.pulse.none')}</dd>
+                : <dd><Link to="/cash" className="underline font-semibold">{t('cash.pulse.noSnapshot')}</Link></dd>}</div>
           </dl>
           <Link to="/cash" className="inline-flex min-h-11 items-center underline font-semibold">{t('cash.pulse.open')} →</Link>
         </div>

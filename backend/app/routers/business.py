@@ -97,7 +97,8 @@ async def _cash_lines(company: dict) -> dict | None:
     nxt = f["months"][1]
     return {"next_month_net": nxt["net"], "next_month_net_try": nxt["net_try"],
             "overdue_receivables": f["overdue_receivables"]["totals"],
-            "short_cash_month": (f["short_cash"] or {}).get("month")}
+            "short_cash_month": (f["short_cash"] or {}).get("month"),
+            "has_snapshot": bool(company.get("cash_snapshot"))}  # no snapshot: a missing shortfall means "unknown", not "none"
 
 
 @router.get("/pulse")

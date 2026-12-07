@@ -83,12 +83,14 @@
     "import_reason_bad_due_date": "Due date is invalid.",
     "import_reason_bad_issue_date": "Invoice date is invalid.",
     "import_reason_invalid_row": "Row is invalid.",
+    "import_reason_counterparty_too_long": "Counterparty name can be at most 200 characters.",
     "overpayment": "The payment cannot be larger than the remaining balance.",
     "amount_below_paid": "The new amount cannot be less than the payments already recorded.",
     "item_cancelled": "This entry is cancelled. Reopen it before adding a payment.",
     "payment_not_found": "This payment was not found; refresh the page.",
     "invalid_end_date": "The end date cannot be before the start date.",
     "invalid_as_of": "The cash balance date cannot be in the future.",
+    "payment_in_future": "The payment date cannot be in the future.",
     "due_dates_mismatch": "The number of due dates does not match the payment plan.",
     "already_created": "This item is already in the cash plan.",
     "quote_not_sent": "The quote has not been sent yet; approve and send it first.",
@@ -1242,6 +1244,7 @@
         "description": "Description"
       },
       "result": "{{imported}} records added, {{skipped}} already existed (skipped).",
+      "resultZero": "{{n}} rows skipped because the amount is 0 (treated as already paid).",
       "errorsTitle": "Nothing was added. Fix these rows and upload the file again:",
       "row": "Row {{row}}"
     },
@@ -1412,6 +1415,7 @@
       "overdue": "Overdue receivables",
       "short": "Month a shortfall is expected",
       "none": "none",
+      "noSnapshot": "Enter your cash on hand to see the shortfall month",
       "open": "Cash plan"
     },
     "importButton": "Import"

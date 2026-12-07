@@ -55,7 +55,7 @@ async def test_create_list_and_pay(producer):
     r = await c.post(f"/api/cash/items/{it['id']}/payments", json={"date": "2026-12-07", "amount": 400})
     assert r.status_code == 200 and r.json()["remaining"] == 600.0 and r.json()["status"] == "partly_paid"
     assert [x["id"] for x in (await c.get("/api/cash/items")).json()] == [it["id"]]
-    r = await c.post(f"/api/cash/items/{it['id']}/payments", json={"date": "2026-12-08", "amount": 600})
+    r = await c.post(f"/api/cash/items/{it['id']}/payments", json={"date": "2026-12-07", "amount": 600})
     assert r.json()["status"] == "paid"
     assert (await c.get("/api/cash/items")).json() == []  # closed hidden by default
     assert len((await c.get("/api/cash/items?include_closed=1")).json()) == 1
@@ -281,3 +281,43 @@ async def test_odd_total_split_sums_exactly(producer, db, _rates):
     r = await c.post(f"/api/cash/from-quote/{qid}", json={"due_dates": ["2027-01-10", "2027-03-10"]})
     amounts = [i["amount"] for i in r.json()]
     assert amounts == [300.0, 699.99] and round(sum(amounts), 2) == 999.99
+
+
+async def _won(c, lid, value=5000):
+    r = await c.patch(f"/api/leads/{lid}", json={"status": "won", "deal_value": value, "deal_currency": "EUR"})
+    assert r.status_code == 200, r.text
+
+
+async def test_deal_then_quote_counts_one_sale(producer, _rates):
+    p = await producer("Ayse")
+    c = p["client"]
+    qid, lid = await sent_quote(p)
+    await _won(c, lid)
+    poss = (await c.get("/api/cash/forecast")).json()["possible"]
+    assert len(poss["deals"]) == 1 and len(poss["quotes"]) == 1  # both are only possible until one becomes a receivable
+    assert (await c.post(f"/api/cash/from-deal/{lid}", json={"due_date": "2027-02-01"})).status_code == 201
+    r = await c.post(f"/api/cash/from-quote/{qid}", json={"due_dates": ["2027-01-10", "2027-03-10"]})
+    assert r.status_code == 409 and code(r) == "already_created"
+    assert (await c.get("/api/cash/forecast")).json()["possible"] == {"deals": [], "quotes": []}
+
+
+async def test_quote_then_deal_counts_one_sale(producer, _rates):
+    p = await producer("Ayse")
+    c = p["client"]
+    qid, lid = await sent_quote(p)
+    await _won(c, lid)
+    r = await c.post(f"/api/cash/from-quote/{qid}", json={"due_dates": ["2027-01-10", "2027-03-10"]})
+    assert r.status_code == 201
+    r = await c.post(f"/api/cash/from-deal/{lid}", json={"due_date": "2027-02-01"})
+    assert r.status_code == 409 and code(r) == "already_created"
+    assert (await c.get("/api/cash/forecast")).json()["possible"] == {"deals": [], "quotes": []}
+
+
+async def test_payment_in_future_rejected(producer):
+    c = (await producer("Ayse"))["client"]
+    it = await add(c)
+    r = await c.post(f"/api/cash/items/{it['id']}/payments", json={"date": "2099-01-01", "amount": 10})
+    assert r.status_code == 422 and code(r) == "payment_in_future"
+    assert r.json()["detail"]["message_key"] == "errors.payment_in_future"
+    r = await c.post(f"/api/cash/items/{it['id']}/payments", json={"date": tr_today().isoformat(), "amount": 10})
+    assert r.status_code == 200

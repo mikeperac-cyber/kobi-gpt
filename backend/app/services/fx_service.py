@@ -41,7 +41,7 @@ async def refresh_rates(db, today: date) -> dict | None:
         await db.fx_rates.update_one({"date": doc["date"]}, {"$set": doc}, upsert=True)
         return doc
     except Exception as e:
-        log.warning("TCMB rate fetch failed: %s", e)
+        log.warning("TCMB rate fetch failed: %r", e)  # %r: httpx timeouts have an empty str()
         return None
 
 
@@ -78,8 +78,8 @@ async def _drain() -> None:
         await asyncio.wait([_task])
 
 
-async def _reset_state() -> None:
-    """Cancel any in-flight refresh and forget failures (tests)."""
+async def aclose() -> None:
+    """Cancel any in-flight refresh and forget failures (shutdown, tests)."""
     global _task, _failed_at
     if _task and not _task.done():
         _task.cancel()

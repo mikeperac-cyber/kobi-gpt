@@ -22,8 +22,8 @@ export interface Month {
   in_try: number | null; out_try: number | null; net_try: number | null; balance_try: number | null
 }
 export type SoonRow =
-  | { kind: 'payable'; id: string; counterparty: string; due_date: string; remaining: number; currency: string }
-  | { kind: 'recurring'; name: string; date: string; amount: number; currency: string }
+  | { kind: 'payable'; id: string; counterparty: string; due_date: string; remaining: number; currency: string; overdue: boolean }
+  | { kind: 'recurring'; name: string; date: string; amount: number; currency: string; overdue: false }
 export interface Forecast {
   months: Month[]
   short_cash: { month: string; amount_try: number | null; amounts: Amounts } | null

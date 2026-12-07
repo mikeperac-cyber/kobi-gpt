@@ -18,7 +18,7 @@ export default function CashImport({ kind, onDone, onCancel }: { kind: Kind; onD
   const [map, setMap] = useState<Record<string, string>>({})
   const [what, setWhat] = useState<Kind>(kind)
   const [cur, setCur] = useState('TRY')
-  const [res, setRes] = useState<{ imported: number; skipped_duplicates: number } | null>(null)
+  const [res, setRes] = useState<{ imported: number; skipped_duplicates: number; skipped_zero: number } | null>(null)
   const [bad, setBad] = useState<{ row: number; reason?: string }[]>([])
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -105,7 +105,12 @@ export default function CashImport({ kind, onDone, onCancel }: { kind: Kind; onD
         </form>
       )}
       {!pv && err && <p role="alert" className="text-brand font-semibold">{err}</p>}
-      {res && <p role="status" className="font-semibold">{t('cash.import.result', { imported: res.imported, skipped: res.skipped_duplicates })}</p>}
+      {res && (
+        <div role="status" className="font-semibold space-y-1">
+          <p>{t('cash.import.result', { imported: res.imported, skipped: res.skipped_duplicates })}</p>
+          {res.skipped_zero > 0 && <p>{t('cash.import.resultZero', { n: res.skipped_zero })}</p>}
+        </div>
+      )}
       {!pv && <Button variant="secondary" onClick={onCancel}>{res ? t('common.close') : t('common.cancel')}</Button>}
     </Card>
   )

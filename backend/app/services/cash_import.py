@@ -11,6 +11,7 @@ from app.core.text import tr_fold
 from app.models.cash import MoneyItemIn
 
 MAX_ROWS = 2000
+MAX_EMPTY_RUN = 1000  # a sheet's declared size can be a million rows; stop after this many blank ones in a row
 FIELDS = ("counterparty", "amount", "currency", "due_date", "issue_date", "invoice_no", "description")
 ALIASES = {
     "counterparty": "cari, cari adı, müşteri, tedarikçi, firma, unvan, customer, supplier, company",
@@ -48,8 +49,7 @@ def parse_amount(s: str) -> float | None:
             s = ".".join(parts)
     if not re.fullmatch(r"\d+(\.\d+)?", s):
         return None
-    v = float(s)
-    return v if v > 0 else None
+    return float(s)  # 0.0 means "already paid": the caller skips it
 
 
 def parse_date(v) -> date | None:
@@ -93,13 +93,18 @@ def _xlsx(data: bytes) -> tuple[list[str], list[dict]]:
         it = wb.worksheets[0].iter_rows(values_only=True)
         head = [_cell(h) for h in next(it, ())]
         headers = [h for h in head if h]
-        rows = []
+        rows, empty = [], 0
         for r in it:
             row = {h: _cell(v) for h, v in zip(head, r) if h}
-            if any(row.values()):
-                rows.append(row)
-                if len(rows) > MAX_ROWS:
+            if not any(row.values()):
+                empty += 1
+                if empty >= MAX_EMPTY_RUN:
                     break
+                continue
+            empty = 0
+            rows.append(row)
+            if len(rows) > MAX_ROWS:
+                break
         return headers, rows
     finally:
         wb.close()
@@ -133,6 +138,10 @@ def parse_row(row: dict, mapping: dict, kind: str, default_currency: str) -> tup
            "issue_date": bool(g["issue_date"].strip()) and issued is None}
     if not g["counterparty"].strip():
         return None, "no_counterparty"
+    if len(g["counterparty"].strip()) > 200:
+        return None, "counterparty_too_long"
+    if parse_amount(g["amount"]) == 0:
+        return None, "zero_amount"
     for f, is_bad in bad.items():
         if is_bad:
             return None, _REASONS[f]

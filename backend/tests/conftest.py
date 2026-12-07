@@ -84,9 +84,9 @@ async def _fx_state():
     # a background rate refresh must not outlive its test (or leak a failure timestamp into the next one)
     from app.services import fx_service
 
-    await fx_service._reset_state()
+    await fx_service.aclose()
     yield
-    await fx_service._reset_state()
+    await fx_service.aclose()
 
 
 @pytest.fixture(autouse=True)

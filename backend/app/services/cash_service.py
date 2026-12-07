@@ -131,13 +131,16 @@ def forecast(items: list[dict], costs: list[dict], snapshot: dict | None, today:
 
     overdue = [i for i in receivables if _d(i["due_date"]) < today]
     horizon = today + timedelta(days=DUE_SOON_DAYS)
-    soon = [_item_row(i) | {"kind": "payable"} for i in payables if today <= _d(i["due_date"]) <= horizon]
+    # overdue payables are the most urgent (late SGK/tax carries penalties), so they stay on the pay list
+    soon = [_item_row(i) | {"kind": "payable", "overdue": _d(i["due_date"]) < today}
+            for i in payables if _d(i["due_date"]) <= horizon]
     soon_rows = [(r["currency"], r["remaining"]) for r in soon]
     for c in costs:
         for d in occurrences(c, today, horizon):
             soon.append({"name": c.get("name"), "date": d.isoformat(), "amount": c["amount"],
-                         "currency": c["currency"], "kind": "recurring"})
+                         "currency": c["currency"], "kind": "recurring", "overdue": False})
             soon_rows.append((c["currency"], c["amount"]))
+    soon.sort(key=lambda r: r.get("due_date") or r["date"])
 
     return {
         "months": months,

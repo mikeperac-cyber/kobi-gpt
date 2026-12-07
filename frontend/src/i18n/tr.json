@@ -83,12 +83,14 @@
     "import_reason_bad_due_date": "Vade tarihi geçersiz.",
     "import_reason_bad_issue_date": "Fatura tarihi geçersiz.",
     "import_reason_invalid_row": "Satır geçersiz.",
+    "import_reason_counterparty_too_long": "Cari adı en fazla 200 karakter olabilir.",
     "overpayment": "Ödeme tutarı kalan bakiyeden büyük olamaz.",
     "amount_below_paid": "Yeni tutar, şimdiye kadar kaydedilen ödemelerin toplamından az olamaz.",
     "item_cancelled": "Bu kayıt iptal edilmiş. Ödeme eklemek için önce yeniden açın.",
     "payment_not_found": "Bu ödeme bulunamadı; sayfayı yenileyin.",
     "invalid_end_date": "Bitiş tarihi başlangıç tarihinden önce olamaz.",
     "invalid_as_of": "Kasa bakiyesi tarihi bugünden sonra olamaz.",
+    "payment_in_future": "Ödeme tarihi bugünden sonra olamaz.",
     "due_dates_mismatch": "Vade tarihi sayısı ödeme planıyla uyuşmuyor.",
     "already_created": "Bu kayıt için nakit planına zaten giriş yapılmış.",
     "quote_not_sent": "Teklif henüz gönderilmedi; önce onaylayıp gönderin.",
@@ -1242,6 +1244,7 @@
         "description": "Açıklama"
       },
       "result": "{{imported}} kayıt eklendi, {{skipped}} kayıt zaten vardı (atlandı).",
+      "resultZero": "{{n}} satır tutarı 0 olduğu için atlandı (ödenmiş sayıldı).",
       "errorsTitle": "Hiçbir kayıt eklenmedi. Şu satırları düzeltip dosyayı yeniden yükleyin:",
       "row": "Satır {{row}}"
     },
@@ -1263,7 +1266,7 @@
     "overdue": "Tahsil edilecek (vadesi geçmiş)",
     "overdueLine": "{{count}} fatura · {{amount}}",
     "overdueNone": "Vadesi geçmiş alacak yok.",
-    "dueSoon": "Önümüzdeki 14 gün ödenecek",
+    "dueSoon": "Ödenecek (önümüzdeki 14 gün ve vadesi geçenler)",
     "dueSoonLine": "{{count}} kalem · {{amount}}",
     "dueSoonNone": "Önümüzdeki 14 günde ödeme yok.",
     "possible": "Olası (sayılmadı)",
@@ -1412,6 +1415,7 @@
       "overdue": "Vadesi geçmiş alacak",
       "short": "Nakit açığı beklenen ay",
       "none": "yok",
+      "noSnapshot": "Nakit açığı ayını görmek için kasadaki parayı girin",
       "open": "Nakit planı"
     },
     "importButton": "İçe aktar"

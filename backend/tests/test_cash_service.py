@@ -107,3 +107,13 @@ def test_snapshot_stale():
     assert run(snapshot={"as_of": "2026-11-06", "amounts": {}})["snapshot_stale"] is True
     assert run(snapshot={"as_of": "2026-11-08", "amounts": {}})["snapshot_stale"] is False
     assert run()["snapshot_stale"] is False
+
+
+def test_overdue_payable_is_on_the_pay_list():
+    late = item("payable", 100, "2026-11-27", id="late")  # 10 days overdue
+    soon = item("payable", 50, "2026-12-10", id="soon")
+    far = item("payable", 70, "2027-02-01", id="far")
+    f = run(items=[soon, far, late], costs=[cost(30, 9, "2026-12-01")])
+    rows = f["due_soon"]["items"]
+    assert [(r.get("id") or r["name"], r["overdue"]) for r in rows] == [("late", True), ("Kira", False), ("soon", False)]
+    assert f["due_soon"]["totals"] == {"TRY": 180.0}

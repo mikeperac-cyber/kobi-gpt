@@ -1,13 +1,13 @@
 You are the lead engineer building **KOBİ-GPT & Otonom İhracat Ajanı** — a web app that helps small Turkish manufacturers (KOBİ / SMEs) start exporting. I will give you the build in phases (Prompt 01, 02, ...). Read this whole context first.
 ## 1. The product in one paragraph
 
-A small producer (e.g. a pistachio processor in Gaziantep, a towel workshop in Denizli, a fastener maker in Bursa) signs up, describes their product in Turkish and uploads photos. The app then: **(A)** generates and publishes a multilingual export storefront tailored to a target market (Germany first), **(B)** suggests the product's GTİP/HS code, produces a compliance checklist for the target market and matches Turkish state export incentives, and **(C)** helps find and contact buyers: it drafts outreach emails and quotes in the buyer's language, but **the producer approves every message before it goes out**.
+A small producer (e.g. a pistachio processor in Gaziantep, a towel workshop in Denizli, a fastener maker in Bursa) signs up, describes their product in Turkish and uploads photos. The target is Turkish producers selling worldwide (Europe, the Americas, Asia, Africa) to real paying customers. The app then: **(A)** generates and publishes a multilingual export storefront tailored to a target market (Germany is the first curated compliance market; for other markets the app says plainly when no curated rules exist), **(B)** suggests the product's GTİP/HS code, produces a compliance checklist for the target market and matches Turkish state export incentives, and **(C)** helps find and contact buyers: it drafts outreach emails and quotes in the buyer's language, but **the producer approves every message before it goes out**.
 
 ## 2. Who uses it
 
 - **Primary user:** owner of a 5–50 person manufacturing business in Anatolia. Not technical. Speaks Turkish only. Uses a phone as much as a laptop. Has never exported, or exports only via middlemen.
 - **Secondary user (viewer):** foreign buyer (German importer) who visits the generated storefront and sends a quote request.
-- **Audience for the MVP:** a jury (government / TÜBİTAK / competition judges). The app must survive a **live 3-minute demo**.
+- **Audience:** real paying customers, not a jury. The live 3-minute demo still has to work.
 
 ## 3. Non-negotiable product principles
 
@@ -21,7 +21,7 @@ A small producer (e.g. a pistachio processor in Gaziantep, a towel workshop in D
 
 ## 4. Out of scope for the MVP (do NOT build)
 
-- Payments / checkout (iyzico, Stripe) — storefronts collect quote requests (RFQ) only.
+- Payments / checkout (iyzico, Stripe) — storefronts collect quote requests (RFQ) only. Subscription billing is planned (step 4 of the 2026-12-07 order) and is still not built.
 - E-Devlet login, MERSİS, or any real government system integration.
 - Real integration with Kolay İhracat Platformu (it has no public API). We use our own curated seed data.
 - Automatic web scraping of importer databases or LinkedIn.
@@ -55,6 +55,10 @@ A small producer (e.g. a pistachio processor in Gaziantep, a towel workshop in D
 - `messages` — lead_id, direction (outbound | inbound), language, subject, body, body_tr (Turkish translation), status (draft | approved | sent | rejected), approved_by, approved_at
 - `quotes` — lead_id, product_id, quantity, incoterm, unit_price, logistics_estimate, currency, valid_until, pdf_url
 - `agent_runs` — type, input, output, status, duration_ms, error (for showing the agent's steps in the UI and debugging)
+- `money_items` — company_id, kind (receivable | payable), counterparty, amount, currency, due_date, payments[], source (cash plan)
+- `recurring_costs` — company_id, name, amount, currency, cadence, day_of_month, start_date (cash plan)
+- `fx_rates` — one TCMB snapshot per date (EUR and USD buying and selling rates)
+- `cash_imports` — temporary parsed Excel/CSV rows for the cash import preview, expire after 1 hour
 
 ## 7. Engineering rules
 

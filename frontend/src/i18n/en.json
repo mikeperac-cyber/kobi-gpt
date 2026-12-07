@@ -53,7 +53,8 @@
     "approvals": "Pending approvals",
     "pipeline": "Pipeline",
     "rates": "Logistics rates",
-    "stats": "Stats"
+    "stats": "Stats",
+    "cash": "Cash plan"
   },
   "privacy": {
     "title": "Privacy Notice (KVKK)",
@@ -1214,6 +1215,204 @@
           "explain": "Your company and product details are read; only facts found in them are used."
         }
       }
+    }
+  },
+  "cash": {
+    "title": "Cash plan",
+    "intro": "How much money comes in and goes out over the next three months, and when will cash run short? Calculated from the records you enter.",
+    "add": "+ Add",
+    "import": {
+      "title": "Import from Excel / CSV",
+      "intro": "Upload the receivables or payables list your accountant gives you. Headers are matched automatically and you can check them before saving.",
+      "file": "File (CSV or Excel, up to 2 MB)",
+      "kind": "What does this file contain?",
+      "currency": "Currency to use when the file has no currency column",
+      "previewTitle": "Preview: first rows ({{n}} rows in total)",
+      "mapTitle": "Column matching",
+      "none": "(no match)",
+      "run": "Import",
+      "required": "required",
+      "fields": {
+        "counterparty": "Customer / supplier name",
+        "amount": "Amount",
+        "due_date": "Due date",
+        "currency": "Currency",
+        "issue_date": "Invoice date",
+        "invoice_no": "Invoice no",
+        "description": "Description"
+      },
+      "result": "{{imported}} records added, {{skipped}} already existed (skipped).",
+      "errorsTitle": "Nothing was added. Fix these rows and upload the file again:",
+      "row": "Row {{row}}"
+    },
+    "loadError": "Could not load the cash plan.",
+    "cashOnHand": "Cash on hand",
+    "cashOnHandNone": "Enter your cash on hand and the month-end balance estimate is shown too.",
+    "enterCash": "Enter cash on hand",
+    "update": "update",
+    "stale": "Update your cash on hand: the last entry is over 30 days old, so the balance estimate may mislead.",
+    "estimated": "estimated",
+    "remainingMonth": "rest of month",
+    "in": "In",
+    "out": "Out",
+    "net": "Net",
+    "balance": "Balance",
+    "noBalance": "Enter cash on hand to see a balance",
+    "approx": "≈ {{amount}}",
+    "shortCash": "Estimated cash shortfall in {{month}}: {{amount}}",
+    "overdue": "To collect (overdue)",
+    "overdueLine": "{{count}} invoices · {{amount}}",
+    "overdueNone": "No overdue receivables.",
+    "dueSoon": "To pay in the next 14 days",
+    "dueSoonLine": "{{count}} items · {{amount}}",
+    "dueSoonNone": "Nothing to pay in the next 14 days.",
+    "possible": "Possible (not counted)",
+    "possibleLine": "{{deals}} won deals, {{quotes}} valid quotes",
+    "possibleNone": "No possible amounts right now.",
+    "possibleHint": "Amounts with no receivable record yet; they are never added to the forecast. Use \"Create receivable\" on the buyer's page to record them.",
+    "possibleDeal": "Won deal",
+    "possibleQuote": "Valid quote",
+    "validUntil": "valid until {{date}}",
+    "rate": "Rate: TCMB {{date}} · 1 EUR = {{eur}} · 1 USD = {{usd}} (estimated conversion)",
+    "rateHint": "Receivables convert at the buying rate, payables at the selling rate.",
+    "noRate": "No exchange rate available: amounts are shown per currency only, with no lira total.",
+    "howTitle": "How was this calculated?",
+    "how": {
+      "r1": "The next three calendar months are shown: the rest of this month, next month and the month after. It is plain addition of the records you entered, not AI.",
+      "r2": "In: the remaining amount of open receivables due in that month. Overdue receivables are not counted as income; they appear separately under \"To collect\".",
+      "r3": "Out: the remaining amount of open payables due in that month, plus recurring costs falling in it. Overdue payables are still owed, so they count in this month's out.",
+      "r4": "Balance: cash on hand, plus payments recorded after that date, plus each month's net. Without cash on hand, no balance is shown.",
+      "r5": "The lira equivalent is an estimated conversion at the TCMB daily rate. If no rate is available, each currency is shown on its own.",
+      "r6": "Possible amounts (won deals and valid quotes) are never included in any total.",
+      "r7": "The cash shortfall warning only looks at the three months shown."
+    },
+    "notInvoice": "These records are for planning and are not official invoices. e-Fatura / e-Arşiv stays with your accountant (mali müşavir).",
+    "tabs": {
+      "receivable": "Receivables",
+      "payable": "Payables",
+      "recurring": "Recurring costs"
+    },
+    "kind": {
+      "receivable": "Receivable (money a customer owes you)",
+      "payable": "Payable (money you owe)"
+    },
+    "category": {
+      "none": "Not set",
+      "supplier": "Supplier",
+      "tax": "Tax",
+      "sgk": "Social security (SGK)",
+      "loan": "Loan",
+      "rent": "Rent",
+      "energy": "Energy",
+      "other": "Other"
+    },
+    "status": {
+      "open": "Open",
+      "partly_paid": "Partly paid",
+      "paid": "Paid",
+      "cancelled": "Cancelled",
+      "overdue": "Overdue"
+    },
+    "list": {
+      "search": "Search by name",
+      "showClosed": "Also show paid and cancelled",
+      "emptyReceivable": "No open receivables. Start with \"+ Add\" or \"Import\".",
+      "emptyPayable": "No open payables. Start with \"+ Add\" or \"Import\".",
+      "due": "Due",
+      "remaining": "Remaining",
+      "of": "of {{amount}}",
+      "invoice": "Invoice no",
+      "pay": "Record payment",
+      "edit": "Edit",
+      "cancel": "Cancel item",
+      "reopen": "Reopen",
+      "loading": "Loading list…"
+    },
+    "form": {
+      "addTitle": "Add a record",
+      "editTitle": "Edit record",
+      "kind": "Type",
+      "counterparty": "Name (customer or supplier)",
+      "amount": "Amount",
+      "amountHint": "Example: 12500 or 12,500.50",
+      "currency": "Currency",
+      "dueDate": "Due date",
+      "issueDate": "Invoice date (optional)",
+      "invoiceNo": "Invoice no (optional)",
+      "description": "Note (optional)",
+      "category": "Payable type",
+      "save": "Save",
+      "errAmount": "Enter a valid amount (above zero).",
+      "errRequired": "This field is required."
+    },
+    "pay": {
+      "title": "Record payment",
+      "date": "Payment date",
+      "amount": "Amount paid",
+      "remaining": "Remaining: {{amount}}",
+      "save": "Save payment",
+      "history": "Recorded payments",
+      "none": "No payments yet.",
+      "remove": "Delete",
+      "removeAria": "Delete the payment dated {{date}}"
+    },
+    "snapshot": {
+      "title": "Cash on hand",
+      "hint": "Enter what you hold today in cash and bank, per currency. A currency left empty is taken as zero.",
+      "asOf": "As of date",
+      "save": "Save",
+      "errAmount": "Enter a valid amount.",
+      "errNone": "Enter at least one amount."
+    },
+    "recurring": {
+      "empty": "No recurring costs. Add repeating payments such as wages, rent, SGK or loan instalments.",
+      "add": "+ Add recurring cost",
+      "addTitle": "Add recurring cost",
+      "editTitle": "Edit recurring cost",
+      "name": "Cost name",
+      "category": "Type",
+      "cadence": "How often",
+      "cadences": {
+        "monthly": "Monthly",
+        "quarterly": "Every 3 months",
+        "yearly": "Yearly"
+      },
+      "day": "Day of month",
+      "dayHint": "If the month has no such day, its last day is used.",
+      "start": "Start date",
+      "end": "End date (optional)",
+      "every": "{{cadence}} · on day {{day}}",
+      "from": "from {{start}}",
+      "until": "until {{end}}",
+      "delete": "Delete",
+      "edit": "Edit",
+      "deleteAria": "Delete {{name}}"
+    },
+    "from": {
+      "create": "Create receivable",
+      "created": "Receivable created",
+      "view": "See in the cash plan",
+      "dealTitle": "Create a receivable from the deal",
+      "quoteTitle": "Create a receivable from the quote",
+      "hint": "Enter the date the buyer will pay. This means the buyer accepted the quote; the record is added to your cash plan.",
+      "dueDate": "Due date",
+      "advance": "Advance 30%",
+      "balance": "Balance 70%",
+      "single": "Total",
+      "save": "Create receivable"
+    },
+    "dashboard": {
+      "short": "Cash shortfall warning",
+      "detail": "Estimated cash shortfall in {{month}}: {{amount}}",
+      "open": "Open the cash plan"
+    },
+    "pulse": {
+      "title": "Cash (estimated)",
+      "nextNet": "Next month net",
+      "overdue": "Overdue receivables",
+      "short": "Month a shortfall is expected",
+      "none": "none",
+      "open": "Cash plan"
     }
   }
 }

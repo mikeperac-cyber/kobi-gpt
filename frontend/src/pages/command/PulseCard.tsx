@@ -5,7 +5,8 @@ import { api, ApiError } from '../../api/client'
 import AgentSteps from '../../components/AgentSteps'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
-import { formatDate, formatNumber } from '../../i18n/format'
+import { formatDate, formatMoney, formatNumber } from '../../i18n/format'
+import { fmtAmounts, monthName, type Amounts } from '../cash/types'
 import { useJob } from '../../hooks/useJob'
 
 export interface Pulse {
@@ -16,7 +17,9 @@ export interface Pulse {
   ui_language?: string
   created_at: string
 }
-export interface PulseData { pulse: Pulse | null; stale: boolean }
+/** Plain forecast arithmetic from the cash plan; it never goes through the AI. */
+export interface PulseCash { next_month_net: Amounts; next_month_net_try: number | null; overdue_receivables: Amounts; short_cash_month: string | null }
+export interface PulseData { pulse: Pulse | null; stale: boolean; cash: PulseCash | null }
 
 const STEPS = ['metrics', 'narrative']
 const TILES = ['pending_approvals', 'new_leads_7d', 'rfqs_7d', 'messages_sent_7d', 'quotes_open', 'won_7d', 'products_missing_cost', 'products_low_margin']
@@ -85,6 +88,19 @@ export default function PulseCard({ data }: { data: PulseData }) {
             )}
           </div>
         </>
+      )}
+      {data.cash && (
+        <div className="rounded-md border border-slate-200 p-3 space-y-1">
+          <h3 className="font-semibold">{t('cash.pulse.title')}</h3>
+          <dl className="text-sm space-y-1">
+            <div className="flex flex-wrap justify-between gap-x-3"><dt>{t('cash.pulse.nextNet')}</dt>
+              <dd className="font-semibold">{fmtAmounts(data.cash.next_month_net)}{data.cash.next_month_net_try != null && Object.keys(data.cash.next_month_net).some((c) => c !== 'TRY') && ` (${t('cash.approx', { amount: formatMoney(data.cash.next_month_net_try, 'TRY') })})`}</dd></div>
+            <div className="flex flex-wrap justify-between gap-x-3"><dt>{t('cash.pulse.overdue')}</dt><dd className="font-semibold">{fmtAmounts(data.cash.overdue_receivables)}</dd></div>
+            <div className="flex flex-wrap justify-between gap-x-3"><dt>{t('cash.pulse.short')}</dt>
+              <dd className="font-semibold">{data.cash.short_cash_month ? monthName(data.cash.short_cash_month) : t('cash.pulse.none')}</dd></div>
+          </dl>
+          <Link to="/cash" className="inline-flex min-h-11 items-center underline font-semibold">{t('cash.pulse.open')} →</Link>
+        </div>
       )}
       <Button variant="secondary" disabled={busy || running} onClick={() => void refresh()}>{t('command.pulse.refresh')}</Button>
     </div>

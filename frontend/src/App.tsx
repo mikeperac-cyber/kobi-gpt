@@ -17,6 +17,7 @@ const LeadDetail = lazy(() => import('./pages/leads/LeadDetail'))
 const ApprovalQueue = lazy(() => import('./pages/approvals/ApprovalQueue'))
 const QuoteBuilder = lazy(() => import('./pages/quotes/QuoteBuilder'))
 const CommandCenter = lazy(() => import('./pages/command/CommandCenter'))
+const CashPage = lazy(() => import('./pages/cash/CashPage'))
 const Pipeline = lazy(() => import('./pages/pipeline/Pipeline'))
 const LogisticsRates = lazy(() => import('./pages/admin/LogisticsRates'))
 const AdminStats = lazy(() => import('./pages/admin/AdminStats'))
@@ -37,6 +38,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/command-center" element={<CommandCenter />} />
+          <Route path="/cash" element={<CashPage />} />
           <Route path="/onboarding" element={<Wizard />} />
           <Route path="/company" element={<CompanyPage />} />
           <Route path="/products" element={<ProductsPage />} />

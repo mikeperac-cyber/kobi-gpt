@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
 
+from app.core.clock import tr_today
 from app.core.db import get_db
 from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user
@@ -12,6 +13,8 @@ from app.services.analytics_service import week_key
 from app.services.business_service import (ACTION_LINKS, LOW_MARGIN_PCT, STAGES, check_narrative, compute_pulse_metrics,
                                            crm_stage, fallback_profile, fallback_pulse, ledger_row, profile_context,
                                            read_profile)
+from app.services.cash_service import forecast
+from app.services.fx_service import get_rates
 from app.services.llm_service import LLMError, generate_json
 
 router = APIRouter(prefix="/business")
@@ -82,12 +85,28 @@ async def draft_profile(user: dict = Depends(current_user), company: dict = Depe
     return {"job_id": job_id}
 
 
+async def _cash_lines(company: dict) -> dict | None:
+    """Plain forecast arithmetic for the Pulse card. Shown beside the AI text, never part of its prompt context."""
+    db, cid = get_db(), str(company["_id"])
+    items = await db.money_items.find({"company_id": cid}).to_list(5000)
+    costs = await db.recurring_costs.find({"company_id": cid}).to_list(500)
+    if not items and not costs:
+        return None
+    today = tr_today()
+    f = forecast(items, costs, company.get("cash_snapshot"), today, await get_rates(db, today))
+    nxt = f["months"][1]
+    return {"next_month_net": nxt["net"], "next_month_net_try": nxt["net_try"],
+            "overdue_receivables": f["overdue_receivables"]["totals"],
+            "short_cash_month": (f["short_cash"] or {}).get("month")}
+
+
 @router.get("/pulse")
 async def get_pulse(company: dict = Depends(current_company)):
     doc = await get_db().business_pulses.find_one({"company_id": str(company["_id"])}, sort=[("created_at", -1)])
     at = doc and doc["created_at"].replace(tzinfo=doc["created_at"].tzinfo or timezone.utc)  # mongo returns naive UTC
     return {"pulse": to_json(doc) if doc else None,
-            "stale": not doc or datetime.now(timezone.utc) - at > timedelta(days=7)}
+            "stale": not doc or datetime.now(timezone.utc) - at > timedelta(days=7),
+            "cash": await _cash_lines(company)}
 
 
 @router.post("/pulse")

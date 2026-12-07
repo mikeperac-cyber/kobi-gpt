@@ -42,8 +42,9 @@ async def test_reset_clean_state_under_3s(db, seeded):
     pid = prods[0]["_id"]
     lead = await db.leads.find_one({"company_id": cid, "is_demo": True})
     for coll in ("storefronts", "classifications", "readiness_reports", "messages", "quotes", "tasks",
-                 "notifications", "jobs", "lead_imports"):
+                 "notifications", "jobs", "lead_imports", "money_items", "recurring_costs"):
         await db[coll].insert_one({"company_id": cid, "slug": "x", "country": "DE", "product_id": "p"})
+    await db.companies.update_one({"_id": c["_id"]}, {"$set": {"cash_snapshot": {"as_of": "2026-12-01", "amounts": {"TRY": 1}}}})
     await db.leads.insert_one({"company_id": cid, "source": "rfq", "email": "x@y.de", "is_demo": False})
     await db.demo_cache.insert_one({"company_id": cid, "key": "k", "output": 1})
     await db.products.update_one({"_id": pid}, {"$set": {"hs_code_confirmed": "2008.19", "price_floor": 1.0,
@@ -54,8 +55,9 @@ async def test_reset_clean_state_under_3s(db, seeded):
     if not pg_test_url():  # in-memory budget; on Neon from a laptop each of ~35 calls is a network round trip (~12 s)
         assert out["elapsed_ms"] < 3000
     for coll in ("storefronts", "classifications", "readiness_reports", "messages", "quotes", "tasks",
-                 "notifications", "jobs", "lead_imports"):
+                 "notifications", "jobs", "lead_imports", "money_items", "recurring_costs"):
         assert await db[coll].count_documents({"company_id": cid}) == 0
+    assert "cash_snapshot" not in await _bozkurt(db)
     assert await db.demo_cache.count_documents({"company_id": cid}) == 1
     assert await db.leads.count_documents({"company_id": cid}) == 6
     after = await db.leads.find_one({"_id": lead["_id"]})

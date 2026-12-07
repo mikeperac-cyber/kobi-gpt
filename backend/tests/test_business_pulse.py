@@ -71,7 +71,7 @@ def test_fallback_pulse_tr_en():
 
 async def test_pulse_job_llm_and_get(producer, fake_llm):
     c = (await producer("Ali"))["client"]
-    assert (await c.get("/api/business/pulse")).json() == {"pulse": None, "stale": True}
+    assert (await c.get("/api/business/pulse")).json() == {"pulse": None, "stale": True, "cash": None}
     fake_llm.responses = [VALID]
     job = await wait_job(c, (await c.post("/api/business/pulse")).json()["job_id"])
     assert job["status"] == "done" and job["result"]["pulse"]["source"] == "llm"

@@ -19,7 +19,7 @@ log = logging.getLogger(__name__)
 # demo key -> seed company key; looked up by the seeded company name, never by ObjectId
 DEMO_KEYS = {"gaziantep": "bozkurt", "denizli": "pamukkale", "bursa": "uludag"}
 ACTIVITY = ("storefronts", "classifications", "readiness_reports", "messages", "quotes", "tasks", "notifications",
-            "jobs", "lead_imports")
+            "jobs", "lead_imports", "money_items", "recurring_costs")
 
 
 def _spec(key: str) -> dict:
@@ -61,7 +61,8 @@ async def reset_demo_company(db, key: str) -> dict | None:
     await db.leads.delete_many({"company_id": cid, "is_demo": {"$ne": True}})
     await db.companies.update_one({"_id": company["_id"]}, {"$set": {**CompanyIn(**spec["company"]).model_dump(),
                                                                        "storefront_slug": spec["company"].get("storefront_slug"),
-                                                                       "demo_reset_at": datetime.now(timezone.utc)}})
+                                                                       "demo_reset_at": datetime.now(timezone.utc)},
+                                                              "$unset": {"cash_snapshot": ""}})
     await backfill_seed_keys(db, cid, spec)
     keys = [f"{spec['key']}:{i}" for i in range(len(spec["products"]))]
     await db.products.delete_many({"company_id": cid, "seed_key": {"$nin": keys}})  # products the producer added

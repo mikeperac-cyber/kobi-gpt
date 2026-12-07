@@ -13,6 +13,7 @@ import RoiPanel from './RoiPanel'
 import StatsPanel from './StatsPanel'
 import Notifications, { type Notif } from './Notifications'
 import Roadmap, { type RoadmapState } from './Roadmap'
+import CashWarning from '../cash/CashWarning'
 
 type Data = {
   company: { name: string; country_code: string }
@@ -61,6 +62,7 @@ export default function Dashboard() {
           {data.company.name} <Flag country={data.company.country_code} />
         </p>
       </header>
+      <CashWarning />
       <Roadmap roadmap={data.roadmap} />
       <div className="grid gap-4 sm:grid-cols-3">
         <ModuleCard title={t('dashboard.storefront.title')} badge={t(`dashboard.storefront.${sf.status}`)} tone={sf.status === 'published' ? 'good' : 'neutral'}

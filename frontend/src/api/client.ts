@@ -3,8 +3,8 @@ export class ApiError extends Error {
   code: string
   messageKey: string
   fields: string[]
-  rows: { row: number }[]
-  constructor(status: number, code: string, messageKey: string, fields: string[] = [], rows: { row: number }[] = []) {
+  rows: { row: number; reason?: string }[]
+  constructor(status: number, code: string, messageKey: string, fields: string[] = [], rows: { row: number; reason?: string }[] = []) {
     super(code)
     this.rows = rows
     this.status = status

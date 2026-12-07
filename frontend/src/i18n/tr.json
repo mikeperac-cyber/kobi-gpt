@@ -53,7 +53,8 @@
     "approvals": "Onay Bekleyenler",
     "pipeline": "Süreç",
     "rates": "Lojistik tarifeleri",
-    "stats": "İstatistik"
+    "stats": "İstatistik",
+    "cash": "Nakit Planı"
   },
   "privacy": {
     "title": "Aydınlatma Metni (KVKK)",
@@ -1214,6 +1215,204 @@
           "explain": "Firma ve ürün bilgileriniz okunur; yalnızca bunlarda geçen bilgiler kullanılır."
         }
       }
+    }
+  },
+  "cash": {
+    "title": "Nakit Planı",
+    "intro": "Gelecek üç ayda ne kadar para girecek, ne kadar çıkacak ve nakit ne zaman yetmeyecek? Sizin girdiğiniz kayıtlardan hesaplanır.",
+    "add": "+ Ekle",
+    "import": {
+      "title": "Excel / CSV'den içe aktar",
+      "intro": "Muhasebecinizin verdiği alacak veya borç listesini yükleyin. Başlıklar otomatik eşleştirilir, kaydetmeden önce kontrol edebilirsiniz.",
+      "file": "Dosya (CSV veya Excel, en fazla 2 MB)",
+      "kind": "Bu dosyada ne var?",
+      "currency": "Dosyada para birimi sütunu yoksa kullanılacak para birimi",
+      "previewTitle": "Önizleme: ilk satırlar (toplam {{n}} satır)",
+      "mapTitle": "Sütun eşleştirme",
+      "none": "(eşleştirme yok)",
+      "run": "İçe aktar",
+      "required": "zorunlu",
+      "fields": {
+        "counterparty": "Cari / müşteri / tedarikçi",
+        "amount": "Tutar",
+        "due_date": "Vade tarihi",
+        "currency": "Para birimi",
+        "issue_date": "Düzenleme tarihi",
+        "invoice_no": "Fatura no",
+        "description": "Açıklama"
+      },
+      "result": "{{imported}} kayıt eklendi, {{skipped}} kayıt zaten vardı (atlandı).",
+      "errorsTitle": "Hiçbir kayıt eklenmedi. Şu satırları düzeltip dosyayı yeniden yükleyin:",
+      "row": "Satır {{row}}"
+    },
+    "loadError": "Nakit planı yüklenemedi.",
+    "cashOnHand": "Kasadaki para",
+    "cashOnHandNone": "Kasadaki parayı girerseniz ay sonu bakiye tahmini de gösterilir.",
+    "enterCash": "Kasadaki parayı gir",
+    "update": "güncelle",
+    "stale": "Kasadaki parayı güncelleyin: son giriş 30 günden eski, bakiye tahmini yanıltıcı olabilir.",
+    "estimated": "tahmini",
+    "remainingMonth": "kalan",
+    "in": "Giriş",
+    "out": "Çıkış",
+    "net": "Net",
+    "balance": "Bakiye",
+    "noBalance": "Bakiye için kasadaki parayı girin",
+    "approx": "≈ {{amount}}",
+    "shortCash": "{{month}} ayında tahmini nakit açığı: {{amount}}",
+    "overdue": "Tahsil edilecek (vadesi geçmiş)",
+    "overdueLine": "{{count}} fatura · {{amount}}",
+    "overdueNone": "Vadesi geçmiş alacak yok.",
+    "dueSoon": "Önümüzdeki 14 gün ödenecek",
+    "dueSoonLine": "{{count}} kalem · {{amount}}",
+    "dueSoonNone": "Önümüzdeki 14 günde ödeme yok.",
+    "possible": "Olası (sayılmadı)",
+    "possibleLine": "{{deals}} kazanılan anlaşma, {{quotes}} geçerli teklif",
+    "possibleNone": "Şu an olası tutar yok.",
+    "possibleHint": "Henüz alacak kaydı olmayan tutarlar; tahmine eklenmez. Alıcı sayfasındaki «Alacak oluştur» ile kayda geçirebilirsiniz.",
+    "possibleDeal": "Kazanılan anlaşma",
+    "possibleQuote": "Geçerli teklif",
+    "validUntil": "geçerlilik: {{date}}",
+    "rate": "Kur: TCMB {{date}} · 1 EUR = {{eur}} · 1 USD = {{usd}} (tahmini çevrim)",
+    "rateHint": "Alacaklar alış, borçlar satış kuruyla çevrilir.",
+    "noRate": "Kur alınamadı: yalnızca para birimi bazında tutarlar gösteriliyor, TL karşılığı yok.",
+    "howTitle": "Nasıl hesaplandı?",
+    "how": {
+      "r1": "Önümüzdeki üç takvim ayı gösterilir: bu ayın kalanı, gelecek ay ve ondan sonraki ay. Hesap yapay zekâ değil, sizin girdiğiniz kayıtlarla yapılan düz toplamadır.",
+      "r2": "Giriş: vadesi o ay içinde olan açık alacakların kalan tutarı. Vadesi geçmiş alacaklar gelir sayılmaz; «Tahsil edilecek» satırında ayrıca gösterilir.",
+      "r3": "Çıkış: vadesi o ay içinde olan açık borçların kalan tutarı ile o aya düşen sabit giderler. Vadesi geçmiş borçlar hâlâ ödenecek olduğu için bu ayın çıkışına eklenir.",
+      "r4": "Bakiye: kasadaki para, o tarihten sonra kaydedilen ödemeler ve her ayın net tutarı ile hesaplanır. Kasadaki parayı girmezseniz bakiye gösterilmez.",
+      "r5": "TL karşılığı, TCMB günlük kuruyla yapılan tahmini bir çevrimdir. Kur bulunamazsa her para birimi kendi başına gösterilir.",
+      "r6": "Olası tutarlar (kazanılan anlaşmalar ve geçerli teklifler) hiçbir toplama dahil edilmez.",
+      "r7": "Nakit açığı uyarısı yalnızca gösterilen üç ayı kapsar."
+    },
+    "notInvoice": "Bu kayıtlar planlama içindir, resmi fatura değildir. e-Fatura / e-Arşiv işlemleri mali müşavirinizde kalır.",
+    "tabs": {
+      "receivable": "Alacaklar",
+      "payable": "Borçlar",
+      "recurring": "Sabit giderler"
+    },
+    "kind": {
+      "receivable": "Alacak (müşterinin size borcu)",
+      "payable": "Borç (sizin ödeyeceğiniz)"
+    },
+    "category": {
+      "none": "Seçilmedi",
+      "supplier": "Tedarikçi",
+      "tax": "Vergi",
+      "sgk": "SGK",
+      "loan": "Kredi",
+      "rent": "Kira",
+      "energy": "Enerji",
+      "other": "Diğer"
+    },
+    "status": {
+      "open": "Açık",
+      "partly_paid": "Kısmen ödendi",
+      "paid": "Ödendi",
+      "cancelled": "İptal",
+      "overdue": "Vadesi geçti"
+    },
+    "list": {
+      "search": "Ada göre ara",
+      "showClosed": "Ödenmiş ve iptal edilenleri de göster",
+      "emptyReceivable": "Açık alacak yok. «+ Ekle» veya «İçe aktar» ile başlayın.",
+      "emptyPayable": "Açık borç yok. «+ Ekle» veya «İçe aktar» ile başlayın.",
+      "due": "Vade",
+      "remaining": "Kalan",
+      "of": "toplam {{amount}}",
+      "invoice": "Fatura no",
+      "pay": "Ödeme kaydet",
+      "edit": "Düzenle",
+      "cancel": "İptal et",
+      "reopen": "Yeniden aç",
+      "loading": "Liste yükleniyor…"
+    },
+    "form": {
+      "addTitle": "Kayıt ekle",
+      "editTitle": "Kaydı düzenle",
+      "kind": "Tür",
+      "counterparty": "Cari adı (müşteri veya tedarikçi)",
+      "amount": "Tutar",
+      "amountHint": "Örnek: 12500 veya 12.500,50",
+      "currency": "Para birimi",
+      "dueDate": "Vade tarihi",
+      "issueDate": "Fatura tarihi (isteğe bağlı)",
+      "invoiceNo": "Fatura no (isteğe bağlı)",
+      "description": "Not (isteğe bağlı)",
+      "category": "Borç türü",
+      "save": "Kaydet",
+      "errAmount": "Geçerli bir tutar girin (sıfırdan büyük).",
+      "errRequired": "Bu alan zorunlu."
+    },
+    "pay": {
+      "title": "Ödeme kaydet",
+      "date": "Ödeme tarihi",
+      "amount": "Ödenen tutar",
+      "remaining": "Kalan: {{amount}}",
+      "save": "Ödemeyi kaydet",
+      "history": "Kayıtlı ödemeler",
+      "none": "Henüz ödeme yok.",
+      "remove": "Sil",
+      "removeAria": "{{date}} tarihli ödemeyi sil"
+    },
+    "snapshot": {
+      "title": "Kasadaki para",
+      "hint": "Bugün kasada ve bankada olan tutarı para birimi bazında girin. Boş bıraktığınız para birimi 0 kabul edilir.",
+      "asOf": "Hangi tarih itibarıyla",
+      "save": "Kaydet",
+      "errAmount": "Geçerli bir tutar girin.",
+      "errNone": "En az bir tutar girin."
+    },
+    "recurring": {
+      "empty": "Sabit gider yok. Maaş, kira, SGK veya kredi taksiti gibi tekrarlayan ödemeleri ekleyin.",
+      "add": "+ Sabit gider ekle",
+      "addTitle": "Sabit gider ekle",
+      "editTitle": "Sabit gideri düzenle",
+      "name": "Gider adı",
+      "category": "Tür",
+      "cadence": "Sıklık",
+      "cadences": {
+        "monthly": "Aylık",
+        "quarterly": "3 ayda bir",
+        "yearly": "Yıllık"
+      },
+      "day": "Ayın kaçıncı günü",
+      "dayHint": "Ayda o gün yoksa ayın son günü kullanılır.",
+      "start": "Başlangıç tarihi",
+      "end": "Bitiş tarihi (isteğe bağlı)",
+      "every": "{{cadence}} · her ayın {{day}}. günü",
+      "from": "{{start}} tarihinden",
+      "until": "{{end}} tarihine kadar",
+      "delete": "Sil",
+      "edit": "Düzenle",
+      "deleteAria": "{{name}} giderini sil"
+    },
+    "from": {
+      "create": "Alacak oluştur",
+      "created": "Alacak oluşturuldu",
+      "view": "Nakit planında gör",
+      "dealTitle": "Anlaşmadan alacak oluştur",
+      "quoteTitle": "Tekliften alacak oluştur",
+      "hint": "Alıcının ödeme yapacağı tarihi girin. Bu işlem alıcının teklifi kabul ettiği anlamına gelir; kayıt nakit planına eklenir.",
+      "dueDate": "Vade tarihi",
+      "advance": "Peşinat %30",
+      "balance": "Bakiye %70",
+      "single": "Toplam",
+      "save": "Alacağı oluştur"
+    },
+    "dashboard": {
+      "short": "Nakit açığı uyarısı",
+      "detail": "{{month}} ayında tahmini nakit açığı: {{amount}}",
+      "open": "Nakit planını aç"
+    },
+    "pulse": {
+      "title": "Nakit (tahmini)",
+      "nextNet": "Gelecek ay net",
+      "overdue": "Vadesi geçmiş alacak",
+      "short": "Nakit açığı beklenen ay",
+      "none": "yok",
+      "open": "Nakit planı"
     }
   }
 }

@@ -22,7 +22,8 @@ async def _seed(db, who, tmp_path):
     await db.companies.update_one({"_id": ObjectId(cid)}, {"$set": {"logo_url": logo}})
     for coll, extra in (("storefronts", {"slug": "s-{}", "country": "DE"}), ("classifications", {"product_id": pid}), ("leads", {}), ("messages", {}),
                         ("quotes", {"pdf_url": qpdf}), ("tasks", {}), ("notifications", {}), ("jobs", {}),
-                        ("agent_runs", {}), ("demo_cache", {}), ("lead_imports", {})):
+                        ("agent_runs", {}), ("demo_cache", {}), ("lead_imports", {}), ("money_items", {"counterparty": "Müller"}),
+                        ("recurring_costs", {"name": "Kira"})):
         await db[coll].insert_one({"company_id": cid, **{k: v.format(cid) if k == "slug" else v for k, v in extra.items()}})
     await db.readiness_reports.insert_one({"company_id": cid, "product_id": pid, "pdf_url": rpdf})
     for u in (photo, logo, rpdf, qpdf):
@@ -52,6 +53,7 @@ async def test_export_excludes_password_hash(producer, db, tmp_path):
     assert data["products"][0]["price_floor"] == 9.5  # the owner's own data
     assert len(data["readiness_reports"]) == 1 and len(data["leads"]) == 1 and len(data["quotes"]) == 1
     assert "Other Co" not in r.text
+    assert len(data["money_items"]) == 1 and len(data["recurring_costs"]) == 1  # cash data is the owner's own
     assert not {"jobs", "agent_runs", "demo_cache", "lead_imports"} & set(data)
 
 
@@ -77,7 +79,7 @@ async def test_delete_removes_everything_and_files(producer, db, tmp_path):
     assert r.status_code == 204 and "kobi_session" in r.headers["set-cookie"]
     cid = a["company"]["id"]
     for coll in ("storefronts", "classifications", "leads", "messages", "quotes", "tasks", "notifications", "jobs",
-                 "agent_runs", "demo_cache", "lead_imports", "products", "markets"):
+                 "agent_runs", "demo_cache", "lead_imports", "products", "markets", "money_items", "recurring_costs"):
         assert await db[coll].count_documents({"company_id": cid}) == 0, coll
     assert await db.readiness_reports.count_documents({"product_id": a["product"]["id"]}) == 0
     assert await db.companies.count_documents({"owner_id": a["user"]["id"]}) == 0

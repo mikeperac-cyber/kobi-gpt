@@ -15,6 +15,7 @@ import OutreachDraft from './OutreachDraft'
 import ReplyAssistant from './ReplyAssistant'
 import SampleTask from './SampleTask'
 import ScoreBreakdown from './ScoreBreakdown'
+import CreateReceivable from '../cash/CreateReceivable'
 import type { Lead, Message } from './types'
 import type { Quote } from '../quotes/types'
 
@@ -149,6 +150,9 @@ export default function LeadDetail() {
             <span>{t('leads.loyal')}<span className="block text-sm font-normal text-slate-700">{t('leads.loyalHint')}</span></span>
           </label>
         )}
+        {lead.status === 'won' && lead.deal_value != null && lead.deal_currency && (
+          <div><CreateReceivable deal={{ leadId: id, value: lead.deal_value, currency: lead.deal_currency }} /></div>
+        )}
         {blocked && <p id="dnc-note" className="text-sm text-slate-700">{t('leads.detail.blocked')}</p>}
         {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
       </Card>
@@ -173,6 +177,7 @@ export default function LeadDetail() {
                   {(['proforma', 'packing'] as const).map((k) => (
                     <a key={k} href={`/api/quotes/${q.id}/documents/${k}`} className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold border border-slate-300 bg-white">{t(`quotes.docs.${k}`)}</a>
                   ))}
+                  <CreateReceivable quote={q} />
                 </div>
               </li>
             ))}

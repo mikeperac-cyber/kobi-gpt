@@ -208,3 +208,76 @@ async def test_recurring_crud_and_end_date_validation(producer):
     assert (await c.delete(f"/api/cash/recurring/{rid}")).status_code == 204
     assert (await c.get("/api/cash/recurring")).json() == []
     assert (await c.delete(f"/api/cash/recurring/{rid}")).status_code == 404
+
+
+async def test_foreign_lead_id_rejected_on_create_and_update(producer):
+    a, b = await producer("Ayse"), await producer("Bora")
+    lid = await won_lead(a["client"])
+    c = b["client"]
+    assert (await c.post("/api/cash/items", json=item(lead_id=lid))).status_code == 404
+    mine = await add(c)
+    assert (await c.put(f"/api/cash/items/{mine['id']}", json=item(lead_id=lid))).status_code == 404
+    assert (await a["client"].post("/api/cash/items", json=item(lead_id=lid))).status_code == 201
+
+
+async def test_put_without_lead_id_keeps_deal_link(producer):
+    c = (await producer("Ayse"))["client"]
+    lid = await won_lead(c)
+    it = (await c.post(f"/api/cash/from-deal/{lid}", json={"due_date": "2027-02-01"})).json()
+    r = await c.put(f"/api/cash/items/{it['id']}", json=item(amount=5000, due_date="2027-03-01"))
+    assert r.status_code == 200
+    assert (r.json()["lead_id"], r.json()["source"], r.json()["source_ref"]) == (lid, "deal", lid)
+    assert (await c.get("/api/cash/forecast")).json()["possible"]["deals"] == []
+
+
+async def test_stale_write_gets_conflict_retry(producer, db, monkeypatch):
+    from app.routers import cash
+
+    c = (await producer("Ayse"))["client"]
+    it = await add(c)
+    real = cash._item
+
+    async def stale(item_id, company):  # another request pays 400 right after this one read the item
+        doc = await real(item_id, company)
+        monkeypatch.setattr(cash, "_item", real)  # fire once
+        await c.post(f"/api/cash/items/{item_id}/payments", json={"date": "2026-12-07", "amount": 400})
+        return doc
+
+    monkeypatch.setattr(cash, "_item", stale)
+    r = await c.patch(f"/api/cash/items/{it['id']}", json={"cancelled": True})
+    assert r.status_code == 409 and code(r) == "conflict_retry"
+    monkeypatch.setattr(cash, "_item", real)
+    r = (await c.get("/api/cash/items")).json()[0]
+    assert r["remaining"] == 600.0 and r["status"] == "partly_paid"  # the stale write changed nothing
+
+
+async def test_stale_payment_delete_cannot_remove_wrong_payment(producer, monkeypatch):
+    from app.routers import cash
+
+    c = (await producer("Ayse"))["client"]
+    it = await add(c)
+    for amt in (100, 200):
+        await c.post(f"/api/cash/items/{it['id']}/payments", json={"date": "2026-12-07", "amount": amt})
+    real = cash._item
+
+    async def stale(item_id, company):
+        doc = await real(item_id, company)
+        monkeypatch.setattr(cash, "_item", real)  # fire once
+        await c.delete(f"/api/cash/items/{item_id}/payments/0")  # a second tab deletes the first payment
+        return doc
+
+    monkeypatch.setattr(cash, "_item", stale)
+    r = await c.delete(f"/api/cash/items/{it['id']}/payments/0")
+    assert r.status_code == 409 and code(r) == "conflict_retry"
+    monkeypatch.setattr(cash, "_item", real)
+    assert (await c.get("/api/cash/items")).json()[0]["remaining"] == 800.0  # only the 100 payment is gone
+
+
+async def test_odd_total_split_sums_exactly(producer, db, _rates):
+    p = await producer("Ayse")
+    c = p["client"]
+    qid, _ = await sent_quote(p)
+    await db.quotes.update_one({}, {"$set": {"total": 999.99}})
+    r = await c.post(f"/api/cash/from-quote/{qid}", json={"due_dates": ["2027-01-10", "2027-03-10"]})
+    amounts = [i["amount"] for i in r.json()]
+    assert amounts == [300.0, 699.99] and round(sum(amounts), 2) == 999.99

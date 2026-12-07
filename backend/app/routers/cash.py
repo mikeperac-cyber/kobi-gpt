@@ -32,9 +32,19 @@ async def _item(item_id: str, company: dict) -> dict:
     return await owned("money_items", item_id, str(company["_id"]))
 
 
+async def _cas(doc: dict, upd: dict) -> dict:
+    """Compare-and-set on `version`: a write based on a stale read matches nothing and gets a 409."""
+    v = doc.get("version", 0)
+    res = await get_db().money_items.update_one({"_id": doc["_id"], "version": v},
+                                                {"$set": upd, "$inc": {"version": 1}})
+    if not res.matched_count:
+        raise _err(409, "conflict_retry")
+    return _view({**doc, **upd, "version": v + 1})
+
+
 async def _create(db, company: dict, fields: dict) -> dict:
     doc = {"description": "", "issue_date": None, "invoice_no": None, "category": None, "lead_id": None,
-           **fields, "company_id": str(company["_id"]), "payments": [], "cancelled": False,
+           **fields, "company_id": str(company["_id"]), "payments": [], "cancelled": False, "version": 0,
            "created_at": datetime.now(timezone.utc)}
     doc["_id"] = (await db.money_items.insert_one(doc)).inserted_id
     return doc
@@ -50,6 +60,8 @@ async def list_items(kind: str | None = None, include_closed: int = 0, company: 
 
 @router.post("/items", status_code=201)
 async def add_item(body: MoneyItemIn, company: dict = Depends(current_company)):
+    if body.lead_id:
+        await owned("leads", body.lead_id, str(company["_id"]))
     return _view(await _create(get_db(), company, _dump(body) | {"source": "manual", "source_ref": None}))
 
 
@@ -60,20 +72,17 @@ async def update_item(item_id: str, body: MoneyItemIn, company: dict = Depends(c
     if body.amount < paid - 0.005:
         raise _err(422, "amount_below_paid")
     upd = _dump(body)
-    await get_db().money_items.update_one({"_id": doc["_id"]}, {"$set": upd})
-    return _view({**doc, **upd})
+    if body.lead_id:
+        await owned("leads", body.lead_id, str(company["_id"]))
+    else:
+        upd.pop("lead_id")  # omitted: keep the stored link (from-deal/from-quote items)
+    return await _cas(doc, upd)
 
 
 @router.patch("/items/{item_id}")
 async def cancel_item(item_id: str, body: CancelIn, company: dict = Depends(current_company)):
     doc = await _item(item_id, company)
-    await get_db().money_items.update_one({"_id": doc["_id"]}, {"$set": {"cancelled": body.cancelled}})
-    return _view({**doc, "cancelled": body.cancelled})
-
-
-async def _set_payments(doc: dict, payments: list) -> dict:
-    await get_db().money_items.update_one({"_id": doc["_id"]}, {"$set": {"payments": payments}})
-    return _view({**doc, "payments": payments})
+    return await _cas(doc, {"cancelled": body.cancelled})
 
 
 @router.post("/items/{item_id}/payments")
@@ -83,7 +92,7 @@ async def add_payment(item_id: str, body: PaymentIn, company: dict = Depends(cur
         raise _err(409, "item_cancelled")
     if body.amount > remaining(doc) + 0.005:
         raise _err(422, "overpayment")
-    return await _set_payments(doc, [*(doc.get("payments") or []), _dump(body)])
+    return await _cas(doc, {"payments": [*(doc.get("payments") or []), _dump(body)]})
 
 
 @router.delete("/items/{item_id}/payments/{n}")
@@ -93,7 +102,7 @@ async def delete_payment(item_id: str, n: int, company: dict = Depends(current_c
     if not 0 <= n < len(payments):
         raise _err(404, "payment_not_found")
     del payments[n]
-    return await _set_payments(doc, payments)
+    return await _cas(doc, {"payments": payments})
 
 
 def _recurring(body: RecurringIn) -> dict:

@@ -72,6 +72,7 @@
   },
   "errors": {
     "not_won": "This action is only available for won buyers (closed sales).",
+    "conflict_retry": "This record changed meanwhile; refresh and try again.",
     "overpayment": "The payment cannot be larger than the remaining balance.",
     "amount_below_paid": "The new amount cannot be less than the payments already recorded.",
     "item_cancelled": "This entry is cancelled. Reopen it before adding a payment.",

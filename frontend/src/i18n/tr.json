@@ -72,6 +72,7 @@
   },
   "errors": {
     "not_won": "Bu işlem yalnızca kazanılan (satışı kapanan) alıcılar için kullanılabilir.",
+    "conflict_retry": "Kayıt bu arada değişti, sayfayı yenileyip tekrar deneyin.",
     "overpayment": "Ödeme tutarı kalan bakiyeden büyük olamaz.",
     "amount_below_paid": "Yeni tutar, şimdiye kadar kaydedilen ödemelerin toplamından az olamaz.",
     "item_cancelled": "Bu kayıt iptal edilmiş. Ödeme eklemek için önce yeniden açın.",

@@ -26,6 +26,14 @@ class Settings(BaseSettings):
     demo_whatsapp_phone: str = ""  # presenter's own phone; seeded demo numbers are invented
     admin_email: str = ""
 
+    @field_validator("database_url")
+    @classmethod
+    def _clean_database_url(cls, v: str) -> str:
+        """Tolerate paste mistakes in hosting dashboards: spaces, line breaks, quotes, a `DATABASE_URL=` or `psql` prefix."""
+        v = v.strip().strip("'\"").strip()
+        i = v.find("postgres")
+        return v[i:].strip("'\" \r\n") if i > 0 and "://" in v[i:] else v
+
     @field_validator("jwt_secret")
     @classmethod
     def _empty_secret(cls, v: str) -> str:  # .env.example leaves it empty: local dev falls back to the dev default

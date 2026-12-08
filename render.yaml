@@ -5,15 +5,14 @@ services:
     name: kobi-gpt-api
     runtime: docker
     region: frankfurt
-    plan: starter # a persistent disk needs a paid instance; free instances also sleep when idle
+    # shortcut: free plan sleeps when idle (~1 min cold start) and has no disk, so uploads in /srv/uploads
+    # are lost on every redeploy; for paying customers switch to `plan: starter` and add
+    # `disk: {name: uploads, mountPath: /srv/uploads, sizeGB: 1}`
+    plan: free
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: uploads
-      mountPath: /srv/uploads # product photos, logos, PDFs; lost on redeploy without this
-      sizeGB: 1
     envVars:
       - key: DATABASE_URL # Neon pooled connection string
         sync: false

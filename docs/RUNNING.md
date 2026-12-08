@@ -37,6 +37,7 @@ Copy-Item .env.example .env
 | `TEST_DATABASE_URL` | Optional. When set, the tests run on this Postgres database. Its name must end in `_test`, because the tests wipe it. See section 7. |
 | `JWT_SECRET` | Signs the login cookie. Empty = built-in dev default, accepted only when `FRONTEND_ORIGIN` is localhost / 127.0.0.1. For any other origin the app refuses to start unless it is 32+ random characters. Generate one: `[Convert]::ToBase64String((1..48 \| % {Get-Random -Max 256}))` |
 | `LLM_PROVIDER` | `anthropic` (default), `openai` or `gemini`. Selects which key below is used. |
+| `OPENAI_BASE_URL` | Optional. With `LLM_PROVIDER=openai`, the address of any OpenAI-compatible API (e.g. AMD Token Lab). Default `https://api.openai.com/v1`. |
 | `LLM_MODEL` | Model name for that provider (default `claude-sonnet-5-5`). |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` | Key for the chosen provider. Leave all empty to run on fallbacks and the demo cache only. Never commit it. |
 | `LLM_TIMEOUT_SECONDS` | Timeout for a normal LLM call (default 45). |

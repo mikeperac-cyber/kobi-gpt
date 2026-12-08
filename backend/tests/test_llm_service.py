@@ -207,6 +207,21 @@ async def test_anthropic_max_tokens_is_16000(monkeypatch):
     assert seen["max_tokens"] == 16000
 
 
+
+@pytest.mark.parametrize("base", ["https://api.tokenlab.amd.com/v1", "", " 'https://api.tokenlab.amd.com/v1/' ",
+                                  "https://api.tokenlab.amd.com/v1/chat/completions"])
+async def test_openai_base_url_points_at_compatible_api(monkeypatch, base):
+    urls = []
+
+    def h(req):
+        urls.append(str(req.url))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "o"}}]})
+
+    _mock(monkeypatch, h)
+    monkeypatch.setattr(get_settings(), "openai_base_url", base)
+    assert await svc.OpenAIProvider("k", "m").complete("p", [], 1, True) == "o"
+    assert urls == ["https://api.openai.com/v1/chat/completions" if not base else "https://api.tokenlab.amd.com/v1/chat/completions"]
+
 # ---- shared client + bounded retries ----
 URL = "https://api.example.test/v1"
 

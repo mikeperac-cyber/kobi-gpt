@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     llm_provider: str = "anthropic"
     llm_model: str = "claude-sonnet-5-5"
     openai_api_key: str = ""
+    openai_base_url: str = ""  # any OpenAI-compatible API, e.g. AMD Token Lab; empty = api.openai.com
     gemini_api_key: str = ""
     anthropic_api_key: str = ""
     tavily_api_key: str = ""

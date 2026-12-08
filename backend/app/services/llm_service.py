@@ -132,6 +132,8 @@ class AnthropicProvider:
 class OpenAIProvider:
     def __init__(self, key: str, model: str):
         self.key, self.model = key, model
+        base = get_settings().openai_base_url.strip().strip("'\"").rstrip("/") or "https://api.openai.com/v1"
+        self.url = base if base.endswith("/chat/completions") else base + "/chat/completions"
 
     async def complete(self, prompt, images, timeout, json_mode):
         content = [
@@ -141,7 +143,7 @@ class OpenAIProvider:
         if json_mode:
             body["response_format"] = {"type": "json_object"}
         data = await _post(
-            "https://api.openai.com/v1/chat/completions", {"Authorization": f"Bearer {self.key}"}, body, timeout
+            self.url, {"Authorization": f"Bearer {self.key}"}, body, timeout
         )
         text = _extract(lambda d: d["choices"][0]["message"]["content"] or "", data)
         return _finish(data["choices"][0].get("finish_reason"), text)

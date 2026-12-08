@@ -42,7 +42,7 @@ class Settings(BaseSettings):
 
     @property
     def llm_key(self) -> str | None:
-        return getattr(self, f"{self.llm_provider}_api_key", "") or None
+        return getattr(self, f"{self.llm_provider}_api_key", "").strip().strip("'\"").strip() or None  # pasted keys often carry a newline
 
 
 @lru_cache

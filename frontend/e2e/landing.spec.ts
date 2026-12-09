@@ -167,3 +167,11 @@ test('carousel can be stopped and started with a button', async ({ page }) => {
   await page.clock.runFor(7000)
   await expect(car.getByText('Extra Virgin Olive Oil from Ayvalık')).toBeVisible()
 })
+
+test('the pause button is named by its word only', async ({ page }) => {
+  await page.goto('/')
+  const car = page.getByRole('group', { name: /örnek vitrin/i })
+  await expect(car.getByRole('button', { name: 'Durdur', exact: true })).toBeVisible()
+  await car.getByRole('button', { name: 'Durdur', exact: true }).click()
+  await expect(car.getByRole('button', { name: 'Oynat', exact: true })).toBeVisible()
+})

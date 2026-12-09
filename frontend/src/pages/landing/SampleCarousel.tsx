@@ -57,7 +57,7 @@ export default function SampleCarousel() {
             onClick={() => setStopped((v) => !v)}
             className="ml-2 min-h-11 px-3 text-sm font-semibold text-[#CFE3E1] outline-white on-teal"
           >
-            {stopped ? '▶ ' : '❚❚ '}{t(stopped ? 'landing.carousel.play' : 'landing.carousel.pause')}
+            <span aria-hidden="true">{stopped ? '▶ ' : '❚❚ '}</span>{t(stopped ? 'landing.carousel.play' : 'landing.carousel.pause')}
           </button>
         )}
       </div>

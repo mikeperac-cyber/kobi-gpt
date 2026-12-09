@@ -188,6 +188,16 @@
       "IQ": "Irak"
     }
   },
+  "pasteDraft": {
+    "label": "Yapıştırın veya anlatın, formu biz dolduralım",
+    "leadHint": "Örnek: kartvizit, e-posta imzası, web sitesinden bir paragraf ya da fuar notunuz.",
+    "moneyHint": "Örnek: \"Müller GmbH 12.500 euro 15 Ocak'ta ödeyecek\" ya da faturadan bir satır.",
+    "fill": "Formu doldur",
+    "working": "Dolduruluyor…",
+    "filled": "Formu doldurduk. Kontrol edin, eksik ya da yanlışları düzeltip kaydedin.",
+    "failed": "Şu an dolduramadık. Lütfen formu kendiniz doldurun.",
+    "short": "Biraz daha yazın ya da anlatın."
+  },
   "dashboard": {
     "roi": {
       "title": "Kazanılan ihracat",

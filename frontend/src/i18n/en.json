@@ -188,6 +188,16 @@
       "IQ": "Iraq"
     }
   },
+  "pasteDraft": {
+    "label": "Paste or describe it, we fill in the form",
+    "leadHint": "For example: a business card, an email signature, a paragraph from their website or your trade fair notes.",
+    "moneyHint": "For example: \"Müller GmbH will pay 12,500 euros on 15 January\" or a line from an invoice.",
+    "fill": "Fill in the form",
+    "working": "Filling in…",
+    "filled": "We filled in the form. Check it, fix anything missing or wrong, then save.",
+    "failed": "We could not fill it in right now. Please fill in the form yourself.",
+    "short": "Write or say a little more."
+  },
   "dashboard": {
     "roi": {
       "title": "Export deals won",

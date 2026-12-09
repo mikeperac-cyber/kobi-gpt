@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../../api/client'
+import PasteDraft from '../../components/PasteDraft'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import Input from '../../components/ui/Input'
@@ -49,8 +50,19 @@ export function ItemForm({ initial, kind, onDone }: { initial?: Item; kind: Kind
     void run(() => api(initial ? `/api/cash/items/${initial.id}` : '/api/cash/items', { method: initial ? 'PUT' : 'POST', json }))
   }
 
+  type Guess = { kind: Kind | null; counterparty: string | null; amount: number | null; currency: string | null; due_date: string | null
+    issue_date: string | null; invoice_no: string | null; description: string | null; category: string | null }
+  // the guess fills empty fields only; kind and currency have defaults, so the guess wins there
+  const applyGuess = (g: Guess) => setF((x) => ({
+    ...x, kind: g.kind ?? x.kind, currency: g.currency ?? x.currency, counterparty: x.counterparty || (g.counterparty ?? ''),
+    amount: x.amount || numToInput(g.amount ?? undefined), due_date: x.due_date || (g.due_date ?? ''),
+    issue_date: x.issue_date || (g.issue_date ?? ''), invoice_no: x.invoice_no || (g.invoice_no ?? ''),
+    description: x.description || (g.description ?? ''), category: x.category || (g.category ?? ''),
+  }))
+
   return (
     <form onSubmit={submit} className="space-y-3">
+      {!initial && <PasteDraft<Guess> form="money_item" hint={t('pasteDraft.moneyHint')} onDraft={applyGuess} />}
       <Field label={t('cash.form.kind')}>
         <Select value={f.kind} onChange={set('kind')}>{(['receivable', 'payable'] as const).map((k) => <option key={k} value={k}>{t(`cash.kind.${k}`)}</option>)}</Select>
       </Field>

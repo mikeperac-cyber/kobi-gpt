@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../../api/client'
 import Button from '../../components/ui/Button'
+import PasteDraft from '../../components/PasteDraft'
 import Card from '../../components/ui/Card'
 import Field from '../../components/ui/Field'
 import Input from '../../components/ui/Input'
@@ -17,6 +18,7 @@ export function SourceNoteField({ value, onChange }: { value: string; onChange(v
 }
 
 const empty = { company_name: '', country: 'DE', contact_name: '', email: '', website: '', notes: '', source_note: '' }
+type Guess = Partial<Record<keyof typeof empty, string | null>>
 
 export default function LeadForm({ onDone, onCancel }: { onDone(): void; onCancel(): void }) {
   const { t } = useTranslation()
@@ -43,6 +45,11 @@ export default function LeadForm({ onDone, onCancel }: { onDone(): void; onCance
     <Card>
       <form onSubmit={submit} className="space-y-3">
         <h2 className="text-lg font-semibold">{t('leads.form.title')}</h2>
+        <PasteDraft<Guess> form="lead" hint={t('pasteDraft.leadHint')} onDraft={(g) => setF((x) => ({
+          ...x, country: g.country || x.country, company_name: x.company_name || (g.company_name ?? ''),
+          contact_name: x.contact_name || (g.contact_name ?? ''), email: x.email || (g.email ?? ''),
+          website: x.website || (g.website ?? ''), notes: x.notes || (g.notes ?? ''),
+        }))} />
         <Field label={t('leads.form.company_name')}><Input required maxLength={200} value={f.company_name} onChange={set('company_name')} /></Field>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label={t('leads.form.country')}><Input required maxLength={2} value={f.country} onChange={(e) => setF({ ...f, country: e.target.value.toUpperCase() })} /></Field>

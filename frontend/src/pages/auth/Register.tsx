@@ -65,6 +65,9 @@ export default function Register() {
           <p className="text-xs text-slate-600 mt-1">{t('auth.kvkkExplain')}</p>
           {errs.kvkk && <p role="alert" className="text-sm text-brand">{errs.kvkk}</p>}
         </div>
+        <p className="text-xs text-slate-600">{t('legal.registerBefore')}{' '}
+          <Link to="/terms" target="_blank" className="underline">{t('legal.terms')}</Link>{t('legal.and')}
+          <Link to="/terms#iade" target="_blank" className="underline">{t('legal.refund')}</Link>{t('legal.registerAfter')}</p>
         {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
         <Button type="submit" disabled={busy} className="w-full">{busy ? t('auth.submitting') : t('auth.submitRegister')}</Button>
       </form>

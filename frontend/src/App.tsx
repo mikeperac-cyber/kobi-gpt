@@ -29,6 +29,7 @@ const KbList = lazy(() => import('./pages/admin/KbList'))
 const DemoPage = lazy(() => import('./pages/demo/DemoPage'))
 const AccountPage = lazy(() => import('./pages/account/AccountPage'))
 const PrivacyNotice = lazy(() => import('./pages/privacy/PrivacyNotice'))
+const Terms = lazy(() => import('./pages/legal/Terms'))
 
 export default function App() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/privacy" element={<PrivacyNotice />} />
+        <Route path="/terms" element={<Terms />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/command-center" element={<CommandCenter />} />
           <Route path="/cash" element={<CashPage />} />

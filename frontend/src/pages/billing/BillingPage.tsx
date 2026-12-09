@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { api, ApiError } from '../../api/client'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -52,7 +53,8 @@ export default function BillingPage() {
       {!b.unlimited && (
         <Card>
           <h2 className="text-lg font-semibold">{t('billing.getMore')}</h2>
-          <p className="text-sm text-muted mb-3">{t('billing.getMoreIntro')}</p>
+          <p className="text-sm text-muted mb-3">{t('billing.getMoreIntro')}{' '}
+            <Link to="/terms#iade" className="underline">{t('legal.refundLink')}</Link></p>
           {b.open_request && <p role="status" className="mb-3 rounded-lg border border-line bg-cream px-3 py-2 text-sm">
             {t('billing.requested', { what: t(`billing.wants.${b.open_request.want}`) })}</p>}
           <ul className="grid gap-3 sm:grid-cols-3">

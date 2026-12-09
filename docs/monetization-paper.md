@@ -68,7 +68,7 @@ From the project roadmap, these must exist before paid use:
 - **Real outbound email after approval.** Built (Resend): goes live once a domain is verified and RESEND_API_KEY / EMAIL_FROM are set on the backend; until then approval opens the mail app.
 - **Verified compliance coverage.** Seed rules are marked demo/unverified. Paid reports need expert sign-off per product and country.
 - **Real freight rates.** Current logistics rates are labelled examples.
-- **Legal:** terms of service, data-processing agreement (KVKK), and a refund policy.
+- **Legal:** terms of service and a refund policy are drafted at /terms (TR/EN), and the privacy notice lists the foreign service providers. Still needed: the operator details in [brackets], a lawyer's review, and a data-processing agreement (KVKK) for business customers.
 
 ## 8. Risks
 

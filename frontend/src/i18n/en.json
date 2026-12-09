@@ -66,6 +66,8 @@
     "purpose": "To create and manage your account, to provide export-readiness services using your company and product details, and to keep the service secure.",
     "basisTitle": "Legal basis",
     "basis": "KVKK Article 5: performance of a contract, legal obligation, legitimate interest and, where needed, your explicit consent.",
+    "transferTitle": "Transfers abroad and service providers",
+    "transfer": "To provide the service, your data is processed by service providers whose servers are abroad: hosting (Render, Vercel), database (Neon), the AI provider and the email service that sends the emails you approve (Resend). These transfers are made in line with Article 9 of the KVKK.",
     "rightsTitle": "Your rights (KVKK Article 11)",
     "rights": "You may learn whether your data is processed, request information, ask for correction or deletion, object to processing, and claim compensation for damage.",
     "contactTitle": "Contact",
@@ -1499,7 +1501,8 @@
       "body": "Opening an account takes a few minutes. Describe your product and we will prepare the rest together."
     },
     "footer": {
-      "privacy": "Privacy Notice"
+      "privacy": "Privacy Notice",
+      "terms": "Terms and refunds"
     },
     "samples": {
       "pill": {
@@ -1745,5 +1748,92 @@
     "prices": "Action prices (credits)",
     "savePrices": "Save prices",
     "saved": "Saved."
+  },
+  "legal": {
+    "updated": "Last updated: {{date}}",
+    "placeholderNote": "These texts are drafts: fields in square brackets will be filled in by the platform operator, and a lawyer will review the texts before they take effect.",
+    "privacyLink": "For your personal data, see the Privacy Notice.",
+    "terms": "Terms of Service",
+    "refund": "Refund Policy",
+    "refundLink": "Refund policy",
+    "registerBefore": "By creating an account you accept the",
+    "and": " and the ",
+    "registerAfter": "."
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "intro": "These terms govern the relationship between businesses that use the KOBİ-GPT platform (the \"Platform\") and its operator [Operator's legal name, address, tax office and number] (the \"Operator\"). The person creating an account accepts these terms on behalf of the business they represent.",
+    "sections": [
+      {
+        "title": "The service",
+        "body": "The Platform gives producers preparing to export tools such as a storefront page, customs code (GTİP) suggestions, a compliance checklist, buyer search and drafts of messages and quotes to buyers. The Platform does not guarantee any sale, order or export result."
+      },
+      {
+        "title": "AI drafts and approval",
+        "body": "Most texts on the Platform are drafted by AI. No message, quote or document is sent without your approval. You are responsible for the content you approve and for any agreement you make with buyers."
+      },
+      {
+        "title": "Not advice",
+        "body": "Customs codes are suggestions only; have the final classification checked by a customs broker. Compliance and incentive information comes from curated records that show their source and last verification date; it is not legal, customs or financial advice. Where no information exists, consult an expert such as an exporters' association or chamber of commerce."
+      },
+      {
+        "title": "Your obligations",
+        "body": "You agree to give accurate and current information; to use the Platform only for lawful business; to write only to businesses you have a legitimate reason to contact and to honour 'do not contact me again' requests; and that you have the right to use the photos, logos and texts you upload. You are responsible for keeping your account secure."
+      },
+      {
+        "title": "Credits and plans",
+        "body": "AI actions use credits; each action's credit cost is shown on the 'Plan and credits' page. Credits are taken only when an action completes successfully. Monthly plan credits expire at the end of the month; extra credit packs do not expire. The Operator may change prices and credit costs with at least 30 days' notice on the Platform; changes do not affect periods already paid."
+      },
+      {
+        "title": "Payment and invoices",
+        "body": "For now, payments are made by bank transfer. Credits are added to your account after payment is received, and an invoice is issued in your name. Prices exclude VAT unless stated otherwise."
+      },
+      {
+        "title": "Availability",
+        "body": "The Operator makes reasonable efforts to keep the Platform available; maintenance, failures at infrastructure providers or delays in the AI service may cause interruptions. If the AI does not respond, the Platform prepares the draft from a template and no credits are taken."
+      },
+      {
+        "title": "Closing your account",
+        "body": "You can delete your account at any time on the 'My account' page; your data is then deleted. The Operator may suspend or close an account for serious breach of these terms, unsolicited bulk email or misuse of the Platform."
+      },
+      {
+        "title": "Limitation of liability",
+        "body": "Except in cases of intent or gross negligence, the Operator's liability under these terms is limited to the amount you paid for the Platform in the 12 months before the damage. The Operator is not liable for lost profits, lost sales or disputes with buyers."
+      },
+      {
+        "title": "Changes",
+        "body": "The Operator may change these terms. Significant changes are announced on the Platform or by email at least 30 days before they take effect. Continuing to use the Platform after a change means you accept the new terms."
+      },
+      {
+        "title": "Governing law",
+        "body": "These terms are governed by Turkish law. The courts and enforcement offices of [Operator's province] have jurisdiction over disputes. Contact: [Operator contact email]."
+      }
+    ]
+  },
+  "refund": {
+    "title": "Refund Policy",
+    "intro": "This policy explains refunds for plans and credit packs bought on the Platform. The Platform's customers are businesses; even so, we offer the refund rights below.",
+    "sections": [
+      {
+        "title": "Failed actions",
+        "body": "If an AI step fails or a draft is prepared from a template, no credits are taken at all, so there is nothing to refund."
+      },
+      {
+        "title": "Extra credit packs",
+        "body": "If you have not used any credits from an extra credit pack, you can ask for a full refund within 14 days of payment. For partly used packs, the value of the unused credits is refunded."
+      },
+      {
+        "title": "Monthly plans",
+        "body": "You can cancel your plan at any time; cancellation takes effect at the start of the next month. The current month's fee is refunded if no credits were used that month; otherwise there are no partial refunds."
+      },
+      {
+        "title": "Service outages",
+        "body": "If the Platform is unavailable for more than 72 hours in total in a month, extra credits are added in proportion to the days affected, or the fee is refunded on request."
+      },
+      {
+        "title": "How to ask",
+        "body": "Send your refund request with your company name and payment details to [Operator contact email]. Approved refunds are paid within 14 days to the bank account the payment came from, and refunded credits are removed from your account."
+      }
+    ]
   }
 }

@@ -66,6 +66,8 @@
     "purpose": "Hesabınızı oluşturmak ve yönetmek, firma ve ürün bilgilerinizle ihracat hazırlık hizmetlerini sunmak, güvenliği sağlamak.",
     "basisTitle": "Hukuki sebep",
     "basis": "KVKK madde 5: sözleşmenin ifası, hukuki yükümlülük, meşru menfaat ve gerektiğinde açık rızanız.",
+    "transferTitle": "Yurt dışına aktarım ve hizmet sağlayıcılar",
+    "transfer": "Hizmeti sunmak için verileriniz, sunucuları yurt dışında bulunan hizmet sağlayıcılarda işlenir: barındırma (Render, Vercel), veritabanı (Neon), yapay zekâ sağlayıcısı ve onayladığınız e-postaları gönderen e-posta hizmeti (Resend). Bu aktarım KVKK madde 9'a uygun olarak yapılır.",
     "rightsTitle": "Haklarınız (KVKK madde 11)",
     "rights": "Verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltme veya silme isteme, işlemeye itiraz etme ve zarar halinde tazminat talep etme haklarına sahipsiniz.",
     "contactTitle": "Başvuru",
@@ -1499,7 +1501,8 @@
       "body": "Hesap açmak birkaç dakika sürer. Ürününüzü anlatın, gerisini birlikte hazırlayalım."
     },
     "footer": {
-      "privacy": "Aydınlatma Metni"
+      "privacy": "Aydınlatma Metni",
+      "terms": "Kullanım Koşulları ve İade"
     },
     "samples": {
       "pill": {
@@ -1745,5 +1748,92 @@
     "prices": "İşlem fiyatları (kredi)",
     "savePrices": "Fiyatları kaydet",
     "saved": "Kaydedildi."
+  },
+  "legal": {
+    "updated": "Son güncelleme: {{date}}",
+    "placeholderNote": "Bu metinler taslaktır: köşeli parantezli alanlar platform işletmecisi tarafından doldurulacak ve metinler yayından önce bir hukukçu tarafından gözden geçirilecektir.",
+    "privacyLink": "Kişisel verileriniz için Aydınlatma Metni'ne bakın.",
+    "terms": "Kullanım Koşulları",
+    "refund": "İade Politikası",
+    "refundLink": "İade politikası",
+    "registerBefore": "Hesap oluşturarak",
+    "and": " ve ",
+    "registerAfter": " metinlerini kabul etmiş olursunuz."
+  },
+  "terms": {
+    "title": "Kullanım Koşulları",
+    "intro": "Bu koşullar, KOBİ-GPT platformunu (\"Platform\") kullanan işletmeler ile platform işletmecisi [Platform işletmecisi unvanı, adresi, vergi dairesi ve numarası] (\"İşletmeci\") arasındaki ilişkiyi düzenler. Hesap oluşturan kişi, bu koşulları temsil ettiği işletme adına kabul eder.",
+    "sections": [
+      {
+        "title": "Hizmet",
+        "body": "Platform, ihracata hazırlanan üreticilere vitrin sayfası, GTİP önerisi, uyum kontrol listesi, alıcı bulma ve alıcıya mesaj/teklif taslağı gibi araçlar sunar. Platform satış, sipariş veya ihracat sonucu garanti etmez."
+      },
+      {
+        "title": "Yapay zekâ taslakları ve onay",
+        "body": "Platformdaki metinlerin çoğu yapay zekâ ile taslak olarak hazırlanır. Hiçbir mesaj, teklif veya belge siz onaylamadan gönderilmez. Onayladığınız içerikten ve alıcılarla yaptığınız anlaşmalardan siz sorumlusunuz."
+      },
+      {
+        "title": "Danışmanlık değildir",
+        "body": "GTİP kodları yalnızca öneridir; kesin sınıflandırmayı bir gümrük müşavirine doğrulatmanız gerekir. Uyum ve teşvik bilgileri, kaynağı ve son doğrulama tarihi gösterilen derlenmiş kayıtlardan gelir; hukuki, gümrük veya mali danışmanlık yerine geçmez. Bilgi bulunmayan konularda İhracatçı Birlikleri veya ticaret odası gibi bir uzmana danışın."
+      },
+      {
+        "title": "Kullanıcının yükümlülükleri",
+        "body": "Doğru ve güncel bilgi vermeyi; Platformu yalnızca hukuka uygun işler için kullanmayı; yalnızca iş ilişkisi kurmak için meşru gerekçeniz olan işletmelere yazmayı ve 'bir daha yazmayın' taleplerine uymayı; yüklediğiniz fotoğraf, logo ve metinlerin kullanım hakkına sahip olduğunuzu kabul edersiniz. Hesap bilgilerinizin güvenliğinden siz sorumlusunuz."
+      },
+      {
+        "title": "Krediler ve planlar",
+        "body": "Yapay zekâ işlemleri kredi kullanır; her işlemin kredi karşılığı 'Plan ve krediler' sayfasında gösterilir. Kredi yalnızca işlem başarıyla tamamlanırsa düşer. Aylık plan kredileri ay sonunda sona erer; ek kredi paketleri süresizdir. İşletmeci fiyatları ve kredi karşılıklarını en az 30 gün önceden Platform üzerinden duyurarak değiştirebilir; değişiklik ödenmiş dönemleri etkilemez."
+      },
+      {
+        "title": "Ödeme ve fatura",
+        "body": "Ödemeler şimdilik banka havalesi/EFT ile yapılır. Ödeme alındıktan sonra krediler hesabınıza eklenir ve adınıza fatura düzenlenir. Fiyatlara KDV dahil değildir, aksi belirtilmedikçe."
+      },
+      {
+        "title": "Hizmetin sürekliliği",
+        "body": "İşletmeci Platformu kesintisiz sunmak için makul çabayı gösterir; bakım, altyapı sağlayıcılarındaki arızalar veya yapay zekâ hizmetindeki gecikmeler nedeniyle kesintiler olabilir. Yapay zekâ yanıt vermezse Platform taslağı şablondan hazırlar ve kredi düşmez."
+      },
+      {
+        "title": "Hesabın kapatılması",
+        "body": "Hesabınızı istediğiniz zaman 'Hesabım' sayfasından silebilirsiniz; verileriniz silinir. Bu koşulların ağır ihlali, istenmeyen toplu e-posta gönderimi veya Platformun kötüye kullanımı halinde İşletmeci hesabı askıya alabilir veya kapatabilir."
+      },
+      {
+        "title": "Sorumluluğun sınırı",
+        "body": "İşletmecinin bu koşullardan doğan sorumluluğu, kasıt ve ağır ihmal halleri saklı kalmak üzere, zarardan önceki 12 ay içinde Platform için ödediğiniz tutarla sınırlıdır. Kâr kaybı, satış kaybı veya alıcılarla yaşanan anlaşmazlıklardan İşletmeci sorumlu değildir."
+      },
+      {
+        "title": "Değişiklikler",
+        "body": "İşletmeci bu koşulları değiştirebilir. Önemli değişiklikler yürürlüğe girmeden en az 30 gün önce Platform üzerinden veya e-postayla duyurulur. Değişiklikten sonra Platformu kullanmaya devam etmeniz yeni koşulları kabul ettiğiniz anlamına gelir."
+      },
+      {
+        "title": "Uygulanacak hukuk",
+        "body": "Bu koşullara Türk hukuku uygulanır. Uyuşmazlıklarda [İşletmecinin bulunduğu il] mahkemeleri ve icra daireleri yetkilidir. İletişim: [İşletmeci iletişim e-postası]."
+      }
+    ]
+  },
+  "refund": {
+    "title": "İade Politikası",
+    "intro": "Bu politika, Platformda satın alınan plan ve kredi paketlerinin iadesini açıklar. Platformun müşterileri işletmelerdir; buna rağmen aşağıdaki iade haklarını sunarız.",
+    "sections": [
+      {
+        "title": "Başarısız işlemler",
+        "body": "Yapay zekâ adımı başarısız olursa veya taslak şablondan hazırlanırsa kredi hiç düşmez; ayrıca iade talebine gerek yoktur."
+      },
+      {
+        "title": "Ek kredi paketleri",
+        "body": "Satın aldığınız ek kredi paketinden hiç kullanmadıysanız, ödeme tarihinden itibaren 14 gün içinde tam iade isteyebilirsiniz. Kısmen kullanılan paketlerde kullanılmayan kredilerin karşılığı iade edilir."
+      },
+      {
+        "title": "Aylık planlar",
+        "body": "Planınızı istediğiniz zaman iptal edebilirsiniz; iptal bir sonraki ay başında geçerli olur. İçinde bulunulan ayın ücreti, o ay hiç kredi kullanılmadıysa iade edilir; aksi halde kısmi iade yapılmaz."
+      },
+      {
+        "title": "Hizmet kesintileri",
+        "body": "Platform bir ayda toplam 72 saatten uzun süre kullanılamazsa, etkilenen gün sayısıyla orantılı olarak ek kredi tanımlanır veya talebiniz üzerine ücret iadesi yapılır."
+      },
+      {
+        "title": "Nasıl talep edilir",
+        "body": "İade talebinizi firma adınız ve ödeme bilginizle birlikte [İşletmeci iletişim e-postası] adresine gönderin. Onaylanan iadeler 14 gün içinde ödemenin yapıldığı banka hesabına yapılır ve iade edilen krediler hesabınızdan düşülür."
+      }
+    ]
   }
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-const SECTIONS = ['controller', 'purpose', 'basis', 'rights', 'contact'] as const
+const SECTIONS = ['controller', 'purpose', 'basis', 'transfer', 'rights', 'contact'] as const
 
 export function PrivacyText() {
   const { t } = useTranslation()

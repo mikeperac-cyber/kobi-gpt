@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import HomeGate from './components/HomeGate'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
 
@@ -31,12 +32,14 @@ export default function App() {
   return (
     <Suspense fallback={null}>
     <Routes>
+      <Route path="/" element={<HomeGate />}>
+        <Route element={<ProtectedRoute />}><Route index element={<Dashboard />} /></Route>
+      </Route>
       <Route element={<Layout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/privacy" element={<PrivacyNotice />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Dashboard />} />
           <Route path="/command-center" element={<CommandCenter />} />
           <Route path="/cash" element={<CashPage />} />
           <Route path="/onboarding" element={<Wizard />} />

@@ -1439,5 +1439,34 @@
     "newCount": "{{count}} new",
     "pendingCount": "{{count}} waiting",
     "commandCenterLink": "Go to Command Center"
+  },
+  "landing": {
+    "title": "KOBİ-GPT — Sell your product to the world",
+    "nav": {
+      "login": "Sign in",
+      "start": "Start free"
+    },
+    "hero": {
+      "title": "Sell your product to the world. We do the preparation.",
+      "body": "Describe your product in Turkish. KOBİ-GPT prepares your English storefront, your customs code suggestion and your letters to buyers.",
+      "bodyStrong": "Nothing goes out until you approve it.",
+      "regions": [
+        "Europe",
+        "Americas",
+        "Middle East",
+        "Asia",
+        "Africa"
+      ],
+      "cta": "Create a free account",
+      "how": "How does it work?",
+      "small": "No credit card needed · Turkish · Works on your phone"
+    },
+    "final": {
+      "title": "Start your first export today",
+      "body": "Opening an account takes a few minutes. Describe your product and we will prepare the rest together."
+    },
+    "footer": {
+      "privacy": "Privacy Notice"
+    }
   }
 }

@@ -1439,5 +1439,34 @@
     "newCount": "{{count}} yeni",
     "pendingCount": "{{count}} bekliyor",
     "commandCenterLink": "Komuta Merkezi'ne git"
+  },
+  "landing": {
+    "title": "KOBİ-GPT — Ürününüzü dünyaya satın",
+    "nav": {
+      "login": "Giriş yap",
+      "start": "Ücretsiz başlayın"
+    },
+    "hero": {
+      "title": "Ürününüzü dünyaya satın. Hazırlığı biz yapalım.",
+      "body": "Ürününüzü Türkçe anlatın. KOBİ-GPT İngilizce vitrininizi, gümrük kodu önerinizi ve alıcıya mektuplarınızı hazırlar.",
+      "bodyStrong": "Siz onaylamadan hiçbir şey gitmez.",
+      "regions": [
+        "Avrupa",
+        "Amerika",
+        "Orta Doğu",
+        "Asya",
+        "Afrika"
+      ],
+      "cta": "Ücretsiz hesap açın",
+      "how": "Nasıl çalışır?",
+      "small": "Kredi kartı gerekmez · Türkçe · Telefondan da çalışır"
+    },
+    "final": {
+      "title": "İlk ihracatınıza bugün başlayın",
+      "body": "Hesap açmak birkaç dakika sürer. Ürününüzü anlatın, gerisini birlikte hazırlayalım."
+    },
+    "footer": {
+      "privacy": "Aydınlatma Metni"
+    }
   }
 }

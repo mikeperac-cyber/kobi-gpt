@@ -30,6 +30,15 @@ test('signed-in users at / get the dashboard and never see the front page', asyn
   await expect(page.getByRole('heading', { level: 1, name: /dünyaya satın/ })).toHaveCount(0)
 })
 
+test('signed-out visitors see the front page at once, while the session check is still running', async ({ page }) => {
+  let release!: () => void
+  const held = new Promise<void>((r) => { release = r })
+  await page.route('**/api/auth/me', async (route) => { await held; await route.continue() })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: /dünyaya satın/ })).toBeVisible()
+  release()
+})
+
 test('signed-out deep links still go to login', async ({ page }) => {
   await page.goto('/products')
   await expect(page).toHaveURL(/\/login$/)

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import i18n from '../i18n'
 
 export type Lang = 'tr' | 'en'
@@ -24,12 +24,17 @@ interface AuthCtx {
 
 const Ctx = createContext<AuthCtx | null>(null)
 
+// Not a credential: only tells the front page whether to wait for the session check (the backend can be slow to wake).
+const SIGNED_IN_KEY = 'kobi_signed_in'
+export const wasSignedIn = () => localStorage.getItem(SIGNED_IN_KEY) === '1'
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
 
   const apply = (u: User) => {
     setUser(u)
+    localStorage.setItem(SIGNED_IN_KEY, '1')
     if (u.ui_language !== i18n.language) void i18n.changeLanguage(u.ui_language)
     return u
   }
@@ -37,7 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       return apply(await api<User>('/api/auth/me'))
-    } catch {
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) localStorage.removeItem(SIGNED_IN_KEY)
       setUser(null)
       return null
     }
@@ -67,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         await api('/api/auth/logout', { method: 'POST' })
       } finally {
+        localStorage.removeItem(SIGNED_IN_KEY)
         setUser(null)
       }
     },

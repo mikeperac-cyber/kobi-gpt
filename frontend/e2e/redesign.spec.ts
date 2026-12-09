@@ -205,3 +205,16 @@ test('phone: the page behind the open sheet is inert and does not scroll', async
   expect(await state()).toEqual({ inert: false, barInert: false, overflow: 'visible' })
   await expect(page.getByRole('button', { name: 'Menüyü aç' })).toBeFocused()
 })
+
+test('phone: widening the screen closes the sheet and frees the page', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await loginFast(page, 'bozkurt@demo.local')
+  await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('button', { name: 'Daha' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await page.evaluate(() => document.querySelectorAll('[inert]').length)).toBe(0)
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden')
+  await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Firmam/ }).click()
+  await expect(page).toHaveURL(/\/company/)
+})

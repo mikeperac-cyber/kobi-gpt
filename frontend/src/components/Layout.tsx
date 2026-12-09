@@ -24,6 +24,13 @@ export default function Layout() {
   const { companyName, ...counts } = useMenuCounts(full, alerts.length)
   // keyboard users: a route change must not leave focus on a removed element
   useEffect(() => { if (first.current) { first.current = false; return } main.current?.focus() }, [pathname])
+  // the sheet is phone-only (md:hidden): widening the screen must not leave an invisible modal with an inert page
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const close = () => { if (mq.matches) setSheet(false) }
+    mq.addEventListener('change', close)
+    return () => mq.removeEventListener('change', close)
+  }, [])
   const modal = full && sheet
   return (
     <>

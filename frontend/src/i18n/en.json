@@ -1493,7 +1493,9 @@
     "carousel": {
       "name": "Sample storefronts",
       "label": "SAMPLE SCREEN · STOREFRONT · {{country}}",
-      "show": "Show sample {{n}} of {{total}}"
+      "show": "Show sample {{n}} of {{total}}",
+      "pause": "Pause",
+      "play": "Play"
     },
     "products": {
       "lead": "For every product:",

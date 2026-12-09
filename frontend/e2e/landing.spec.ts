@@ -85,8 +85,10 @@ test('carousel stays still under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.clock.install()
   await page.goto('/')
-  const towels = page.getByRole('group', { name: /örnek vitrin/i }).getByText('Premium Turkish Cotton Towels')
+  const group = page.getByRole('group', { name: /örnek vitrin/i })
+  const towels = group.getByText('Premium Turkish Cotton Towels')
   await expect(towels).toBeVisible() // lazy page mounted
+  await expect(group.getByRole('button', { name: 'Durdur' })).toHaveCount(0) // nothing rotates, so no pause control
   await page.clock.runFor(7000) // one tick (6000) is enough; a full cycle would wrap back to towels
   await expect(towels).toBeVisible()
 })
@@ -136,4 +138,23 @@ test('the landing copy exists in both languages', () => {
   const en = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')).landing
   const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]))
   expect(keys(en).sort()).toEqual(keys(tr).sort())
+})
+
+test('carousel can be stopped and started with a button', async ({ page }) => {
+  const leave = async () => {
+    await page.mouse.move(0, 0) // leave hover
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur()) // leave focus
+  }
+  await page.clock.install()
+  await page.goto('/')
+  const car = page.getByRole('group', { name: /örnek vitrin/i })
+  await expect(car.getByText('Premium Turkish Cotton Towels')).toBeVisible()
+  await car.getByRole('button', { name: 'Durdur' }).click()
+  await leave()
+  await page.clock.runFor(7000)
+  await expect(car.getByText('Premium Turkish Cotton Towels')).toBeVisible()
+  await car.getByRole('button', { name: 'Oynat' }).click()
+  await leave()
+  await page.clock.runFor(7000)
+  await expect(car.getByText('Extra Virgin Olive Oil from Ayvalık')).toBeVisible()
 })

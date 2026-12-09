@@ -8,12 +8,14 @@ export default function SampleCarousel() {
   const [i, setI] = useState(0)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const paused = hovered || focused
+  const [stopped, setStopped] = useState(false)
+  const paused = hovered || focused || stopped
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (paused || reduced) return
     const id = setInterval(() => setI((n) => (n + 1) % SAMPLES.length), 6000)
     return () => clearInterval(id)
-  }, [paused])
+  }, [paused, reduced])
   const s = SAMPLES[i]
   return (
     <div
@@ -49,6 +51,15 @@ export default function SampleCarousel() {
             <span className={`h-2.5 w-2.5 rounded-full ${n === i ? 'bg-white' : 'bg-white/40'}`} />
           </button>
         ))}
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => setStopped((v) => !v)}
+            className="ml-2 min-h-11 px-3 text-sm font-semibold text-[#CFE3E1] outline-white on-teal"
+          >
+            {stopped ? '▶ ' : '❚❚ '}{t(stopped ? 'landing.carousel.play' : 'landing.carousel.pause')}
+          </button>
+        )}
       </div>
     </div>
   )

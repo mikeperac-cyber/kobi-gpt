@@ -14,6 +14,7 @@ import { INCOTERMS, PAYMENT_TERMS } from '../../data/incoterms'
 import { numToInput, parseLocaleNumber } from '../../i18n/format'
 import type { Lead } from '../leads/types'
 import LogisticsPanel from './LogisticsPanel'
+import { countsChanged } from '../../components/frame/useMenuCounts'
 import type { Quote } from './types'
 
 const plus30 = () => {
@@ -69,6 +70,7 @@ export default function QuoteBuilder() {
         method: 'POST',
         json: { lead_id: id, product_id: pid, quantity: q, unit_price: p, currency: cur, incoterm: inc, payment_terms: pay, valid_until: until, ...(w ? { unit_weight_kg: w } : {}) },
       }))
+      countsChanged()
     } catch (x) {
       if (!(x instanceof ApiError)) setErr(t('errors.network'))
       else if (x.code === 'below_floor') setFieldErr({ price: t('quotes.belowFloor') })

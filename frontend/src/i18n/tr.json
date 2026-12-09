@@ -1437,6 +1437,7 @@
     "openMenu": "Menüyü aç",
     "close": "Kapat",
     "newCount": "{{count}} yeni",
+    "pendingCount": "{{count}} bekliyor",
     "commandCenterLink": "Komuta Merkezi'ne git"
   }
 }

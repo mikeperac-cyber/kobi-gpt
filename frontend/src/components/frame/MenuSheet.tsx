@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/AuthContext'
 import LanguageSwitch from '../LanguageSwitch'
 import { ADMIN_LINKS, MENU } from './menu'
-import { useSignOut } from './shared'
+import { countKey, useSignOut } from './shared'
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `min-h-11 px-3 flex items-center justify-between gap-2 rounded-md text-ink hover:bg-deep/5 ${isActive ? 'bg-deep/10 font-semibold' : ''}`
@@ -56,7 +56,7 @@ function Sheet({ onClose, counts, opener }: Omit<Props, 'open'>) {
               return (
                 <NavLink key={it.to} to={it.to} end={it.to === '/'} onClick={onClose} className={link}>
                   <span className="min-w-0">{t(it.key)}</span>
-                  {n > 0 && <span aria-label={t('menu.newCount', { count: n })} className="shrink-0 rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{n}</span>}
+                  {n > 0 && <span aria-label={t(countKey(it.count!), { count: n })} className="shrink-0 rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{n}</span>}
                 </NavLink>
               )
             })}

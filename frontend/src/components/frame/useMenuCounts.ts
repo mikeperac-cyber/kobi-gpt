@@ -3,6 +3,9 @@ import { useLocation } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useOnRfq } from '../../hooks/useRfqAlerts'
 
+/** Tell the menu that a draft message or quote appeared or left the approval queue. */
+export const countsChanged = () => window.dispatchEvent(new Event('kobi:counts'))
+
 /**
  * `leads` = undismissed quote-request alerts (one source of truth: Layout's useRfqAlerts);
  * `approvals` = drafts waiting for the producer. `companyName` rides on the same dashboard read, for the menu footer.
@@ -23,5 +26,9 @@ export function useMenuCounts(enabled: boolean, alertCount: number): { leads: nu
   // sign-out: the next user must not see the last one's company name or count
   useEffect(() => () => { gen.current++; setApprovals(0); setCompanyName('') }, [enabled])
   useOnRfq(load)
+  useEffect(() => {
+    window.addEventListener('kobi:counts', load)
+    return () => window.removeEventListener('kobi:counts', load)
+  }, [load])
   return { leads: alertCount, approvals, companyName }
 }

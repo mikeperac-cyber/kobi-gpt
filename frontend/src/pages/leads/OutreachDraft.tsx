@@ -7,6 +7,7 @@ import Card from '../../components/ui/Card'
 import Field from '../../components/ui/Field'
 import Input from '../../components/ui/Input'
 import Textarea from '../../components/ui/Textarea'
+import { countsChanged } from '../../components/frame/useMenuCounts'
 import type { Message } from './types'
 
 const TONES = ['formal', 'shorter', 'samples'] as const
@@ -47,7 +48,9 @@ export default function OutreachDraft({ lead, message, onChange, onReplace, onCl
       // Reject the superseded draft first: if that fails, no second draft is created.
       await api(`/api/messages/${message.id}/reject`, { method: 'POST', json: { reason: 'regenerated' } })
       rejected = true
+      countsChanged()
       onReplace(await api<Message>(`/api/leads/${lead}/draft`, { method: 'POST', json: { tone: tones } }))
+      countsChanged()
     } catch (x) {
       const m = x instanceof ApiError ? t(x.messageKey) : t('errors.network')
       setErr(m)

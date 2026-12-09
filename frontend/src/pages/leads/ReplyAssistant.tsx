@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Field from '../../components/ui/Field'
 import Textarea from '../../components/ui/Textarea'
+import { countsChanged } from '../../components/frame/useMenuCounts'
 import type { Analysis, Message } from './types'
 
 interface Result { inbound: Message; analysis: Analysis; draft: Message | null }
@@ -27,6 +28,7 @@ export default function ReplyAssistant({ lead, blocked, onResult, onEditDraft }:
     try {
       setRes(await api<Result>(`/api/leads/${lead}/reply`, { method: 'POST', json: { text } }))
       setText('')
+      countsChanged()
       onResult()
     } catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
     setBusy(false)

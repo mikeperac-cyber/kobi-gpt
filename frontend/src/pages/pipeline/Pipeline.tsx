@@ -42,7 +42,7 @@ export default function Pipeline() {
         ))}
       </dl>
       <p className="text-sm text-slate-600">{t('pipeline.statsNote')}</p>
-      {leads.length === 0 && <Link to="/leads" className="min-h-11 inline-flex items-center px-4 rounded-lg font-semibold bg-accent text-white">{t('dashboard.leads.find')}</Link>}
+      {leads.length === 0 && <Link to="/leads" className="min-h-11 inline-flex items-center px-4 rounded-lg font-semibold bg-accent text-white hover:bg-accent-hover">{t('dashboard.leads.find')}</Link>}
       <div className="overflow-x-auto pb-2">
         <div className="flex gap-3 min-w-max">
           {COLS.map((c) => {

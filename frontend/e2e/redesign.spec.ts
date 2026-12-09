@@ -82,12 +82,22 @@ test('menu links show a light focus outline on teal', async ({ page }) => {
   expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(255, 255, 255)')
 })
 
-test('approvals counter matches the server count', async ({ page }) => {
+test('approvals counter follows a draft and its rejection without navigating', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await loginFast(page, 'bozkurt@demo.local')
-  const n = (await (await page.request.get('/api/dashboard')).json()).leads.pending_approvals
   const link = page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Onaylar/ })
-  if (n > 0) await expect(link).toContainText(String(n)); else await expect(link).toHaveText('Onaylar')
+  await expect(link).toHaveText('Onaylar') // the reset seed has nothing waiting
+  // a draft made through the API (template fallback, no LLM key); reject, never approve: nothing may leave the machine
+  const leads = await (await page.request.get('/api/leads')).json()
+  expect((await page.request.post(`/api/leads/${leads[0].id}/draft`, { data: { tone: [] } })).ok()).toBeTruthy()
+  await page.goto('/approvals')
+  await expect(link).toContainText('1')
+  await expect(link.getByLabel('1 bekliyor')).toBeVisible()
+  await page.getByRole('button', { name: 'Reddet' }).click()
+  await page.getByLabel('Neden reddediyorsunuz?').fill('test')
+  await page.getByRole('dialog').getByRole('button', { name: 'Reddet' }).click()
+  await expect(page.getByText('Onay bekleyen bir şey yok.')).toBeVisible()
+  await expect(link).toHaveText('Onaylar') // same page, no navigation
 })
 
 test('sign-in and setup screens have no side menu; admin reaches admin links', async ({ page }) => {

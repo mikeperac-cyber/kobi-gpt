@@ -25,7 +25,7 @@ export default function PublishSuccess({ slug, onBack }: { slug: string; onBack(
     <div className="max-w-md mx-auto text-center space-y-4">
       <h1 ref={h1} tabIndex={-1} className="text-2xl font-bold outline-none">{t('storefront.successTitle')}</h1>
       <p className="text-slate-600">{t('storefront.successHelp')}</p>
-      <a href={url} target="_blank" rel="noreferrer" className="block font-semibold text-brand break-all underline">{url}</a>
+      <a href={url} target="_blank" rel="noreferrer" className="block font-semibold text-deep break-all underline">{url}</a>
       <img src={`/api/storefronts/mine/qr.png?ts=${ts}`} alt={t('storefront.qrAlt')} className="mx-auto w-56 h-56 border border-slate-200 rounded-md bg-white" />
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={() => void share()}>{t('storefront.share')}</Button>

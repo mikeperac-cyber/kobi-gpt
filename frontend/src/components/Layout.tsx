@@ -12,14 +12,17 @@ import { useRfqAlerts } from '../hooks/useRfqAlerts'
 
 export default function Layout() {
   const { t } = useTranslation()
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   const { pathname } = useLocation()
-  const [sheet, setSheet] = useState(false)
+  // the sheet is open for one page of one session: a link outside it (the toast) or a sign-out closes it by changing the key
+  const [sheetKey, setSheetKey] = useState<string | null>(null)
   const opener = useRef<HTMLElement | null>(null)
+  const full = !!user?.has_company // sign-in and setup screens get the bare frame: top bar only
+  const sheet = sheetKey === `${pathname}|${full}`
+  const setSheet = (open: boolean) => setSheetKey(open ? `${pathname}|${full}` : null)
   const openSheet = () => { opener.current = document.activeElement as HTMLElement | null; setSheet(true) }
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
-  const full = !!user?.has_company // sign-in and setup screens get the bare frame: top bar only
   const { alerts, dismiss } = useRfqAlerts(full)
   const { companyName, ...counts } = useMenuCounts(full, alerts.length)
   // keyboard users: a route change must not leave focus on a removed element
@@ -27,11 +30,12 @@ export default function Layout() {
   // the sheet is phone-only (md:hidden): widening the screen must not leave an invisible modal with an inert page
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)')
-    const close = () => { if (mq.matches) setSheet(false) }
+    const close = () => { if (mq.matches) setSheetKey(null) }
     mq.addEventListener('change', close)
     return () => mq.removeEventListener('change', close)
   }, [])
   const modal = full && sheet
+  if (loading) return null // no chrome until we know whether this is the full frame: it would jump 240 px when the session answers
   return (
     <>
     {/* inert: nothing behind the open menu sheet can take focus or clicks */}
@@ -45,7 +49,7 @@ export default function Layout() {
           <Link to="/privacy" className="underline inline-flex min-h-11 items-center">{t('nav.privacy')}</Link>
         </footer>
       </div>
-      {full && <BottomBar counts={counts} onMore={openSheet} />}
+      {full && <BottomBar counts={counts} onMore={openSheet} sheetOpen={sheet} />}
     </div>
     <MenuSheet open={modal} opener={opener} onClose={() => setSheet(false)} counts={counts} />
     <RfqToast alerts={alerts} onClose={dismiss} />

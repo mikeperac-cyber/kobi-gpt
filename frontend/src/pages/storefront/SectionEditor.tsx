@@ -79,7 +79,7 @@ export default function SectionEditor({ section, content, missing, readOnly, reg
       {!readOnly && onRegen && (
         <input type="text" maxLength={200} value={instr ?? ''} onChange={(e) => setInstr(e.target.value)}
           aria-label={t('storefront.instruction')} placeholder={t('storefront.instructionPh')}
-          className="w-full min-h-11 px-3 rounded-md border border-slate-300 bg-white focus:outline-2 focus:outline-navy" />
+          className="w-full min-h-11 px-3 rounded-md border border-field bg-white focus:outline-2 focus:outline-navy" />
       )}
       {!readOnly && onRegen && (
         <div className="flex gap-2" role="group" aria-label={t('storefront.regen')}>

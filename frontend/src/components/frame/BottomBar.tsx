@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { countKey } from './shared'
 
 const svg = (d: ReactNode) => (
   <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -14,7 +15,7 @@ const SLOTS: { to: string; key: string; count?: 'leads' | 'approvals'; icon: Rea
 const slot = 'relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] leading-tight'
 
 /** Phone-only main menu: four pages and "Daha", which opens the full menu sheet. */
-export default function BottomBar({ counts, onMore }: { counts: { leads: number; approvals: number }; onMore: () => void }) {
+export default function BottomBar({ counts, onMore, sheetOpen }: { counts: { leads: number; approvals: number }; onMore: () => void; sheetOpen: boolean }) {
   const { t } = useTranslation()
   return (
     <nav aria-label={t('nav.main')} className="md:hidden fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
@@ -24,13 +25,13 @@ export default function BottomBar({ counts, onMore }: { counts: { leads: number;
           <NavLink key={s.to} to={s.to} end={s.to === '/'} className={({ isActive }) => `${slot} ${isActive ? 'font-semibold text-deep' : 'text-muted'}`}>
             <span className="relative">
               {s.icon}
-              {n > 0 && <span aria-label={t('menu.newCount', { count: n })} className="absolute -right-3 -top-1 rounded-full bg-accent px-1.5 text-[10px] font-semibold leading-4 text-white">{n}</span>}
+              {n > 0 && <span aria-label={t(countKey(s.count!), { count: n })} className="absolute -right-3 -top-1 rounded-full bg-accent px-1.5 text-[10px] font-semibold leading-4 text-white">{n}</span>}
             </span>
             <span className="max-w-full truncate">{t(s.key)}</span>
           </NavLink>
         )
       })}
-      <button type="button" onClick={onMore} aria-haspopup="dialog" className={`${slot} text-muted`}>
+      <button type="button" onClick={onMore} aria-haspopup="dialog" aria-expanded={sheetOpen} className={`${slot} text-muted`}>
         {svg(<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />)}
         <span>{t('menu.more')}</span>
       </button>

@@ -11,6 +11,7 @@ import Modal from '../../components/ui/Modal'
 import Textarea from '../../components/ui/Textarea'
 import { buyerLang, quoteCover } from '../../data/buyerStrings'
 import { formatDate, formatMoney, formatNumber } from '../../i18n/format'
+import { countsChanged } from '../../components/frame/useMenuCounts'
 import type { Message } from '../leads/types'
 import type { Quote } from '../quotes/types'
 
@@ -116,6 +117,7 @@ ${text}`)
         setToast([t(HOW[how]), t('approvals.attachPdf'), ...msgs])
       }
     } catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')); void load() }
+    countsChanged() // a failed call may still have changed the queue
     setBusy('')
   }
 
@@ -126,7 +128,7 @@ ${text}`)
     setBusy(idOf(i)); setRejErr('')
     try {
       await api(`/api/${i.kind === 'message' ? 'messages' : 'quotes'}/${idOf(i)}/reject`, { method: 'POST', json: { reason: reason.trim() } })
-      remove(i); setRejecting(null); setReason('')
+      remove(i); setRejecting(null); setReason(''); countsChanged()
     } catch (x) { setRejErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
     setBusy('')
   }

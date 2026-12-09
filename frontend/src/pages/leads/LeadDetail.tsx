@@ -18,6 +18,7 @@ import ScoreBreakdown from './ScoreBreakdown'
 import CreateReceivable from '../cash/CreateReceivable'
 import type { Lead, Message } from './types'
 import type { Quote } from '../quotes/types'
+import { countsChanged } from '../../components/frame/useMenuCounts'
 
 export default function LeadDetail() {
   const { t } = useTranslation()
@@ -55,7 +56,7 @@ export default function LeadDetail() {
 
   async function prepare() {
     setBusy(true); setErr('')
-    try { setDraft(await api<Message>(`/api/leads/${id}/draft`, { method: 'POST', json: { tone: [] } })); await load() }
+    try { setDraft(await api<Message>(`/api/leads/${id}/draft`, { method: 'POST', json: { tone: [] } })); countsChanged(); await load() }
     catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
     setBusy(false)
   }

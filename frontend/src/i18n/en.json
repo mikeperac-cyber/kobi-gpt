@@ -1437,6 +1437,7 @@
     "openMenu": "Open menu",
     "close": "Close",
     "newCount": "{{count}} new",
+    "pendingCount": "{{count}} waiting",
     "commandCenterLink": "Go to Command Center"
   }
 }

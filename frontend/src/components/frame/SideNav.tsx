@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/AuthContext'
 import LanguageSwitch from '../LanguageSwitch'
 import { ADMIN_LINKS, MENU } from './menu'
 import { Logo } from './TopBar'
-import { onTeal, onTealActive, useSignOut } from './shared'
+import { countKey, onTeal, onTealActive, useSignOut } from './shared'
 
 /** Grouped menu on deep teal, from `md` up. The footer holds the account area and the one language switch. */
 export default function SideNav({ counts, companyName }: { counts: { leads: number; approvals: number }; companyName: string }) {
@@ -24,7 +24,7 @@ export default function SideNav({ counts, companyName }: { counts: { leads: numb
               return (
                 <NavLink key={it.to} to={it.to} end={it.to === '/'} className={(s) => `${link(s)} w-full justify-between gap-2`}>
                   <span className="min-w-0">{t(it.key)}</span>
-                  {n > 0 && <span aria-label={t('menu.newCount', { count: n })} className="shrink-0 rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{n}</span>}
+                  {n > 0 && <span aria-label={t(countKey(it.count!), { count: n })} className="shrink-0 rounded-full bg-accent px-2 text-xs font-semibold leading-5 text-white">{n}</span>}
                 </NavLink>
               )
             })}

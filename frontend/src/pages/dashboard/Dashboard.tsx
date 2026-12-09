@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client'
 import { useOnRfq } from '../../hooks/useRfqAlerts'
@@ -61,6 +62,7 @@ export default function Dashboard() {
         <p className="text-slate-700">
           {data.company.name} <Flag country={data.company.country_code} />
         </p>
+        <Link to="/command-center" className="inline-flex min-h-11 items-center underline text-deep font-semibold">{t('menu.commandCenterLink')}</Link>
       </header>
       <CashWarning />
       <Roadmap roadmap={data.roadmap} />

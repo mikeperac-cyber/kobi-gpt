@@ -1,11 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { PASS, login } from './helpers'
+import { login, loginAs, resetDemo } from './helpers'
 
-test.beforeEach(async ({ request }) => {
-  // clean seed state, so the editor test always starts from the 'Vitrini oluştur' screen
-  expect((await request.post('/api/auth/login', { data: { email: 'admin@kobi-gpt.local', password: PASS } })).ok()).toBeTruthy()
-  expect((await request.post('/api/demo/reset/gaziantep')).ok()).toBeTruthy()
-})
+// clean seed state, so the editor test always starts from the 'Vitrini oluştur' screen
+test.beforeEach(async () => { await resetDemo() })
 
 // custom-property values come back as written; the build may lowercase hex, so compare lowercased
 const css = (sel: string, prop: string) => (page: import('@playwright/test').Page) =>
@@ -59,4 +56,51 @@ test('shared parts use the trade-house styles', async ({ page }) => {
   await page.goto('/company')
   const sel = page.locator('main select').first()
   expect(await sel.evaluate((el) => getComputedStyle(el).appearance)).toBe('none')
+})
+
+test('side menu groups the pages and marks the current one', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await login(page, 'bozkurt@demo.local')
+  const nav = page.getByRole('navigation', { name: 'Ana menü' })
+  for (const name of ['Ana sayfa', 'Firmam', 'Ürünler', 'Uyum ve GTİP', 'Vitrin', 'Alıcılar', 'Onaylar', 'Satış süreci', 'Nakit planı'])
+    await expect(nav.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible()
+  for (const g of ['Hazırlık', 'Satış', 'Para']) await expect(nav.getByText(g, { exact: true })).toBeVisible()
+  await nav.getByRole('link', { name: /^Ürünler/ }).click()
+  await expect(nav.getByRole('link', { name: /^Ürünler/ })).toHaveAttribute('aria-current', 'page')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('menu links show a light focus outline on teal', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await login(page, 'bozkurt@demo.local')
+  const link = page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Firmam/ })
+  await link.focus()
+  expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(255, 255, 255)')
+})
+
+test('approvals counter matches the server count', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await login(page, 'bozkurt@demo.local')
+  const n = (await (await page.request.get('/api/dashboard')).json()).leads.pending_approvals
+  const link = page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Onaylar/ })
+  if (n > 0) await expect(link).toContainText(String(n)); else await expect(link).toHaveText('Onaylar')
+})
+
+test('sign-in and setup screens have no side menu; admin reaches admin links', async ({ page }) => {
+  await page.goto('/login')
+  await expect(page.getByRole('navigation', { name: 'Ana menü' })).toHaveCount(0)
+  await loginAs(page, 'admin@kobi-gpt.local') // the admin account has no company, so it lands on setup
+  await expect(page.getByRole('navigation', { name: 'Ana menü' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Yönetim' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Hesabım' })).toBeVisible()
+})
+
+test('long English labels fit the side menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await login(page, 'bozkurt@demo.local')
+  await page.getByRole('button', { name: 'EN' }).click()
+  const nav = page.getByRole('navigation', { name: 'Main menu' })
+  await expect(nav.getByRole('link', { name: /^Compliance & HS code/ })).toBeVisible()
+  expect(await nav.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.getByRole('button', { name: 'TR' }).click() // the language is saved on the account
 })

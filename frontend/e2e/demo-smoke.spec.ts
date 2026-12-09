@@ -1,15 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { PASS, login } from './helpers'
+import { login, resetDemo } from './helpers'
 
-test.beforeEach(async ({ request }) => {
-  // Return Gaziantep to its clean seed state so reruns against a reused server start the same way.
-  const r = await request.post('/api/auth/login', { data: { email: 'admin@kobi-gpt.local', password: PASS } })
-  expect(r.ok()).toBeTruthy()
-  expect((await request.post('/api/demo/reset/gaziantep')).ok()).toBeTruthy()
-  // The language choice is saved on the account; the English test must not leak into the next run.
-  expect((await request.post('/api/auth/login', { data: { email: 'bozkurt@demo.local', password: PASS } })).ok()).toBeTruthy()
-  expect((await request.patch('/api/auth/me', { data: { ui_language: 'tr' } })).ok()).toBeTruthy()
-})
+test.beforeEach(async () => { await resetDemo() })
 
 test('demo path: login, generate storefront, leads, approvals', async ({ page }) => {
   await login(page, 'bozkurt@demo.local')

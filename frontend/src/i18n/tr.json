@@ -1419,5 +1419,24 @@
       "open": "Nakit planı"
     },
     "importButton": "İçe aktar"
+  },
+  "menu": {
+    "home": "Ana sayfa",
+    "groupPrep": "Hazırlık",
+    "groupSales": "Satış",
+    "groupMoney": "Para",
+    "company": "Firmam",
+    "products": "Ürünler",
+    "compliance": "Uyum ve GTİP",
+    "storefront": "Vitrin",
+    "leads": "Alıcılar",
+    "approvals": "Onaylar",
+    "pipeline": "Satış süreci",
+    "cash": "Nakit planı",
+    "more": "Daha",
+    "openMenu": "Menüyü aç",
+    "close": "Kapat",
+    "newCount": "{{count}} yeni",
+    "commandCenterLink": "Komuta Merkezi'ne git"
   }
 }

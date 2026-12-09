@@ -1419,5 +1419,24 @@
       "open": "Cash plan"
     },
     "importButton": "Import"
+  },
+  "menu": {
+    "home": "Home",
+    "groupPrep": "Preparation",
+    "groupSales": "Sales",
+    "groupMoney": "Money",
+    "company": "My company",
+    "products": "Products",
+    "compliance": "Compliance & HS code",
+    "storefront": "Storefront",
+    "leads": "Buyers",
+    "approvals": "Approvals",
+    "pipeline": "Sales pipeline",
+    "cash": "Cash plan",
+    "more": "More",
+    "openMenu": "Open menu",
+    "close": "Close",
+    "newCount": "{{count}} new",
+    "commandCenterLink": "Go to Command Center"
   }
 }

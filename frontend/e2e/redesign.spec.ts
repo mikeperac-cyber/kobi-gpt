@@ -25,6 +25,7 @@ test('buyer storefront pages keep the stock look', async ({ page }) => {
   const root = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-slate-600').trim())
   const body = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--color-slate-600').trim())
   expect(body).toBe(root)
+  expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--font-serif').toLowerCase())).not.toContain('noto serif')
   expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--color-navy').trim().toLowerCase())).toBe('#0b1f3a')
 })
 
@@ -38,4 +39,12 @@ test('storefront preview in the editor keeps the buyer look', async ({ page }) =
   })
   const root = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-slate-600').trim())
   expect(v).toEqual(['#0b1f3a', root])
+  // the preview keeps the buyer font and text colour, not the producer serif / ink
+  const look = await page.locator('.buyer-look').first().evaluate((el) => {
+    const h = el.querySelector('h1, h2, h3')
+    return { color: getComputedStyle(el).color, heading: h ? getComputedStyle(h).fontFamily.toLowerCase() : null }
+  })
+  expect(look.color).toBe('rgb(11, 31, 58)')
+  expect(look.heading).not.toBeNull()
+  expect(look.heading).not.toContain('noto serif')
 })

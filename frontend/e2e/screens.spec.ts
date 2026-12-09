@@ -33,6 +33,22 @@ test('admin pages', async ({ page }) => {
   await sweep(page, ['/admin/kb', '/admin/stats', '/admin/verifications', '/admin/logistics-rates'])
 })
 
+test('signed-out landing page', async ({ page }) => {
+  for (const lang of ['tr', 'en']) {
+    for (const size of SIZES) {
+      await page.setViewportSize(size)
+      await page.goto('/')
+      const en = page.getByRole('button', { name: 'EN' })
+      await expect(en).toBeVisible() // the page is lazy-loaded
+      if (lang === 'en') await en.click()
+      await page.waitForLoadState('networkidle')
+      await page.screenshot({ path: `test-results/screens/landing-${lang}-${size.width}.png`, fullPage: true })
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `landing ${lang} @${size.width} scrolls sideways`).toBe(true)
+    }
+    await page.evaluate(() => localStorage.clear())
+  }
+})
+
 test('signed-out pages', async ({ page }) => {
   await sweep(page, ['/login', '/register', '/privacy', '/s/does-not-exist'])
 })

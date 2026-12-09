@@ -84,6 +84,8 @@ test('carousel stays still under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.clock.install()
   await page.goto('/')
-  await page.clock.runFor(20000)
-  await expect(page.getByRole('group', { name: /örnek vitrin/i }).getByText('Premium Turkish Cotton Towels')).toBeVisible()
+  const towels = page.getByRole('group', { name: /örnek vitrin/i }).getByText('Premium Turkish Cotton Towels')
+  await expect(towels).toBeVisible() // lazy page mounted
+  await page.clock.runFor(7000) // one tick (6000) is enough; a full cycle would wrap back to towels
+  await expect(towels).toBeVisible()
 })

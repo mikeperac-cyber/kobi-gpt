@@ -6,7 +6,9 @@ import { SAMPLES } from './samples'
 export default function SampleCarousel() {
   const { t, i18n } = useTranslation()
   const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const paused = hovered || focused
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = setInterval(() => setI((n) => (n + 1) % SAMPLES.length), 6000)
@@ -18,18 +20,20 @@ export default function SampleCarousel() {
       role="group"
       aria-roledescription="carousel"
       aria-label={t('landing.carousel.name')}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }}
     >
       <div className="rounded-xl bg-white p-4 text-ink shadow-lg">
         <p className="text-xs font-semibold tracking-wide text-muted">{t('landing.carousel.label', { country: countryName(s.country, i18n.language) })}</p>
-        <p className="mt-2 font-serif text-lg font-semibold">{t(`landing.samples.${s.id}.headline`)}</p>
+        <div lang={s.buyerLang}>
+          <p className="mt-2 font-serif text-lg font-semibold">{t(`landing.samples.${s.id}.headline`)}</p>
         <div className="mt-3 h-32 rounded-lg" style={{ background: s.gradient }} />
         <div className="mt-3 h-2 w-4/5 rounded bg-line" />
         <div className="mt-2 h-2 w-3/5 rounded bg-line" />
         <span className="mt-4 inline-block rounded-md bg-accent px-3 py-1.5 text-sm font-semibold text-white">{t(`landing.samples.pill.${s.buyerLang}`)}</span>
+        </div>
       </div>
       <p className="mt-3 text-sm text-[#CFE3E1]">{SAMPLES.map((x) => t(`landing.samples.${x.id}.pair`)).join(' · ')}</p>
       <div className="mt-1 flex">

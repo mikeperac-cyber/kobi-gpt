@@ -4,6 +4,7 @@ from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.core.db import get_db
+from app.services import billing_service
 from app.services.upload_registry import record_upload
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
@@ -19,6 +20,7 @@ router = APIRouter(prefix="/compliance")
 async def gtip(body: GtipIn, user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
     product = await owned("products", body.product_id, cid)
+    await billing_service.require(company, "gtip")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, cid, "gtip", ["gtip"])
     ui = user.get("ui_language", "tr")
     # a re-run means re-classify: drop the old confirmation so product and classification agree
@@ -72,6 +74,7 @@ async def check(body: CheckIn, user: dict = Depends(current_user), company: dict
         raise HTTPException(409, {"code": "gtip_not_confirmed", "message_key": "errors.gtip_not_confirmed"})
     market = await db.markets.find_one({"company_id": cid}) or {}
     country, ui = (market.get("country_code") or "DE").upper(), user.get("ui_language", "tr")
+    await billing_service.require(company, "compliance_report")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, cid, "compliance", ["rules", "incentives", "next_steps"])
 
     async def run():

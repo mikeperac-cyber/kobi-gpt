@@ -10,6 +10,7 @@ from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.core.text import EMAIL as _EMAIL
 from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, LoyalIn, PitchIn, StatusIn
+from app.services import billing_service
 from app.services import agent_steps
 from app.services.business_service import crm_stage
 from app.services.lead_discovery_service import STEPS, discover
@@ -134,6 +135,7 @@ async def start_discover(body: DiscoverIn, user: dict = Depends(current_user),
     db, cid = get_db(), str(company["_id"])
     product = await owned("products", body.product_id, cid)
     _discover_limiter.check(cid)
+    await billing_service.require(company, "lead_search")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, cid, "lead_discovery", STEPS)
     ui = user.get("ui_language", "tr")
 

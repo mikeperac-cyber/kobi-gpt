@@ -54,7 +54,8 @@
     "pipeline": "Pipeline",
     "rates": "Logistics rates",
     "stats": "Stats",
-    "cash": "Cash plan"
+    "cash": "Cash plan",
+    "billing": "Credits"
   },
   "privacy": {
     "title": "Privacy Notice (KVKK)",
@@ -147,7 +148,9 @@
     "needs_weight": "Enter the product's unit weight (kg) to estimate freight.",
     "invalid_valid_until": "The validity date cannot be in the past.",
     "rates_missing": "Logistics rates are not configured.",
-    "quote_not_approved": "This document is only available for quotes you approved and sent."
+    "quote_not_approved": "This document is only available for quotes you approved and sent.",
+    "no_credits": "You do not have enough credits. You can request more on the 'Plan and credits' page.",
+    "request_open": "You already have an open request. We will reply by email."
   },
   "onboarding": {
     "title": "Introduce your company",
@@ -1467,7 +1470,8 @@
     "close": "Close",
     "newCount": "{{count}} new",
     "pendingCount": "{{count}} waiting",
-    "commandCenterLink": "Go to Command Center"
+    "commandCenterLink": "Go to Command Center",
+    "billing": "Plan and credits"
   },
   "landing": {
     "title": "KOBİ-GPT — Sell your product to the world",
@@ -1671,5 +1675,75 @@
         }
       ]
     }
+  },
+  "billing": {
+    "title": "Plan and credits",
+    "balance": "Credits available",
+    "split": "This month's plan credits: {{plan}} · Extra credits: {{extra}}",
+    "unlimited": "Unlimited use",
+    "how": "Every AI action uses credits. Credits are taken only when the action succeeds; if a step fails, you keep them. Monthly plan credits renew at the end of the month; extra credits never expire.",
+    "getMore": "Get credits",
+    "getMoreIntro": "For now payment is by bank transfer, not by card. Send a request and we will reply by email; your credits are added after payment.",
+    "requested": "Request received: {{what}}. We will reply by email.",
+    "ask": "Request",
+    "sending": "Sending…",
+    "monthlyCredits": "{{n}} credits a month",
+    "packCredits": "{{n}} extra credits",
+    "perMonth": "€{{eur}} / month",
+    "oneOff": "€{{eur}} one-off",
+    "prices": "Credits per action",
+    "credits_one": "{{count}} credit",
+    "credits_other": "{{count}} credits",
+    "history": "Credit history",
+    "noHistory": "No activity yet.",
+    "plans": {
+      "trial": "Trial",
+      "start": "Start",
+      "pro": "Pro",
+      "house": "Unlimited (in-house)"
+    },
+    "wants": {
+      "start": "Start plan",
+      "pro": "Pro plan",
+      "pack": "Extra credit pack"
+    },
+    "kinds": {
+      "welcome": "Welcome credits",
+      "allowance": "Monthly plan credits",
+      "grant": "Credits added",
+      "plan": "Plan change",
+      "usage": "Use"
+    },
+    "actions": {
+      "storefront": "Creating a storefront",
+      "storefront_section": "Rewriting a storefront section",
+      "gtip": "Customs code (GTİP) suggestion",
+      "compliance_report": "Compliance report",
+      "lead_search": "Buyer search",
+      "outreach_draft": "Message draft to a buyer",
+      "reply_analysis": "Reviewing a buyer's reply",
+      "lead_pitch": "Pitch for one buyer",
+      "business_pulse": "Weekly business summary",
+      "profile_draft": "Business profile draft",
+      "product_draft": "Product draft from photos",
+      "form_draft": "Filling in a form (paste or say it)"
+    }
+  },
+  "adminBilling": {
+    "title": "Credits and plans",
+    "intro": "There is no card payment yet. Add credits or pick a plan when a transfer arrives; if you enter the amount paid, you can compare prices with real payments. Choose 'Unlimited (in-house)' for your own company.",
+    "requests": "Open requests",
+    "noRequests": "No open requests.",
+    "close": "Close",
+    "plan": "Plan",
+    "row": "Plan credits {{plan}} · Extra credits {{extra}} · Used this month {{used}} · Plan list price €{{listEur}} · Paid in total €{{paidEur}}",
+    "credits": "Credits",
+    "note": "Note",
+    "notePlaceholder": "e.g. EFT 12.12 or beta, no payment",
+    "paid": "Paid €",
+    "grant": "Add credits",
+    "prices": "Action prices (credits)",
+    "savePrices": "Save prices",
+    "saved": "Saved."
   }
 }

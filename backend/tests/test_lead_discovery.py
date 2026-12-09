@@ -25,6 +25,7 @@ def R(domain, text="", title=None):
 async def setup(db):
     cid = ObjectId()
     company = {"_id": cid, "sector": "gida", "name": "X"}
+    await db.companies.insert_one(dict(company))  # a real company row: the paid search step checks its credits
     product = {"_id": ObjectId(), "name_tr": "Antep fıstığı", "price_floor": 5}
     job_id = await agent_steps.create_job(db, str(cid), "lead_discovery", STEPS)
     return job_id, company, product

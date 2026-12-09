@@ -83,7 +83,7 @@ async def suggest_gtip(product: dict, company: dict, processing: str | None, ui_
     value, _ = await agent_steps.run_ai_step(
         job_id, "gtip", company, guarded, lambda: _fallback(kb, company.get("sector", ""), processing, ui_language),
         agent_steps.cache_key("gtip", ui_language, product["_id"], processing or ""),
-        lambda v: [GtipCandidate(**c) for c in v])
+        lambda v: [GtipCandidate(**c) for c in v], action="gtip")
     return value
 
 
@@ -175,7 +175,7 @@ async def next_steps(checklist: list[dict], rules_by_id: dict[str, dict], compan
         return []
     value, _ = await agent_steps.run_ai_step(job_id, "next_steps", company, call,
                                              lambda: fallback_next_steps(checklist, ui, rules_by_id),
-                                             agent_steps.cache_key("next_steps", ui, scope, ",".join(sorted(allowed))))  # open items: ticks change them
+                                             agent_steps.cache_key("next_steps", ui, scope, ",".join(sorted(allowed))), action="compliance_report")  # open items: ticks change them
     return [s for s in value if s["rule_id"] in allowed]
 
 

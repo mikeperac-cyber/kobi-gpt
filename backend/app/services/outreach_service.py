@@ -215,7 +215,7 @@ async def draft_first_contact(lead: dict, company: dict, products: list[dict], s
 
     draft, used_fb = await agent_steps.run_ai_step(None, "draft", company, call, fb,
                                                 agent_steps.cache_key("draft", ui_language, lead_ref(lead), kind,
-                                                                      ",".join(tone)))
+                                                                      ",".join(tone)), action="outreach_draft")
     if used_fb and "_rejected" not in draft and draft != fb():  # a cache hit: re-run the output checks
         body = enforce_outreach_rules(draft["body"], floors, lang)
         if body is None or has_amount(draft["subject"]) or contains_floor(draft["subject"], floors):
@@ -360,7 +360,7 @@ async def analyze_reply(lead: dict, company: dict, products: list[dict], text: s
 
     out, fell_back = await agent_steps.run_ai_step(
         None, "analyze", company, call, lambda: None, agent_steps.cache_key("analyze", ui_language, lead_ref(lead), text),
-        ReplyAnalysisOut.model_validate)
+        ReplyAnalysisOut.model_validate, action="reply_analysis")
     heur = detect_red_flags(text, lead)
     if out:
         flags = sorted(set(heur) | (set(out.red_flags) & set(RED_FLAGS)), key=RED_FLAGS.index)

@@ -13,12 +13,13 @@ export const MENU: { group: string | null; items: MenuItem[] }[] = [
     { to: '/approvals', key: 'menu.approvals', count: 'approvals' },
     { to: '/pipeline', key: 'menu.pipeline' },
   ] },
-  { group: 'menu.groupMoney', items: [{ to: '/cash', key: 'menu.cash' }] },
+  { group: 'menu.groupMoney', items: [{ to: '/cash', key: 'menu.cash' }, { to: '/billing', key: 'menu.billing' }] },
 ]
 
 export const ADMIN_LINKS: [to: string, key: string][] = [
   ['/admin/kb', 'nav.admin'],
   ['/admin/stats', 'nav.stats'],
+  ['/admin/billing', 'nav.billing'],
   ['/admin/verifications', 'nav.verifications'],
   ['/admin/logistics-rates', 'nav.rates'],
 ]

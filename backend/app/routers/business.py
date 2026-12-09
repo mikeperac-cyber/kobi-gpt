@@ -8,6 +8,7 @@ from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user
 from app.core.serialize import to_json
 from app.models.business import PROFILE_VERSION, BusinessProfileIn, ProfileDraftOut, PulseOut
+from app.services import billing_service
 from app.services import agent_steps
 from app.services.analytics_service import week_key
 from app.services.business_service import (ACTION_LINKS, LOW_MARGIN_PCT, STAGES, check_narrative, compute_pulse_metrics,
@@ -64,6 +65,7 @@ async def put_profile(body: BusinessProfileIn, company: dict = Depends(current_c
 async def draft_profile(user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
     _draft_limiter.check(cid)
+    await billing_service.require(company, "profile_draft")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, cid, "profile_draft", ["profile"])
     ui = user.get("ui_language", "tr")
 
@@ -77,7 +79,7 @@ async def draft_profile(user: dict = Depends(current_user), company: dict = Depe
 
         draft, fell_back = await agent_steps.run_ai_step(
             job_id, "profile", company, call, lambda: fallback_profile(company, products, country, ui),
-            cache_key=agent_steps.cache_key("profile", ui, cid), restore=lambda d: ProfileDraftOut.model_validate(d))
+            cache_key=agent_steps.cache_key("profile", ui, cid), restore=lambda d: ProfileDraftOut.model_validate(d), action="profile_draft")
         await agent_steps.finish_job(job_id, {"draft": ProfileDraftOut.model_validate(draft).model_dump(),
                                               "source": "template" if fell_back else "llm"})
 
@@ -114,6 +116,7 @@ async def get_pulse(company: dict = Depends(current_company)):
 async def make_pulse(user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
     _pulse_limiter.check(cid)
+    await billing_service.require(company, "business_pulse")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, cid, "business_pulse", ["metrics", "narrative"])
     ui = user.get("ui_language", "tr")
 
@@ -131,7 +134,7 @@ async def make_pulse(user: dict = Depends(current_user), company: dict = Depends
             return checked
 
         narrative, fell_back = await agent_steps.run_ai_step(job_id, "narrative", company, call,
-                                                             lambda: fallback_pulse(metrics, ui))
+                                                             lambda: fallback_pulse(metrics, ui), action="business_pulse")
         doc = {"company_id": cid, "week": week_key(now), "metrics": metrics, "narrative": narrative.model_dump(),
                "source": "template" if fell_back else "llm", "ui_language": ui, "created_at": now}
         await db.business_pulses.insert_one(doc)

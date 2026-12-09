@@ -64,7 +64,7 @@ Gross margin before sales: roughly 85–90% (*assumption*, driven by AI and host
 ## 7. Before we can charge (blocking items)
 
 From the project roadmap, these must exist before paid use:
-- **Billing and plan limits.** Nothing exists yet: no subscriptions, no usage meter.
+- **Billing and plan limits.** Built: plans (Start 200 / Pro 600 credits a month), a credit price per AI action, a usage meter and admin-granted credits. Missing: card checkout and invoicing, which need a registered business.
 - **Real outbound email after approval.** Built (Resend): goes live once a domain is verified and RESEND_API_KEY / EMAIL_FROM are set on the backend; until then approval opens the mail app.
 - **Verified compliance coverage.** Seed rules are marked demo/unverified. Paid reports need expert sign-off per product and country.
 - **Real freight rates.** Current logistics rates are labelled examples.

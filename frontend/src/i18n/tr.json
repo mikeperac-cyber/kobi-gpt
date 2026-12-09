@@ -54,7 +54,8 @@
     "pipeline": "Süreç",
     "rates": "Lojistik tarifeleri",
     "stats": "İstatistik",
-    "cash": "Nakit Planı"
+    "cash": "Nakit Planı",
+    "billing": "Krediler"
   },
   "privacy": {
     "title": "Aydınlatma Metni (KVKK)",
@@ -147,7 +148,9 @@
     "needs_weight": "Navlun tahmini için ürünün birim ağırlığını (kg) girin.",
     "invalid_valid_until": "Geçerlilik tarihi bugünden önce olamaz.",
     "rates_missing": "Lojistik tarifeleri tanımlı değil.",
-    "quote_not_approved": "Bu belge yalnızca onaylanıp gönderilmiş teklifler için hazırlanır."
+    "quote_not_approved": "Bu belge yalnızca onaylanıp gönderilmiş teklifler için hazırlanır.",
+    "no_credits": "Krediniz yetmiyor. 'Plan ve krediler' sayfasından kredi isteyebilirsiniz.",
+    "request_open": "Zaten bekleyen bir isteğiniz var. Size e-postayla döneceğiz."
   },
   "onboarding": {
     "title": "Firmanızı tanıtın",
@@ -1467,7 +1470,8 @@
     "close": "Kapat",
     "newCount": "{{count}} yeni",
     "pendingCount": "{{count}} bekliyor",
-    "commandCenterLink": "Komuta Merkezi'ne git"
+    "commandCenterLink": "Komuta Merkezi'ne git",
+    "billing": "Plan ve krediler"
   },
   "landing": {
     "title": "KOBİ-GPT — Ürününüzü dünyaya satın",
@@ -1671,5 +1675,75 @@
         }
       ]
     }
+  },
+  "billing": {
+    "title": "Plan ve krediler",
+    "balance": "Kullanılabilir krediniz",
+    "split": "Bu ayın plan kredisi: {{plan}} · Ek kredi: {{extra}}",
+    "unlimited": "Sınırsız kullanım",
+    "how": "Her yapay zekâ işlemi kredi kullanır. Kredi yalnızca işlem başarılı olursa düşer; bir adım başarısız olursa krediniz gitmez. Aylık plan kredileri ay sonunda yenilenir, ek krediler hiç bitmez.",
+    "getMore": "Kredi alın",
+    "getMoreIntro": "Şimdilik ödeme kartla değil, havale/EFT ile yapılıyor. İsteğinizi gönderin, size e-postayla dönelim; ödeme sonrası krediniz hesabınıza eklenir.",
+    "requested": "İsteğiniz alındı: {{what}}. Size e-postayla döneceğiz.",
+    "ask": "İste",
+    "sending": "Gönderiliyor…",
+    "monthlyCredits": "Ayda {{n}} kredi",
+    "packCredits": "{{n}} ek kredi",
+    "perMonth": "{{eur}} € / ay",
+    "oneOff": "{{eur}} € tek sefer",
+    "prices": "İşlem başına kredi",
+    "credits_one": "{{count}} kredi",
+    "credits_other": "{{count}} kredi",
+    "history": "Kredi hareketleri",
+    "noHistory": "Henüz hareket yok.",
+    "plans": {
+      "trial": "Deneme",
+      "start": "Başlangıç",
+      "pro": "Pro",
+      "house": "Sınırsız (kurum içi)"
+    },
+    "wants": {
+      "start": "Başlangıç planı",
+      "pro": "Pro planı",
+      "pack": "Ek kredi paketi"
+    },
+    "kinds": {
+      "welcome": "Hoş geldin kredisi",
+      "allowance": "Aylık plan kredisi",
+      "grant": "Eklenen kredi",
+      "plan": "Plan değişikliği",
+      "usage": "Kullanım"
+    },
+    "actions": {
+      "storefront": "Vitrin oluşturma",
+      "storefront_section": "Vitrin bölümünü yeniden yazma",
+      "gtip": "GTİP önerisi",
+      "compliance_report": "Uyum raporu",
+      "lead_search": "Alıcı arama",
+      "outreach_draft": "Alıcıya mesaj taslağı",
+      "reply_analysis": "Alıcı cevabını inceleme",
+      "lead_pitch": "Alıcıya özel tanıtım",
+      "business_pulse": "Haftalık iş özeti",
+      "profile_draft": "İşletme profili taslağı",
+      "product_draft": "Fotoğraftan ürün taslağı",
+      "form_draft": "Formu doldurma (yapıştır veya anlat)"
+    }
+  },
+  "adminBilling": {
+    "title": "Krediler ve planlar",
+    "intro": "Kart ödemesi henüz yok. Havale gelince kredi ekleyin ya da plan seçin; ödenen tutarı yazarsanız fiyatları gerçek ödemelerle karşılaştırabilirsiniz. Kendi firmanız için 'Sınırsız (kurum içi)' seçin.",
+    "requests": "Bekleyen istekler",
+    "noRequests": "Bekleyen istek yok.",
+    "close": "Kapat",
+    "plan": "Plan",
+    "row": "Plan kredisi {{plan}} · Ek kredi {{extra}} · Bu ay kullanılan {{used}} · Plan liste fiyatı {{listEur}} € · Toplam ödenen {{paidEur}} €",
+    "credits": "Kredi",
+    "note": "Not",
+    "notePlaceholder": "ör. EFT 12.12 ya da beta, ödeme yok",
+    "paid": "Ödenen €",
+    "grant": "Kredi ekle",
+    "prices": "İşlem fiyatları (kredi)",
+    "savePrices": "Fiyatları kaydet",
+    "saved": "Kaydedildi."
   }
 }

@@ -56,7 +56,7 @@ async def draft_from_photos(body: DraftIn, user: dict = Depends(current_user), c
                                               # key on the image bytes: a fresh upload gets a new URL every time
                                               agent_steps.cache_key("product_draft", ui,
                                                                     hashlib.sha1(b"".join(images)).hexdigest()),
-                                              ProductDraftOut.model_validate)
+                                              ProductDraftOut.model_validate, action="product_draft")
     source = "llm" if not fb else ("template" if templated else "cache")
     return {"draft": draft.model_dump(), "source": source}
 

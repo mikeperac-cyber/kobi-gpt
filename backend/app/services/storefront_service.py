@@ -282,7 +282,7 @@ async def generate_site_config(job_id: str, company: dict, products: list[dict],
         return ContentOut.model_validate({**f.model_dump(include={"de", "en", "review", "slug_suggestion"})})
 
     out, _ = await agent_steps.run_ai_step(job_id, "content", company, content_call, content_fallback,
-                                         key("content"), ContentOut.model_validate)
+                                         key("content"), ContentOut.model_validate, action="storefront")
     if contains_floor(out.model_dump(), floors):  # also guards a cache hit
         out = content_fallback()
     # the theme step is deterministic: recorded as "template", never as an LLM result
@@ -351,7 +351,7 @@ async def regenerate_section(company: dict, products: list[dict], cfg: SiteConfi
         templated.append(1)
         return current
 
-    new, fb = await agent_steps.run_ai_step(None, section, company, call, tpl, key)
+    new, fb = await agent_steps.run_ai_step(None, section, company, call, tpl, key, action="storefront_section")
     source = "llm"
     if fb:
         try:

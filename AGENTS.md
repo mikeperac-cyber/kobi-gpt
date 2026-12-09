@@ -21,7 +21,7 @@ A small producer (e.g. a pistachio processor in Gaziantep, a towel workshop in D
 
 ## 4. Out of scope for the MVP (do NOT build)
 
-- Payments / checkout (iyzico, Stripe) — storefronts collect quote requests (RFQ) only. Subscription billing is planned (step 4 of the 2026-12-07 order) and is still not built.
+- Payments / checkout (iyzico, Stripe) — storefronts collect quote requests (RFQ) only. Plans and credits exist (billing_service): AI actions cost credits, admins grant credits after a bank transfer. Card checkout waits for a registered business.
 - E-Devlet login, MERSİS, or any real government system integration.
 - Real integration with Kolay İhracat Platformu (it has no public API). We use our own curated seed data.
 - Automatic web scraping of importer databases or LinkedIn.
@@ -59,6 +59,10 @@ A small producer (e.g. a pistachio processor in Gaziantep, a towel workshop in D
 - `recurring_costs` — company_id, name, amount, currency, cadence, day_of_month, start_date (cash plan)
 - `fx_rates` — one TCMB snapshot per date (EUR and USD buying and selling rates)
 - `cash_imports` — temporary parsed Excel/CSV rows for the cash import preview, expire after 1 hour
+- `companies.billing` — plan (trial | start | pro | house), period (YYYY-MM), plan_credits (monthly, expire), extra_credits (never expire)
+- `credit_ledger` — company_id, delta, kind (welcome | allowance | grant | plan | usage), action, note, by, eur, created_at
+- `credit_requests` — a producer's request for a plan or credit pack (status open | done | closed)
+- `billing_config` — admin overrides of action prices and plan allowances (one doc, _id "main")
 
 ## 7. Engineering rules
 

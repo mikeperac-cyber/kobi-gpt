@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import Button from './ui/Button'
 import Field from './ui/Field'
 import Textarea from './ui/Textarea'
@@ -10,14 +10,14 @@ export default function PasteDraft<T>({ form, hint, onDraft }: { form: 'lead' | 
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
-  const [note, setNote] = useState<'filled' | 'failed' | 'short' | ''>('')
+  const [note, setNote] = useState('') // an i18n key
   const go = async () => {
-    if (text.trim().length < 5) return setNote('short')
+    if (text.trim().length < 5) return setNote('pasteDraft.short')
     setBusy(true); setNote('')
     try {
       const r = await api<{ draft: T; source: string }>(`/api/drafts/${form}`, { method: 'POST', json: { text: text.trim() } })
-      if (r.source === 'llm') { onDraft(r.draft); setNote('filled') } else setNote('failed')
-    } catch { setNote('failed') }
+      if (r.source === 'llm') { onDraft(r.draft); setNote('pasteDraft.filled') } else setNote('pasteDraft.failed')
+    } catch (x) { setNote(x instanceof ApiError && x.status === 402 ? x.messageKey : 'pasteDraft.failed') }
     setBusy(false)
   }
   return (
@@ -28,7 +28,7 @@ export default function PasteDraft<T>({ form, hint, onDraft }: { form: 'lead' | 
       <Button type="button" variant="secondary" disabled={busy} onClick={() => void go()}>
         {busy ? t('pasteDraft.working') : t('pasteDraft.fill')}
       </Button>
-      {note && <p role="status" className="text-sm">{t(`pasteDraft.${note}`)}</p>}
+      {note && <p role="status" className="text-sm">{t(note)}</p>}
     </div>
   )
 }

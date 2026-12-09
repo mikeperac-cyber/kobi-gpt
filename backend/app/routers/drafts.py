@@ -18,7 +18,7 @@ async def _draft(prompt: str, schema, clean, text: str, user: dict, company: dic
     async def call(t):
         return clean(await generate_json(prompt, ctx, schema, run_type=prompt, company_id=str(company["_id"]), timeout=t))
 
-    draft, fb = await agent_steps.run_ai_step(None, prompt, company, call, schema)
+    draft, fb = await agent_steps.run_ai_step(None, prompt, company, call, schema, action="form_draft")
     return {"draft": draft.model_dump(), "source": "template" if fb else "llm"}
 
 

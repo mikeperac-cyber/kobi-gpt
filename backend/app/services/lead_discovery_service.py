@@ -119,7 +119,7 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
     out, _ = await agent_steps.run_ai_step(
         job_id, "qualify", company, jcall, lambda: {},
         agent_steps.cache_key("lead_qualify", ui, product["_id"], country, body.buyer_type),
-        QualifyOut.model_validate)
+        QualifyOut.model_validate, action="lead_search")
     judged = {j.url: j for j in out.candidates} if out else {}
     candidates = build_candidates(results, judged, country)
     return done(candidates, None if candidates else "no_results")

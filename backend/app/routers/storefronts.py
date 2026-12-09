@@ -11,6 +11,7 @@ from app.core.db import get_db
 from app.core.security import current_company, current_user
 from app.core.serialize import to_json
 from app.models.storefront import IntakeIn, RegenIn, SiteConfig, SiteConfigIn
+from app.services import billing_service
 from app.services import agent_steps, analytics_service, storefront_service as sf
 
 router = APIRouter(prefix="/storefronts")
@@ -30,6 +31,7 @@ async def _mine(company: dict) -> dict:
 @router.post("/generate")
 async def generate(body: IntakeIn, user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db = get_db()
+    await billing_service.require(company, "storefront")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, str(company["_id"]), "storefront",
                                           ["analysis", "adaptation", "content", "theme"])
     ui = user.get("ui_language", "tr")

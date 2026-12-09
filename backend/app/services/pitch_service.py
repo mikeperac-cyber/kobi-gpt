@@ -38,7 +38,7 @@ async def make_pitch(lead: dict, company: dict, product: dict, storefront_url: s
 
     pitch, used_fb = await agent_steps.run_ai_step(
         None, "pitch", company, call, fb,
-        agent_steps.cache_key("pitch", lang, str(product["_id"]), (lead.get("email") or lead.get("company_name") or "").lower()))
+        agent_steps.cache_key("pitch", lang, str(product["_id"]), (lead.get("email") or lead.get("company_name") or "").lower()), action="lead_pitch")
     used_fb = bool(pitch.pop("_rejected", False)) or used_fb
     storage = get_storage()
     photo = next((b for b in (storage.read(u) for u in product.get("photos") or []) if b), None)

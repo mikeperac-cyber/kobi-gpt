@@ -11,6 +11,7 @@ from pydantic_core import to_jsonable_python
 
 from app.core.config import get_settings
 from app.core.db import get_db
+from app.services import billing_service
 from app.services.llm_service import LLMError
 
 T = TypeVar("T")
@@ -52,13 +53,16 @@ def cache_key(step: str, ui_language: str, *parts) -> str:
 
 async def run_ai_step(job_id: str | None, step: str, company: dict, call: Callable[[float], Awaitable[T]],
                       fallback: Callable[[], T], cache_key: str | None = None,
-                      restore: Callable[[Any], T] | None = None) -> tuple[T, bool]:
-    """cache_key + restore (JSON -> value) enable the demo cache; only demo companies read or write it."""
+                      restore: Callable[[Any], T] | None = None, action: str | None = None) -> tuple[T, bool]:
+    """cache_key + restore (JSON -> value) enable the demo cache; only demo companies read or write it.
+    action: the billable action this step completes; its credits are checked first and taken only on success."""
     s = get_settings()
     cached = bool(cache_key and company.get("is_demo_company"))
     source = "template"
     timeout = s.demo_llm_timeout_seconds if company.get("is_demo_company") else s.llm_timeout_seconds
     t0 = time.monotonic()
+    if action:
+        await billing_service.require(company, action)
     await _set_step(job_id, step, status="running", started_at=_now())
     try:
         try:
@@ -82,6 +86,8 @@ async def run_ai_step(job_id: str | None, step: str, company: dict, call: Callab
     except Exception as e:  # a real bug: fail the job loudly, don't hide it
         await fail_job(job_id, f"{step}: {e!r}")
         raise
+    if action and not used_fallback:
+        await billing_service.spend(company, action)
     await _set_step(job_id, step, status="fallback" if used_fallback else "done",
                     source=source if used_fallback else "llm", elapsed_ms=int((time.monotonic() - t0) * 1000))
     return value, used_fallback

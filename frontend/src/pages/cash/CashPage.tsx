@@ -76,7 +76,7 @@ export default function CashPage() {
         <div role="tablist" className="flex flex-wrap gap-1 border-b border-slate-200">
           {TABS.map((k) => (
             <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={`min-h-11 px-4 text-sm ${tab === k ? 'font-bold border-b-2 border-brand' : 'text-slate-700'}`}>{t(`cash.tabs.${k}`)}</button>
+              className={`min-h-11 px-4 text-sm ${tab === k ? 'font-bold border-b-2 border-accent' : 'text-slate-700'}`}>{t(`cash.tabs.${k}`)}</button>
           ))}
         </div>
         <div role="tabpanel">

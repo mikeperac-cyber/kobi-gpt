@@ -10,7 +10,7 @@ export default function Notifications({ items, onRead }: { items: Notif[]; onRea
   return (
     <Card>
       <h2 className="font-semibold mb-2">{t('dashboard.notif.title')}</h2>
-      {items.length === 0 ? <div className="space-y-2"><p className="text-sm text-slate-600">{t('dashboard.notif.empty')}</p><Link to="/leads" className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold bg-brand text-white">{t('dashboard.leads.find')}</Link></div> : (
+      {items.length === 0 ? <div className="space-y-2"><p className="text-sm text-slate-600">{t('dashboard.notif.empty')}</p><Link to="/leads" className="min-h-11 inline-flex items-center px-4 rounded-lg font-semibold bg-accent text-white hover:bg-accent-hover">{t('dashboard.leads.find')}</Link></div> : (
         <ul className="divide-y divide-slate-100">
           {items.map((n) => (
             <li key={n.id}>

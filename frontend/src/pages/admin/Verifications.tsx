@@ -41,7 +41,7 @@ export default function Verifications() {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">{t('adminVerify.title')}</h1>
-      <div role="tablist" className="flex gap-2">
+      <div role="tablist" className="flex flex-wrap gap-2">
         {TABS.map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => { if (k !== tab) { setItems(null); setTab(k) } }}
             className={`min-h-11 px-4 rounded-md font-semibold border ${tab === k ? 'bg-navy text-white border-navy' : 'bg-white border-slate-300'}`}>

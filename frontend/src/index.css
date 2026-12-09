@@ -49,6 +49,7 @@
   --font-serif: "Noto Serif", Georgia, serif;
   background: var(--color-cream);
   color: var(--color-ink);
+  accent-color: var(--color-accent); /* checkboxes and radios: copper instead of the browser blue */
 }
 
 /* Storefront preview inside the producer app: back to the stock look. */
@@ -66,6 +67,7 @@
   --color-slate-800: var(--stock-slate-800);
   --color-slate-900: var(--stock-slate-900);
   color: var(--color-navy);
+  accent-color: auto;
 }
 
 @layer base {

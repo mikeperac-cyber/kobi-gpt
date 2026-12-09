@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { login, loginAs, loginFast, resetDemo } from './helpers'
 
@@ -67,6 +68,9 @@ test('side menu groups the pages and marks the current one', async ({ page }) =>
   for (const g of ['Hazırlık', 'Satış', 'Para']) await expect(nav.getByText(g, { exact: true })).toBeVisible()
   await nav.getByRole('link', { name: /^Ürünler/ }).click()
   await expect(nav.getByRole('link', { name: /^Ürünler/ })).toHaveAttribute('aria-current', 'page')
+  // the active link is white, the others the pale teal (both colour classes are on the active link)
+  await expect(nav.getByRole('link', { name: /^Ürünler/ })).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(nav.getByRole('link', { name: /^Firmam/ })).toHaveCSS('color', 'rgb(207, 227, 225)')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
@@ -217,4 +221,29 @@ test('phone: widening the screen closes the sheet and frees the page', async ({ 
   expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden')
   await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Firmam/ }).click()
   await expect(page).toHaveURL(/\/company/)
+})
+
+// WCAG 2.x contrast, computed from the token values in index.css so a palette change that breaks reading fails here.
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+const ratio = (a: string, b: string) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
+const cssText = readFileSync('src/index.css', 'utf8')
+const tok = (name: string) => {
+  const m = cssText.match(new RegExp(`--color-${name}: *(#[0-9a-fA-F]{6})`))
+  if (!m) throw new Error(`token ${name} not found in index.css`)
+  return m[1]
+}
+
+test('trade-house colour pairs meet WCAG contrast', () => {
+  const white = '#FFFFFF'
+  for (const bg of [tok('cream'), white])
+    for (const fg of ['ink', 'muted', 'slate-500', 'accent', 'danger'])
+      expect(ratio(tok(fg), bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
+  expect(ratio(tok('field'), white), 'input border on white').toBeGreaterThanOrEqual(3)
+  expect(ratio(white, tok('accent')), 'white on accent').toBeGreaterThanOrEqual(4.5)
+  expect(ratio(white, tok('accent-hover')), 'white on accent-hover').toBeGreaterThanOrEqual(4.5)
+  // side-menu text colours are literals in components/frame
+  for (const fg of ['#CFE3E1', '#8FB3B0']) expect(ratio(fg, tok('deep')), `${fg} on deep`).toBeGreaterThanOrEqual(4.5)
 })

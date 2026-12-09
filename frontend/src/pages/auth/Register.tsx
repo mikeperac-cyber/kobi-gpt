@@ -55,7 +55,7 @@ export default function Register() {
         </Field>
         <div>
           <label className="flex items-start gap-3 min-h-11 text-sm">
-            <input type="checkbox" checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} className="mt-1 size-5 accent-brand" />
+            <input type="checkbox" checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} className="mt-1 size-5 accent-accent" />
             <span>
               {t('auth.kvkkLabel')}{' '}
               <button type="button" onClick={() => setModal(true)} className="underline font-semibold">{t('auth.kvkkLink')}</button>{' '}

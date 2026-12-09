@@ -80,7 +80,7 @@ export default function QuoteBuilder() {
   }
 
   if (!lead || !products) return <PageSkeleton error={err} />
-  if (products.length === 0) return <div role="status" className="space-y-3"><p>{t('quotes.noProducts')}</p><Link to="/products" className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold bg-brand text-white">{t('products.add')}</Link></div>
+  if (products.length === 0) return <div role="status" className="space-y-3"><p>{t('quotes.noProducts')}</p><Link to="/products" className="min-h-11 inline-flex items-center px-4 rounded-lg font-semibold bg-accent text-white hover:bg-accent-hover">{t('products.add')}</Link></div>
 
   return (
     <section className="space-y-4">

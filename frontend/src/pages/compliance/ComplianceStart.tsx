@@ -12,7 +12,7 @@ export default function ComplianceStart({ products, productId, onProduct, params
   params: Params; onParams(p: Params): void; isFood: boolean; hasReport: boolean; busy: boolean; onStart(): void
 }) {
   const { t } = useTranslation()
-  if (products.length === 0) return <div className="space-y-3"><p>{t('compliance.noProducts')}</p><Link to="/products" className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold bg-brand text-white">{t('products.add')}</Link></div>
+  if (products.length === 0) return <div className="space-y-3"><p>{t('compliance.noProducts')}</p><Link to="/products" className="min-h-11 inline-flex items-center px-4 rounded-lg font-semibold bg-accent text-white hover:bg-accent-hover">{t('products.add')}</Link></div>
   const set = (p: Partial<Params>) => onParams({ ...params, ...p })
   return (
     <form className="space-y-5 max-w-xl" onSubmit={(e) => { e.preventDefault(); onStart() }}>

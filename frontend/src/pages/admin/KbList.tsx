@@ -43,7 +43,7 @@ export default function KbList() {
       <div role="tablist" className="flex gap-1 overflow-x-auto">
         {KINDS.map((k) => (
           <button key={k} role="tab" aria-selected={k === kind} onClick={() => { setKind(k); setForm(null); setRows(null) }}
-            className={`min-h-11 px-3 text-sm ${k === kind ? 'font-bold underline underline-offset-4 decoration-brand' : 'text-slate-700'}`}>{t(`adminKb.tabs.${k}`)}</button>
+            className={`min-h-11 px-3 text-sm ${k === kind ? 'font-bold underline underline-offset-4 decoration-accent' : 'text-slate-700'}`}>{t(`adminKb.tabs.${k}`)}</button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">

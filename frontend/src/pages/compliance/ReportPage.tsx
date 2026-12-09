@@ -55,7 +55,7 @@ export default function ReportPage({ initial, onRerun }: { initial: Report; onRe
     <div className="space-y-6 max-w-3xl">
       <div className="flex flex-wrap gap-3 items-center">
         <Button variant="secondary" onClick={onRerun}>{t('compliance.rerun')}</Button>
-        <a href={`/api/compliance/reports/${rep.id}/pdf`} className="inline-flex items-center min-h-11 px-4 rounded-md font-semibold bg-accent text-white hover:bg-accent-hover">{t('compliance.pdf')}</a>
+        <a href={`/api/compliance/reports/${rep.id}/pdf`} className="inline-flex items-center min-h-11 px-4 rounded-lg font-semibold bg-accent text-white hover:bg-accent-hover">{t('compliance.pdf')}</a>
       </div>
       {rep.ui_language && rep.ui_language !== (en ? 'en' : 'tr') && <p className="text-sm text-slate-600" role="note">{t('compliance.langNote')}</p>}
       {rep.no_match ? <NoMatch /> : (

@@ -111,7 +111,7 @@ export default function CompanyFields({ value: v, onChange, errs }: { value: Com
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-3">
           {CERTS.map((c) => (
             <label key={c} className="flex items-center gap-3 min-h-11 text-sm">
-              <input type="checkbox" checked={v.certifications.includes(c)} onChange={() => toggle(c)} className="size-5 accent-brand" />
+              <input type="checkbox" checked={v.certifications.includes(c)} onChange={() => toggle(c)} className="size-5 accent-accent" />
               {t(`company.certNames.${c}`)}
             </label>
           ))}

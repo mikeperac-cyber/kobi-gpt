@@ -1,15 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-// Seed test accounts: with DATABASE_URL=mongomock:// and SEED_PASSWORD empty the password is the documented demo default.
-const PASS = process.env.SEED_PASSWORD || 'demo12345'
-
-async function login(page: Page, email: string) {
-  await page.goto('/login')
-  await page.getByLabel('E-posta').fill(email)
-  await page.getByLabel('Şifre').fill(PASS)
-  await page.getByRole('button', { name: 'Giriş yap' }).click()
-  await expect(page.getByRole('heading', { name: 'İhracat Panosu' })).toBeVisible()
-}
+import { expect, test } from '@playwright/test'
+import { PASS, login } from './helpers'
 
 test.beforeEach(async ({ request }) => {
   // Return Gaziantep to its clean seed state so reruns against a reused server start the same way.

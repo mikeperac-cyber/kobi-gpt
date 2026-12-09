@@ -92,7 +92,9 @@ export default function Editor({ initial, onPublished, onRestart }: {
         ))}
       </div>
       <div className={`border border-slate-300 rounded-lg overflow-auto max-h-[75vh] bg-white ${device === 'mobile' ? 'w-[390px] max-w-full mx-auto rounded-[2rem] border-4 border-navy' : ''}`}>
-        <StorefrontView config={tab === 'review' ? cfg.de : cfg[tab]} template={template} lang={tab === 'en' ? 'en' : 'de'} device={device} />
+        <div className="buyer-look">
+          <StorefrontView config={tab === 'review' ? cfg.de : cfg[tab]} template={template} lang={tab === 'en' ? 'en' : 'de'} device={device} />
+        </div>
       </div>
     </div>
   )

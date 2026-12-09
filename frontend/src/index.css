@@ -4,6 +4,71 @@
   --color-brand: #C8102E;
   --color-navy: #0B1F3A;
   --font-sans: "Noto Sans", system-ui, sans-serif;
+  --font-serif: "Noto Serif", Georgia, serif;
+  --color-deep: #0F3D3E;
+  --color-cream: #FBF8F3;
+  --color-ink: #1F2A2A;
+  --color-muted: #55706F;
+  --color-accent: #B45309;
+  --color-accent-hover: #92400E;
+  --color-line: #E6DFD3;
+  --color-field: #857B6C;
+  --color-success: #0F7A4A;
+  --color-danger: #C8102E;
+  --color-logo: #E8A25C;
+}
+
+/* Stock values, captured at :root before any scope re-points them, so .buyer-look can restore them. */
+:root {
+  --stock-navy: var(--color-navy);
+  --stock-slate-50: var(--color-slate-50);
+  --stock-slate-100: var(--color-slate-100);
+  --stock-slate-200: var(--color-slate-200);
+  --stock-slate-300: var(--color-slate-300);
+  --stock-slate-400: var(--color-slate-400);
+  --stock-slate-500: var(--color-slate-500);
+  --stock-slate-600: var(--color-slate-600);
+  --stock-slate-700: var(--color-slate-700);
+  --stock-slate-800: var(--color-slate-800);
+  --stock-slate-900: var(--color-slate-900);
+}
+
+/* Producer app: warm trade-house palette by re-pointing the stock colours, so existing classes pick it up. */
+.producer {
+  --color-navy: #0F3D3E;
+  --color-slate-50: #FBF8F3;
+  --color-slate-100: #F3EEE5;
+  --color-slate-200: #E6DFD3;
+  --color-slate-300: #CFC6B6;
+  --color-slate-400: #A89F90;
+  --color-slate-500: #62706F;
+  --color-slate-600: #55706F;
+  --color-slate-700: #3A4F4E;
+  --color-slate-800: #2A3B3B;
+  --color-slate-900: #1F2A2A;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* Storefront preview inside the producer app: back to the stock look. */
+.buyer-look {
+  --color-navy: var(--stock-navy);
+  --color-slate-50: var(--stock-slate-50);
+  --color-slate-100: var(--stock-slate-100);
+  --color-slate-200: var(--stock-slate-200);
+  --color-slate-300: var(--stock-slate-300);
+  --color-slate-400: var(--stock-slate-400);
+  --color-slate-500: var(--stock-slate-500);
+  --color-slate-600: var(--stock-slate-600);
+  --color-slate-700: var(--stock-slate-700);
+  --color-slate-800: var(--stock-slate-800);
+  --color-slate-900: var(--stock-slate-900);
+}
+
+@layer base {
+  .producer :is(h1, h2, h3) { font-family: var(--font-serif); }
+  /* after the rule above, same specificity: the storefront keeps its own heading font */
+  .buyer-look h1, .buyer-look h2, .buyer-look h3 { font-family: inherit; }
 }
 
 body { @apply bg-slate-50 text-navy font-sans; }

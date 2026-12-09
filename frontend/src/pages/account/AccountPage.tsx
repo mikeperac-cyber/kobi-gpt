@@ -70,7 +70,7 @@ export default function AccountPage() {
             <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" required />
           </Field>
           {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
-          <Button type="submit" disabled={busy || !confirm || !pw}>{busy ? t('auth.submitting') : t('account.deleteButton')}</Button>
+          <Button variant="danger" type="submit" disabled={busy || !confirm || !pw}>{busy ? t('auth.submitting') : t('account.deleteButton')}</Button>
         </form>
       </Card>
     </div>

@@ -64,7 +64,7 @@ export default function Wizard() {
       <h1 className="text-2xl font-semibold">{t('onboarding.title')}</h1>
       <p className="text-sm font-semibold mt-2" aria-live="polite">{t('onboarding.stepOf', { n: step + 1, total: 3 })}</p>
       <div className="h-2 bg-slate-200 rounded-full mt-1 mb-5" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1}>
-        <div className="h-2 bg-brand rounded-full transition-all" style={{ width: `${((step + 1) / 3) * 100}%` }} />
+        <div className="h-2 bg-accent rounded-full transition-all" style={{ width: `${((step + 1) / 3) * 100}%` }} />
       </div>
       {step === 0 && <StepCompany value={company} onChange={(v) => { setCompany(v); setCErrs({}) }} errs={cErrs} />}
       {step === 1 && <StepProduct value={product} onChange={(v) => { setProduct(v); setPErrs({}) }} errs={pErrs} />}

@@ -20,14 +20,14 @@ export default function Textarea({ className = '', voice = false, ...p }: Props)
     setNative.call(el, next)
     el.dispatchEvent(new Event('input', { bubbles: true }))
   })
-  const area = <textarea ref={ref} rows={4} {...p} className={`w-full px-3 py-2 rounded-md border border-slate-300 bg-white focus:outline-2 focus:outline-navy ${className}`} />
+  const area = <textarea ref={ref} rows={4} {...p} className={`w-full px-3 py-2 rounded-lg border border-field bg-white focus:outline-2 focus:outline-deep ${className}`} />
   if (!voice || !speech.supported || p.disabled || p.readOnly) return area
   return (
     <div>
       {area}
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <button type="button" onClick={speech.listening ? speech.stop : speech.start} aria-pressed={speech.listening}
-          className="min-h-11 px-3 rounded-md border border-slate-300 bg-white text-sm font-semibold text-navy focus-visible:outline-2 focus-visible:outline-navy">
+          className="min-h-11 px-3 rounded-lg border border-field bg-white text-sm font-semibold text-deep focus-visible:outline-2 focus-visible:outline-deep">
           {speech.listening ? `■ ${t('storefront.micStop')}` : `🎤 ${t('storefront.mic')}`}
         </button>
         {speech.listening && <span className="text-sm text-slate-600" role="status">{t('storefront.listening')} {speech.transcript}</span>}

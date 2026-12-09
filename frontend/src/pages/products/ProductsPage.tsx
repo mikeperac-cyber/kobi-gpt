@@ -104,7 +104,7 @@ export default function ProductsPage() {
           <p className="mb-4">{t('products.deleteBody', { name: deleting.name_tr })}</p>
           <div className="flex gap-3">
             <Button variant="secondary" onClick={() => setDeleting(null)}>{t('common.cancel')}</Button>
-            <Button className="flex-1" disabled={busy} onClick={() => void remove()}>{t('products.delete')}</Button>
+            <Button variant="danger" className="flex-1" disabled={busy} onClick={() => void remove()}>{t('products.delete')}</Button>
           </div>
         </Modal>
       )}

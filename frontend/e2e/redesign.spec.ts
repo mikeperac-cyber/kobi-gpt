@@ -48,3 +48,15 @@ test('storefront preview in the editor keeps the buyer look', async ({ page }) =
   expect(look.heading).not.toBeNull()
   expect(look.heading).not.toContain('noto serif')
 })
+
+test('shared parts use the trade-house styles', async ({ page }) => {
+  await page.goto('/login')
+  const btn = page.getByRole('button', { name: 'Giriş yap' })
+  expect(await btn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(180, 83, 9)')
+  const input = page.getByLabel('E-posta')
+  expect(await input.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgb(133, 123, 108)')
+  await login(page, 'bozkurt@demo.local')
+  await page.goto('/company')
+  const sel = page.locator('main select').first()
+  expect(await sel.evaluate((el) => getComputedStyle(el).appearance)).toBe('none')
+})

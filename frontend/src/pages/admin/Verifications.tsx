@@ -79,7 +79,7 @@ export default function Verifications() {
             <Textarea className="mt-1" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
           </label>
           <div className="flex gap-2 mt-4">
-            <Button disabled={!reason.trim() || busy === rejecting.id} onClick={() => void decide(rejecting, 'reject', { reason })}>{t('adminVerify.reject')}</Button>
+            <Button variant="danger" disabled={!reason.trim() || busy === rejecting.id} onClick={() => void decide(rejecting, 'reject', { reason })}>{t('adminVerify.reject')}</Button>
             <Button variant="secondary" onClick={() => setRejecting(null)}>{t('common.cancel')}</Button>
           </div>
         </Modal>

@@ -15,7 +15,7 @@ export default function Notifications({ items, onRead }: { items: Notif[]; onRea
           {items.map((n) => (
             <li key={n.id}>
               <button type="button" onClick={() => !n.read && onRead(n.id)} className="w-full min-h-11 py-2 text-left flex items-start gap-2">
-                <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-brand'}`} />
+                <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-accent'}`} />
                 <span className={`flex-1 text-sm ${n.read ? 'text-slate-600' : 'font-semibold'}`}>
                   {i18n.exists(n.message_key) ? t(n.message_key, n.params) : t('dashboard.notif.unknown')}
                 </span>

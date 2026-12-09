@@ -345,3 +345,40 @@ async def test_trade_documents_english_and_hs_code(producer, db):
     await db.products.update_one({}, {"$set": {"hs_code_confirmed": "080251"}})
     t = text((await p["client"].get(f"/api/quotes/{q['id']}/documents/proforma")).content)
     assert "Proforma Invoice" in t and "080251" in t and "Türkiye" in t
+
+
+async def test_approved_quote_is_emailed_with_its_pdf(producer, db, monkeypatch):
+    from app.services import outreach_service as svc
+    from tests.test_approval_gate import FakeMail
+
+    fake = FakeMail()
+    monkeypatch.setattr(svc, "get_email_provider", lambda: fake)
+    p = await producer("Ali")
+    lid = await lead(p)
+    await db.leads.update_one({}, {"$set": {"email": "hans@mueller.de"}})
+    q = (await make(p, lid)).json()
+    r = await p["client"].post(f"/api/quotes/{q['id']}/approve")
+    assert r.status_code == 200, r.text
+    assert r.json()["delivery_channel"] == "fake"
+    [sent] = fake.sent
+    assert sent["to"] == "hans@mueller.de" and sent["subject"] == "Angebot – Bozkurt Gıda"
+    assert sent["body"].startswith("Guten Tag Hans,") and sent["reply_to"] == "info@bozkurt.com"
+    [(name, data)] = sent["attachments"]
+    assert name.endswith(".pdf") and data[:4] == b"%PDF" and "Müller GmbH" in text(data)
+    assert (await db.quotes.find_one({}))["pdf_url"]
+
+
+async def test_quote_send_failure_keeps_the_draft(producer, db, monkeypatch):
+    from app.services import outreach_service as svc
+    from tests.test_approval_gate import FakeMail
+
+    monkeypatch.setattr(svc, "get_email_provider", lambda: FakeMail(fail=True))
+    p = await producer("Ali")
+    lid = await lead(p)
+    await db.leads.update_one({}, {"$set": {"email": "hans@mueller.de"}})
+    q = (await make(p, lid)).json()
+    r = await p["client"].post(f"/api/quotes/{q['id']}/approve")
+    assert r.status_code == 502
+    d = await db.quotes.find_one({})
+    assert d["status"] == "draft" and d["approved_at"] is None
+    assert (await db.leads.find_one({}))["status"] != "quoted"

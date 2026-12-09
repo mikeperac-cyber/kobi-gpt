@@ -60,7 +60,7 @@ async def edit(message_id: str, body: MessageEditIn, company: dict = Depends(cur
 @router.post("/messages/{message_id}/approve")
 async def approve(message_id: str, company: dict = Depends(current_company), user: dict = Depends(current_user)):
     msg = await owned("messages", message_id, str(company["_id"]))
-    return to_json(await svc.approve_and_send(get_db(), msg["_id"], user))
+    return to_json(await svc.approve_and_send(get_db(), msg["_id"], user, company))
 
 
 @router.post("/messages/{message_id}/reject")
@@ -92,4 +92,4 @@ async def approvals(company: dict = Depends(current_company)):
     quotes.sort(key=lambda q: q["created_at"].timestamp(), reverse=True)
     for q in quotes:
         q["lead"] = summary(leads.get(q["lead_id"], {}))
-    return {"messages": to_json(drafts), "quotes": to_json(quotes)}
+    return {"messages": to_json(drafts), "quotes": to_json(quotes), "direct_send": svc.get_email_provider() is not None}

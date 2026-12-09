@@ -53,6 +53,7 @@ export interface Message {
   translation_fallback?: boolean
   fallback?: boolean
   status: string
+  delivery_channel?: string | null
   created_at: string
   analysis?: Analysis
 }

@@ -83,7 +83,12 @@ async def get_quote(quote_id: str, company: dict = Depends(current_company)):
 @router.post("/{quote_id}/approve")
 async def approve(quote_id: str, company: dict = Depends(current_company), user: dict = Depends(current_user)):
     q = await owned("quotes", quote_id, str(company["_id"]))
-    return to_json(await svc.approve_quote(get_db(), q["_id"], user))
+
+    async def pdf() -> tuple[str, bytes]:
+        lead = await owned("leads", q["lead_id"], str(company["_id"]))
+        return await _buyer_pdf(get_db(), company, q, lead)
+
+    return to_json(await svc.approve_quote(get_db(), q["_id"], user, company, pdf))
 
 
 @router.post("/{quote_id}/reject")
@@ -102,16 +107,27 @@ async def pdf(quote_id: str, preview: int = 0, company: dict = Depends(current_c
     db = get_db()
     q = await owned("quotes", quote_id, str(company["_id"]))
     lead = await owned("leads", q["lead_id"], str(company["_id"]))
+    if preview:
+        product = await db.products.find_one({"_id": ObjectId(q["product_id"])}) or {}
+        lang = user.get("ui_language", "tr")
+        cpub, qpub = _public_parts(company, q, lead)
+        data = quote_pdf(qpub, cpub, {"name": await _product_name(db, company, product, lang)}, lang)
+        name = STRINGS["quote"][lang]["file"]
+    else:
+        name, data = await _buyer_pdf(db, company, q, lead)
+    return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+async def _buyer_pdf(db, company: dict, q: dict, lead: dict) -> tuple[str, bytes]:
+    """The quote PDF in the buyer's language, stored as the quote's pdf_url. Returns (file name, bytes)."""
     product = await db.products.find_one({"_id": ObjectId(q["product_id"])}) or {}
-    lang = user.get("ui_language", "tr") if preview else svc.buyer_language(lead.get("country", ""))
+    lang = svc.buyer_language(lead.get("country", ""))
     cpub, qpub = _public_parts(company, q, lead)
     data = quote_pdf(qpub, cpub, {"name": await _product_name(db, company, product, lang)}, lang)
-    if not preview:
-        url = await get_storage().save_file(data, f"quotes/{company['_id']}", ".pdf")
-        await record_upload(db, url, company["owner_id"])
-        await db.quotes.update_one({"_id": q["_id"]}, {"$set": {"pdf_url": url}})
-    return Response(data, media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="{STRINGS["quote"][lang]["file"]}"'})
+    url = await get_storage().save_file(data, f"quotes/{company['_id']}", ".pdf")
+    await record_upload(db, url, company["owner_id"])
+    await db.quotes.update_one({"_id": q["_id"]}, {"$set": {"pdf_url": url}})
+    return STRINGS["quote"][lang]["file"], data
 
 
 def _public_parts(company: dict, q: dict, lead: dict) -> tuple[dict, dict]:

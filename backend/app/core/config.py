@@ -22,7 +22,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 45
     demo_llm_timeout_seconds: float = 25
     frontend_origin: str = "http://localhost:5173"
-    email_provider: str = ""
+    email_provider: str = ""  # "resend" = approved messages and quotes are sent by the app; empty = mail-app hand-off
+    resend_api_key: str = ""
+    email_from: str = ""  # address on a domain verified in Resend, e.g. teklif@mail.example.com
     seed_password: str = ""
     demo_whatsapp_phone: str = ""  # presenter's own phone; seeded demo numbers are invented
     admin_email: str = ""

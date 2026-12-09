@@ -126,21 +126,67 @@ async def test_reject_resets_lead_status(db, producer, fake_llm):
     assert (await db.leads.find_one({"_id": ObjectId(lid)}))["status"] == "new"
 
 
-async def test_failed_provider_releases_claim(db, producer, fake_llm, monkeypatch):
-    from app.services import outreach_service as o
+class FakeMail:
+    name = "fake"
 
-    class Boom:
-        async def send(self, *a):
+    def __init__(self, fail=False):
+        self.sent, self.fail = [], fail
+
+    async def send(self, to, subject, body, **kw):
+        if self.fail:
             raise RuntimeError("smtp down")
+        self.sent.append({"to": to, "subject": subject, "body": body, **kw})
+        return "id-1"
 
-    monkeypatch.setattr(o, "get_email_provider", lambda: Boom())
-    monkeypatch.setenv("EMAIL_PROVIDER", "x")
-    from app.core.config import get_settings
-    get_settings.cache_clear()
+
+@pytest.fixture
+def mail(monkeypatch):
+    from app.services import outreach_service as o
+    fake = FakeMail()
+    monkeypatch.setattr(o, "get_email_provider", lambda: fake)
+    return fake
+
+
+async def test_failed_provider_releases_claim(db, producer, fake_llm, mail):
+    mail.fail = True
     fake_llm.responses = _llm()
     p = await producer("Ali")
     _, mid = await _draft(db, p)
-    with pytest.raises(RuntimeError):
-        await p["client"].post(f"/api/messages/{mid}/approve")
+    r = await p["client"].post(f"/api/messages/{mid}/approve")
+    assert r.status_code == 502 and r.json()["detail"]["code"] == "send_failed"
     m = await db.messages.find_one({})
     assert m["status"] == "draft" and m["approved_at"] is None
+    from bson import ObjectId
+    assert (await db.leads.find_one({"_id": ObjectId(m["lead_id"])}))["status"] != "sent"
+
+
+async def test_approve_sends_from_company_with_replies_to_producer(db, producer, fake_llm, mail):
+    fake_llm.responses = _llm()
+    p = await producer("Ali")
+    _, mid = await _draft(db, p)
+    r = await p["client"].post(f"/api/messages/{mid}/approve")
+    assert r.status_code == 200, r.text
+    assert r.json()["delivery_channel"] == "fake" and r.json()["status"] == "sent"
+    [sent] = mail.sent
+    m = await db.messages.find_one({})
+    assert sent["to"] == "k@nuss.de" and sent["subject"] == m["subject"] and sent["body"] == m["body"]
+    assert sent["sender_name"] == "Bozkurt Gıda via KOBİ-GPT"
+    assert sent["reply_to"] == "info@bozkurt.com"  # the company's contact address, not the app's
+    assert sent["key"] == f"message-{mid}"
+
+
+async def test_reply_to_falls_back_to_the_producer_login_email(db, producer, fake_llm, mail):
+    fake_llm.responses = _llm()
+    p = await producer("Ali")
+    await db.companies.update_one({}, {"$set": {"contact.email": None}})
+    _, mid = await _draft(db, p)
+    assert (await p["client"].post(f"/api/messages/{mid}/approve")).status_code == 200
+    assert mail.sent[0]["reply_to"] == "ali@firma.com"
+
+
+async def test_buyer_without_email_falls_back_to_mail_app(db, producer, fake_llm, mail):
+    fake_llm.responses = _llm()
+    p = await producer("Ali")
+    _, mid = await _draft(db, p, email="")
+    r = await p["client"].post(f"/api/messages/{mid}/approve")
+    assert r.status_code == 200 and r.json()["delivery_channel"] == "mailto" and mail.sent == []

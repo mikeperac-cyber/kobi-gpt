@@ -72,6 +72,7 @@
     "placeholderNote": "Fields in square brackets must be completed by the platform operator before launch."
   },
   "errors": {
+    "send_failed": "The email could not be sent. The message is still a draft; try again in a few minutes.",
     "not_won": "This action is only available for won buyers (closed sales).",
     "conflict_retry": "This record changed meanwhile; refresh and try again.",
     "import_rows_invalid": "The file has invalid rows; nothing was added.",
@@ -727,7 +728,9 @@
   },
   "approvals": {
     "title": "Awaiting approval",
-    "intro": "Nothing leaves without your approval. When you approve, your mail app opens and you send it from there.",
+    "intro": "Nothing leaves without your approval.",
+    "introMailApp": "When you approve, your mail app opens and you send it from there.",
+    "introDirect": "When you approve, the email goes to the buyer straight away. Their reply comes to your own inbox.",
     "empty": "Nothing is waiting for approval.",
     "kind": {
       "cold": "First-contact message",
@@ -743,6 +746,7 @@
     "rejectConfirm": "Reject",
     "working": "Working…",
     "handed": "Handed to your mail app",
+    "sent": "Sent to {{email}}. The reply will come to your own inbox.",
     "copied": "Copied to clipboard",
     "attachPdf": "Attach the PDF to the email",
     "quoteSummary": "{{qty}} · {{incoterm}} · total {{total}}",

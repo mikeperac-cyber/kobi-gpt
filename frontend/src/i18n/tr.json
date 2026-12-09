@@ -72,6 +72,7 @@
     "placeholderNote": "Köşeli parantezli alanlar yayın öncesinde platform işletmecisi tarafından doldurulmalıdır."
   },
   "errors": {
+    "send_failed": "E-posta gönderilemedi. Mesaj taslak olarak duruyor; birkaç dakika sonra tekrar deneyin.",
     "not_won": "Bu işlem yalnızca kazanılan (satışı kapanan) alıcılar için kullanılabilir.",
     "conflict_retry": "Kayıt bu arada değişti, sayfayı yenileyip tekrar deneyin.",
     "import_rows_invalid": "Dosyada geçersiz satırlar var; hiçbir kayıt eklenmedi.",
@@ -727,7 +728,9 @@
   },
   "approvals": {
     "title": "Onay Bekleyenler",
-    "intro": "Hiçbir mesaj veya teklif siz onaylamadan çıkmaz. Onayladığınızda e-posta uygulamanız açılır; göndermeyi orada siz yaparsınız.",
+    "intro": "Hiçbir mesaj veya teklif siz onaylamadan çıkmaz.",
+    "introMailApp": "Onayladığınızda e-posta uygulamanız açılır; göndermeyi orada siz yaparsınız.",
+    "introDirect": "Onayladığınızda e-posta alıcıya hemen gönderilir. Alıcının cevabı kendi e-posta kutunuza gelir.",
     "empty": "Onay bekleyen bir şey yok.",
     "kind": {
       "cold": "İlk temas mesajı",
@@ -743,6 +746,7 @@
     "rejectConfirm": "Reddet",
     "working": "İşleniyor…",
     "handed": "Mail uygulamasına aktarıldı",
+    "sent": "Gönderildi: {{email}}. Cevap kendi e-posta kutunuza gelecek.",
     "copied": "Panoya kopyalandı",
     "attachPdf": "PDF'i e-postaya ekleyin",
     "quoteSummary": "{{qty}} · {{incoterm}} · toplam {{total}}",

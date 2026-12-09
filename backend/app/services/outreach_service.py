@@ -1,9 +1,10 @@
 import json
+import logging
 import re
 from datetime import datetime, timezone
 
 from pathlib import Path
-from typing import Protocol
+from typing import Awaitable, Callable, Protocol
 
 from bson import ObjectId
 from fastapi import HTTPException
@@ -15,6 +16,7 @@ from app.core.serialize import public_product
 from app.core.text import EMAIL_ANY, tr_fold
 from app.models.message import DraftOut, ReplyAnalysisOut, TranslationOut
 from app.services import agent_steps
+from app.services.email_service import configured_provider, display_name
 from app.services.llm_service import generate_json
 from app.services.storefront_service import COMPANY_KEYS, contains_floor
 
@@ -66,12 +68,50 @@ def detect_red_flags(text: str, lead: dict) -> list[str]:
     return sorted(out, key=RED_FLAGS.index)
 
 
+log = logging.getLogger(__name__)
+
+
 class EmailProvider(Protocol):
-    async def send(self, to: str, subject: str, body: str) -> str: ...
+    name: str
+
+    async def send(self, to: str, subject: str, body: str, *, sender_name: str, reply_to: str | None,
+                   key: str, attachments: list[tuple[str, bytes]] | None = None) -> str: ...
 
 
 def get_email_provider() -> EmailProvider | None:
-    return None  # MVP: no provider built; settings.email_provider is the hook for later
+    return configured_provider()
+
+
+# Cover email for an approved quote; the quote itself is the attached PDF. Same text as frontend buyerStrings.ts.
+QUOTE_COVER = {
+    "de": ("Angebot", "Guten Tag{name},\n\nvielen Dank für Ihr Interesse. Anbei erhalten Sie unser Angebot als PDF.\n"
+                      "Bei Fragen melde ich mich gern.\n\nMit freundlichen Grüßen"),
+    "en": ("Quotation", "Dear{name},\n\nThank you for your interest. Please find our quotation attached as a PDF.\n"
+                        "I am happy to answer any questions.\n\nKind regards"),
+}
+
+
+def quote_cover(lang: str, contact_name: str | None, company_name: str) -> tuple[str, str]:
+    subject, body = QUOTE_COVER["de" if lang == "de" else "en"]
+    name = f" {contact_name}" if contact_name else ("" if lang == "de" else " Sir or Madam")
+    return f"{subject} – {company_name}" if company_name else subject, body.format(name=name)
+
+
+async def deliver(company: dict, user: dict, to: str, subject: str, body: str, key: str,
+                  attachments: list[tuple[str, bytes]] | None = None) -> str:
+    """Sends an approved email and returns the service's name. 'mailto' = no email service set up or no buyer
+    address: nothing is sent here and the producer's browser hands the text to their mail app, as before."""
+    provider = get_email_provider()
+    if not provider or not to:
+        return "mailto"
+    reply_to = (company.get("contact") or {}).get("email") or user.get("email")
+    try:
+        await provider.send(to, subject, body, sender_name=display_name(company.get("name", "")),
+                            reply_to=reply_to, key=key, attachments=attachments)
+    except Exception as e:
+        log.warning("email send failed: %s", type(e).__name__)
+        raise err(502, "send_failed") from e
+    return provider.name
 
 
 def err(status: int, code: str) -> HTTPException:
@@ -220,8 +260,10 @@ async def claim_draft(coll, doc_id, now) -> None:
         raise err(409, "not_draft")
 
 
-async def approve_quote(db, quote_id, user: dict) -> dict:
-    """The ONLY code path that sets a quote to `sent` (same gate as messages; no daily limit)."""
+async def approve_quote(db, quote_id, user: dict, company: dict,
+                        pdf: Callable[[], Awaitable[tuple[str, bytes]]] | None = None) -> dict:
+    """The ONLY code path that sets a quote to `sent` (same gate as messages; no daily limit).
+    `pdf` builds the buyer's PDF; it is only called when the app sends the email itself."""
     q = await db.quotes.find_one({"_id": quote_id})
     if not q or q["status"] != "draft":
         raise err(409, "not_draft")
@@ -230,7 +272,16 @@ async def approve_quote(db, quote_id, user: dict) -> dict:
         raise err(409, "do_not_contact")
     now = datetime.now(timezone.utc)
     await claim_draft(db.quotes, q["_id"], now)
-    upd = {"status": "sent", "approved_by": str(user["_id"]), "approved_at": now, "delivery_channel": "mailto"}
+    to = (lead or {}).get("email", "")
+    try:
+        atts = [await pdf()] if pdf and to and get_email_provider() else None
+        subject, body = quote_cover(buyer_language((lead or {}).get("country", "")), (lead or {}).get("contact_name"),
+                                    company.get("name", ""))
+        channel = await deliver(company, user, to, subject, body, f"quote-{q['_id']}", atts)
+    except Exception:
+        await db.quotes.update_one({"_id": q["_id"], "status": "sending"}, {"$set": {"status": "draft", "approved_at": None}})
+        raise
+    upd = {"status": "sent", "approved_by": str(user["_id"]), "approved_at": now, "delivery_channel": channel}
     moved = False
     try:
         assert_sent_has_approval({**q, **upd})
@@ -247,7 +298,7 @@ async def approve_quote(db, quote_id, user: dict) -> dict:
     return {**q, **upd}
 
 
-async def approve_and_send(db, message_id, user: dict) -> dict:
+async def approve_and_send(db, message_id, user: dict, company: dict) -> dict:
     """The ONLY code path that sets a message to `sent`."""
     msg = await db.messages.find_one({"_id": message_id})
     if not msg or msg["status"] != "draft":
@@ -270,14 +321,12 @@ async def approve_and_send(db, message_id, user: dict) -> dict:
         if n > DAILY_LIMIT:
             await release()
             raise err(429, "daily_limit")
-    channel, provider = "mailto", get_email_provider()
-    if get_settings().email_provider and provider:
-        try:
-            await provider.send((lead or {}).get("email", ""), msg["subject"], msg["body"])
-        except Exception:
-            await release()
-            raise
-        channel = get_settings().email_provider
+    try:
+        channel = await deliver(company, user, (lead or {}).get("email", ""), msg["subject"] or "", msg["body"],
+                                f"message-{msg['_id']}")
+    except Exception:
+        await release()
+        raise
     upd = {"status": "sent", "approved_by": str(user["_id"]), "approved_at": now, "delivery_channel": channel}
     moved = False
     try:

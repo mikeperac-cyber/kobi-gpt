@@ -62,11 +62,15 @@ async function downloadPdf(id: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 
+/** The backend sent the email itself; 'mailto' (or nothing) = the browser hands it to the mail app. */
+const sentByApp = (channel?: string | null) => !!channel && channel !== 'mailto'
+
 const HOW = { mailto: 'approvals.handed', clipboard: 'approvals.copied', failed: 'approvals.copyFailed' } as const
 
 export default function ApprovalQueue() {
   const { t } = useTranslation()
   const [items, setItems] = useState<Item[] | null>(null)
+  const [direct, setDirect] = useState(false)
   const [busy, setBusy] = useState('')
   const [toast, setToast] = useState<string[]>([])
   const [err, setErr] = useState('')
@@ -77,7 +81,8 @@ export default function ApprovalQueue() {
 
   const load = useCallback(async () => {
     try {
-      const r = await api<{ messages: Msg[]; quotes: Q[] }>('/api/approvals')
+      const r = await api<{ messages: Msg[]; quotes: Q[]; direct_send?: boolean }>('/api/approvals')
+      setDirect(!!r.direct_send)
       const all: Item[] = [...r.messages.map((m) => ({ kind: 'message' as const, at: m.created_at, m })), ...r.quotes.map((q) => ({ kind: 'quote' as const, at: q.created_at, q }))]
       all.sort((a, b) => b.at.localeCompare(a.at))
       setItems(all)
@@ -94,16 +99,23 @@ export default function ApprovalQueue() {
     try {
       if (i.kind === 'message') {
         const m = await api<Message>(`/api/messages/${i.m.id}/approve`, { method: 'POST' })
-        const subj = m.subject ?? i.m.subject ?? '', bod = m.body ?? i.m.body
-        const how = await handOff(i.m.lead.email, subj, bod)
-        remove(i)
-        if (how === 'failed') setManual(`Subject: ${subj}
+        if (sentByApp(m.delivery_channel)) {
+          remove(i)
+          setToast([t('approvals.sent', { email: i.m.lead.email })])
+        } else {
+          const subj = m.subject ?? i.m.subject ?? '', bod = m.body ?? i.m.body
+          const how = await handOff(i.m.lead.email, subj, bod)
+          remove(i)
+          if (how === 'failed') setManual(`Subject: ${subj}
 
 ${bod}`)
-        setToast([t(HOW[how])])
+          setToast([t(HOW[how])])
+        }
+      } else if (sentByApp((await api<{ delivery_channel?: string | null }>(`/api/quotes/${i.q.id}/approve`, { method: 'POST' })).delivery_channel)) {
+        remove(i)
+        setToast([t('approvals.sent', { email: i.q.lead.email })])
       } else {
         const q = i.q
-        await api(`/api/quotes/${q.id}/approve`, { method: 'POST' })
         remove(i)
         const lang = buyerLang(q.lead.country ?? '')
         const msgs: string[] = []
@@ -136,7 +148,7 @@ ${text}`)
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">{t('approvals.title')}</h1>
-      <p className="text-slate-700">{t('approvals.intro')}</p>
+      <p className="text-slate-700">{t('approvals.intro')} {t(direct ? 'approvals.introDirect' : 'approvals.introMailApp')}</p>
       {toast.length > 0 && (
         <div role="status" className="bg-green-50 border border-green-600 rounded-md p-3 font-semibold space-y-1">
           {toast.map((m) => <p key={m}>{m}</p>)}

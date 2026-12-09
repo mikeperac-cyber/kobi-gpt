@@ -10,9 +10,9 @@ def load(lang):
 
 def flat(d, p=""):
     out = {}
-    for k, v in d.items():
-        key = f"{p}.{k}" if p else k
-        out.update(flat(v, key) if isinstance(v, dict) else {key: v})
+    for k, v in (enumerate(d) if isinstance(d, list) else d.items()):  # lists (landing.questions.items) too
+        key = f"{p}.{k}" if p else str(k)
+        out.update(flat(v, key) if isinstance(v, (dict, list)) else {key: v})
     return out
 
 

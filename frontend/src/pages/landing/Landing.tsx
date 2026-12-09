@@ -7,7 +7,11 @@ const cta = 'min-h-11 px-5 inline-flex items-center justify-center rounded-lg fo
 
 export default function Landing() {
   const { t, i18n } = useTranslation()
-  useEffect(() => { document.title = t('landing.title') }, [t, i18n.language])
+  useEffect(() => {
+    const prev = document.title
+    document.title = t('landing.title')
+    return () => { document.title = prev }
+  }, [t, i18n.language])
   const regions = t('landing.hero.regions', { returnObjects: true }) as string[]
   return (
     <div className="min-h-screen flex flex-col bg-cream">

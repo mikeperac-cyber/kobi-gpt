@@ -13,6 +13,7 @@ test('signed-out visitors at / see the front page and can start sign-up', async 
   await page.goto('/')
   await page.getByRole('link', { name: 'Giriş yap' }).first().click() // top bar; the footer has one too
   await expect(page).toHaveURL(/\/login$/)
+  await expect(page).not.toHaveTitle('KOBİ-GPT — Ürününüzü dünyaya satın')
 })
 
 test('signed-in users at / get the dashboard and never see the front page', async ({ page }) => {

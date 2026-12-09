@@ -8,9 +8,29 @@ from app.core.security import current_company, current_user
 from app.core.serialize import owner_product, to_json
 from app.services.upload_registry import require_owned
 from app.models.company import CompanyIn
+from app.models.onboarding_draft import OnboardingDraftIn, OnboardingDraftOut, clean
+from app.services import agent_steps
+from app.services.llm_service import generate_json
+from app.services.storage_service import get_storage
 from app.models.product import OnboardingIn
 
 router = APIRouter()
+
+
+@router.post("/onboarding/draft")
+async def onboarding_draft(body: OnboardingDraftIn, user: dict = Depends(current_user)):
+    """First setup: the producer's own words (and optional photos) -> a company + product draft they then check.
+    An empty draft when the model fails (never an error): the producer simply fills the forms."""
+    await require_owned(get_db(), body.photos, str(user["_id"]))
+    images = [b for b in (get_storage().read(u) for u in body.photos) if b]
+    ctx = {"ui_language": user.get("ui_language", "tr"), "text": body.text.strip()}
+
+    async def call(t):
+        return clean(await generate_json("onboarding_draft", ctx, OnboardingDraftOut, run_type="onboarding_draft",
+                                         company_id=None, images=images, timeout=t))
+
+    draft, fb = await agent_steps.run_ai_step(None, "onboarding_draft", {}, call, OnboardingDraftOut)
+    return {"draft": draft.model_dump(), "source": "template" if fb else "llm"}
 
 
 @router.post("/onboarding", status_code=201)

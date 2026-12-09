@@ -163,6 +163,21 @@
     "marketTitle": "Target market",
     "marketIntro": "Which country do you want to sell to first?",
     "marketNote": "Our first market is Germany. Other countries are coming soon.",
+    "tell": {
+      "title": "Tell us about your business",
+      "intro": "What do you make, in which city, how many people, for how long? A sentence or two is enough. We fill in the forms, you check them.",
+      "label": "Describe your business in your own words",
+      "example": "Example: We have made cotton towels in Denizli since 2010, 18 people, OEKO-TEX certified.",
+      "photos": "Product photo (optional)",
+      "photosHint": "If you add a photo, we recognise your product from it too.",
+      "draft": "Fill in the forms for me",
+      "working": "Preparing…",
+      "workingHint": "We are preparing your company and product details from what you told us. This can take a few seconds.",
+      "skip": "I'll fill in the forms myself",
+      "tooShort": "Tell us a little more: at least one sentence.",
+      "check": "We prepared these from what you told us. Did we get it right? Check them and fix anything missing or wrong.",
+      "failed": "We could not prepare a draft right now. Please fill in the fields yourself."
+    },
     "comingSoon": "Coming soon",
     "markets": {
       "DE": "Germany",

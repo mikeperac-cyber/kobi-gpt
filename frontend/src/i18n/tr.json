@@ -163,6 +163,21 @@
     "marketTitle": "Hedef pazar",
     "marketIntro": "Önce hangi ülkeye satış yapmak istiyorsunuz?",
     "marketNote": "İlk pazarımız Almanya. Diğer ülkeler yakında eklenecek.",
+    "tell": {
+      "title": "Bize işinizi anlatın",
+      "intro": "Ne üretiyorsunuz, hangi şehirde, kaç kişisiniz, kaç yıldır? Bir iki cümle yeter. Formları biz doldururuz, siz kontrol edersiniz.",
+      "label": "İşinizi kendi sözlerinizle anlatın",
+      "example": "Örnek: Denizli'de 2010'dan beri pamuklu havlu üretiyoruz, 18 kişiyiz, OEKO-TEX belgemiz var.",
+      "photos": "Ürün fotoğrafı (isteğe bağlı)",
+      "photosHint": "Fotoğraf eklerseniz ürününüzü de ondan tanırız.",
+      "draft": "Formları benim için doldur",
+      "working": "Hazırlanıyor…",
+      "workingHint": "Anlattıklarınızdan firma ve ürün bilgilerinizi hazırlıyoruz. Birkaç saniye sürebilir.",
+      "skip": "Formları kendim dolduracağım",
+      "tooShort": "Biraz daha anlatın: en az bir cümle.",
+      "check": "Bunları anlattıklarınızdan hazırladık. Doğru anladık mı? Kontrol edin, eksik ya da yanlışları düzeltin.",
+      "failed": "Şu an taslak hazırlayamadık. Lütfen alanları kendiniz doldurun."
+    },
     "comingSoon": "Yakında",
     "markets": {
       "DE": "Almanya",

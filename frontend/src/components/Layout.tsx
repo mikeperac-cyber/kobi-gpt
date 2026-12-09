@@ -15,6 +15,8 @@ export default function Layout() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const [sheet, setSheet] = useState(false)
+  const opener = useRef<HTMLElement | null>(null)
+  const openSheet = () => { opener.current = document.activeElement as HTMLElement | null; setSheet(true) }
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
   const full = !!user?.has_company // sign-in and setup screens get the bare frame: top bar only
@@ -22,20 +24,24 @@ export default function Layout() {
   const { companyName, ...counts } = useMenuCounts(full, alerts.length)
   // keyboard users: a route change must not leave focus on a removed element
   useEffect(() => { if (first.current) { first.current = false; return } main.current?.focus() }, [pathname])
+  const modal = full && sheet
   return (
-    <div className="min-h-screen flex flex-col">
+    <>
+    {/* inert: nothing behind the open menu sheet can take focus or clicks */}
+    <div inert={modal} className="min-h-screen flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:p-2 focus:text-deep">{t('nav.skip')}</a>
       {full && <SideNav counts={counts} companyName={companyName} />}
-      <TopBar bare={!full} onOpenMenu={() => setSheet(true)} />
+      <TopBar bare={!full} onOpenMenu={openSheet} />
       <div className={`flex-1 flex flex-col ${full ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-60' : ''}`}>
         <main id="main" ref={main} tabIndex={-1} className="outline-none flex-1 w-full max-w-5xl mx-auto px-4 py-6"><Outlet /></main>
         <footer className="text-center text-sm text-slate-600 py-4">
           <Link to="/privacy" className="underline inline-flex min-h-11 items-center">{t('nav.privacy')}</Link>
         </footer>
       </div>
-      {full && <BottomBar counts={counts} onMore={() => setSheet(true)} />}
-      <MenuSheet open={full && sheet} onClose={() => setSheet(false)} counts={counts} />
-      <RfqToast alerts={alerts} onClose={dismiss} />
+      {full && <BottomBar counts={counts} onMore={openSheet} />}
     </div>
+    <MenuSheet open={modal} opener={opener} onClose={() => setSheet(false)} counts={counts} />
+    <RfqToast alerts={alerts} onClose={dismiss} />
+    </>
   )
 }

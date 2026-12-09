@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/AuthContext'
@@ -9,7 +9,7 @@ import { useSignOut } from './shared'
 const link = ({ isActive }: { isActive: boolean }) =>
   `min-h-11 px-3 flex items-center justify-between gap-2 rounded-md text-ink hover:bg-deep/5 ${isActive ? 'bg-deep/10 font-semibold' : ''}`
 
-type Props = { open: boolean; onClose: () => void; counts: { leads: number; approvals: number } }
+type Props = { open: boolean; opener: RefObject<HTMLElement | null>; onClose: () => void; counts: { leads: number; approvals: number } }
 
 /** Phone sheet with the whole menu and the account area. Not mounted while closed. */
 export default function MenuSheet({ open, ...p }: Props) {
@@ -17,16 +17,19 @@ export default function MenuSheet({ open, ...p }: Props) {
 }
 
 // focus goes in on mount and back to the opener on unmount
-function Sheet({ onClose, counts }: Omit<Props, 'open'>) {
+function Sheet({ onClose, counts, opener }: Omit<Props, 'open'>) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const signOut = useSignOut()
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
+  useEffect(() => { closeBtn.current?.focus() }, [])
+  // `opener` was read at click time: the browser drops focus from the page the moment it goes inert. Passive cleanup runs after it is live again.
+  useEffect(() => () => opener.current?.focus(), [opener])
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    closeBtn.current?.focus()
-    return () => opener?.focus()
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
   }, [])
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') return onClose()
@@ -40,7 +43,7 @@ function Sheet({ onClose, counts }: Omit<Props, 'open'>) {
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-ink/60 md:hidden" onClick={onClose} onKeyDown={onKeyDown}>
       <div ref={panel} role="dialog" aria-modal="true" aria-label={t('menu.more')} onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-xl bg-cream px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
+        className="max-h-[90vh] w-full overflow-y-auto overscroll-contain rounded-t-xl bg-cream px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
         <div className="flex items-center justify-between px-3">
           <h2 className="text-lg font-semibold">{t('menu.more')}</h2>
           <button ref={closeBtn} type="button" onClick={onClose} aria-label={t('menu.close')} className="min-h-11 min-w-11 rounded-md text-deep"><span aria-hidden>✕</span></button>

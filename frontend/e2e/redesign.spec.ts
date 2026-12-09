@@ -187,3 +187,21 @@ test('desktop: no bottom bar and one main menu', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Ana menü' })).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Daha' })).toBeHidden()
 })
+
+test('phone: the page behind the open sheet is inert and does not scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await loginFast(page, 'bozkurt@demo.local')
+  const state = () => page.evaluate(() => ({
+    inert: !!document.querySelector('main')?.closest('[inert]'),
+    barInert: !!document.querySelector('nav[aria-label="Ana menü"]')?.closest('[inert]'),
+    overflow: getComputedStyle(document.body).overflow,
+  }))
+  expect(await state()).toEqual({ inert: false, barInert: false, overflow: 'visible' })
+  await page.getByRole('button', { name: 'Menüyü aç' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(await state()).toEqual({ inert: true, barInert: true, overflow: 'hidden' })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await state()).toEqual({ inert: false, barInert: false, overflow: 'visible' })
+  await expect(page.getByRole('button', { name: 'Menüyü aç' })).toBeFocused()
+})

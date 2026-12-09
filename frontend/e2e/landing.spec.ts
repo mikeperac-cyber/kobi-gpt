@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { loginFast, resetDemo } from './helpers'
 
@@ -88,4 +89,45 @@ test('carousel stays still under reduced motion', async ({ page }) => {
   await expect(towels).toBeVisible() // lazy page mounted
   await page.clock.runFor(7000) // one tick (6000) is enough; a full cycle would wrap back to towels
   await expect(towels).toBeVisible()
+})
+
+test('the page answers the four questions and links each to its helper', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: /Gümrük kodum ne\?/ }).click()
+  await expect(page.locator('#helper-gtip')).toBeInViewport()
+  await expect(page.getByText('GTİP bir öneridir — gümrük müşavirinizle teyit edin')).toBeVisible()
+  for (const h of ['Aklınızdaki dört soru', 'Üç yardımcı, tek amaç: ilk ihracatınız', 'Dünyaya açılan diller ve pazarlar', 'Yolda işinizi kolaylaştıranlar', 'Neden güvenebilirsiniz'])
+    await expect(page.getByRole('heading', { level: 2, name: h })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+})
+
+test('languages: English and German available, four more marked as coming', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText(/42 ülkeyi hedef pazar olarak seçebilirsiniz/)).toBeVisible()
+  for (const l of ['Français', 'Español', 'العربية', 'Русский']) await expect(page.getByText(new RegExp(`${l}.*yakında`))).toBeVisible()
+  await expect(page.getByText(/English ✓/)).toBeVisible()
+  await expect(page.getByText(/Deutsch ✓/)).toBeVisible()
+})
+
+test('every sample is labelled and the example week says it is an example', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('Örnek senaryo — gerçek bir firma değildir. Süreler tahminidir.')).toBeVisible()
+  expect(await page.getByText(/ÖRNEK EKRAN/).count()).toBeGreaterThanOrEqual(4) // 1 visible carousel card + 3 helper samples
+})
+
+test('English page has no Turkish copy left and no missing keys', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 2, name: 'Neden güvenebilirsiniz' })).toBeVisible()
+  await page.getByRole('button', { name: 'EN' }).click()
+  const text = await page.locator('body').innerText()
+  for (const tr of ['Ücretsiz', 'Aklınızdaki', 'yakında', 'Örnek senaryo', 'Neden güvenebilirsiniz']) expect(text).not.toContain(tr)
+  expect(text).not.toMatch(/landing\.\w+/) // no raw i18n keys
+  await page.getByRole('button', { name: 'TR' }).click()
+})
+
+test('the landing copy exists in both languages', () => {
+  const tr = JSON.parse(readFileSync('src/i18n/tr.json', 'utf8')).landing
+  const en = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')).landing
+  const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]))
+  expect(keys(en).sort()).toEqual(keys(tr).sort())
 })

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LandingTopBar from './LandingTopBar'
 import SampleCarousel from './SampleCarousel'
+import LandingSections from './LandingSections'
+import '@fontsource/noto-sans/cyrillic-400.css'
 
 const cta = 'min-h-11 px-5 inline-flex items-center justify-center rounded-lg font-semibold outline-white on-teal'
 
@@ -36,7 +38,7 @@ export default function Landing() {
             <SampleCarousel />
           </div>
         </section>
-        {/* sections */}
+        <LandingSections />
         <section className="bg-deep">
           <div className="max-w-5xl mx-auto px-4 py-12 text-center">
             <h2 className="font-serif text-2xl md:text-3xl font-semibold text-white">{t('landing.final.title')}</h2>

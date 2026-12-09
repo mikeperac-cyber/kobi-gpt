@@ -1494,6 +1494,151 @@
       "name": "Örnek vitrinler",
       "label": "ÖRNEK EKRAN · VİTRİN · {{country}}",
       "show": "{{n}}. örneği göster ({{total}} örnek)"
+    },
+    "products": {
+      "lead": "Her ürün için:",
+      "items": [
+        "Gıda",
+        "Tekstil ve havlu",
+        "Otomotiv yan sanayi",
+        "Mobilya",
+        "Seramik",
+        "Makine parçaları",
+        "Kozmetik",
+        "ve daha fazlası"
+      ]
+    },
+    "questions": {
+      "title": "Aklınızdaki dört soru",
+      "sub": "İhracata başlayan her üretici bunları sorar. Her birinin cevabı uygulamada hazır.",
+      "items": [
+        {
+          "q": "Yabancı alıcı beni nasıl bulur?",
+          "a": "Kendi dilinde bir vitrin"
+        },
+        {
+          "q": "Gümrük kodum ne?",
+          "a": "Gerekçeli GTİP önerisi"
+        },
+        {
+          "q": "Alıcıya ne yazarım, nasıl fiyat veririm?",
+          "a": "Onayınıza sunulan taslaklar"
+        },
+        {
+          "q": "Devlet desteği var mı?",
+          "a": "Size uyan destekler, kaynağıyla"
+        }
+      ]
+    },
+    "helpers": {
+      "title": "Üç yardımcı, tek amaç: ilk ihracatınız",
+      "sub": "Sırayla ilerler; her adımı siz kontrol edersiniz.",
+      "storefront": {
+        "title": "Dijital Vitrin",
+        "text": "Ürününüzü bir kez Türkçe anlatın; dünyanın her yerindeki alıcılar için İngilizce bir satış sayfası hazırlanır. Alıcılar oradan teklif ister.",
+        "bullets": [
+          "İngilizce metin, sizin fotoğraflarınızla",
+          "Tek tıkla yayınlayın, istediğiniz zaman düzenleyin"
+        ]
+      },
+      "gtip": {
+        "title": "GTİP ve Destekler",
+        "text": "Ürününüzün gümrük kodu (GTİP) önerisi ve size uyan Türk devlet ihracat destekleri — her bilgi resmi kaynağıyla.",
+        "bullets": [
+          "Gerekçe ve güven seviyesiyle",
+          "GTİP bir öneridir — gümrük müşavirinizle teyit edin"
+        ],
+        "label": "ÖRNEK EKRAN · GTİP ÖNERİSİ · GÜVEN: ORTA",
+        "code": "7318.15 — çelik cıvata",
+        "reason": "Gerekçe: dişli, somunlu kullanım",
+        "confirm": "Müşavirinizle teyit edin"
+      },
+      "buyers": {
+        "title": "Alıcı Ajanı",
+        "text": "Alıcı adayları için alıcının dilinde mektup ve teklif taslakları hazırlanır; Türkçe çevirisiyle size gelir.",
+        "bullets": [
+          "\"Onayla ve Gönder\" demeden hiçbir mesaj gitmez",
+          "Fiyat ve teslim şartlarını siz belirlersiniz"
+        ],
+        "label": "ÖRNEK EKRAN · ONAY BEKLİYOR · {{country}}",
+        "pill": "Onayla ve Gönder"
+      }
+    },
+    "markets": {
+      "title": "Dünyaya açılan diller ve pazarlar",
+      "sub": "{{n}} ülkeyi hedef pazar olarak seçebilirsiniz. Vitrin dilleri büyüyor.",
+      "langs": "Vitrin dilleri",
+      "soon": "yakında",
+      "targets": "Hedef pazarlar",
+      "regions": {
+        "europe": "Avrupa",
+        "americas": "Amerika",
+        "mideast": "Orta Doğu",
+        "asia": "Asya",
+        "africa": "Afrika",
+        "neighbours": "Komşular"
+      }
+    },
+    "tools": {
+      "title": "Yolda işinizi kolaylaştıranlar",
+      "sub": "İhracat başladığında da yanınızda.",
+      "items": [
+        {
+          "t": "Teklif PDF'i",
+          "d": "Incoterm, tahmini navlun, geçerlilik tarihiyle"
+        },
+        {
+          "t": "Satış süreci",
+          "d": "Hangi alıcı hangi aşamada, tek bakışta"
+        },
+        {
+          "t": "Nakit planı",
+          "d": "Alacak, borç ve TCMB kuruyla TL karşılığı"
+        },
+        {
+          "t": "Bildirimler",
+          "d": "Yeni teklif isteği gelince haber verir"
+        }
+      ]
+    },
+    "week": {
+      "title": "Denizli'den bir havlu atölyesinin ilk haftası",
+      "steps": [
+        {
+          "when": "1. gün",
+          "what": "Atölye ürününü anlatır; İngilizce vitrin hazır."
+        },
+        {
+          "when": "2. gün",
+          "what": "GTİP önerisi ve uygun devlet destekleri çıkar."
+        },
+        {
+          "when": "5. gün",
+          "what": "ABD ve Dubai'deki üç alıcıya mektup taslağı; sahibi ikisini onaylar."
+        },
+        {
+          "when": "1. hafta",
+          "what": "İlk teklif isteği vitrinden gelir."
+        }
+      ],
+      "caption": "Örnek senaryo — gerçek bir firma değildir. Süreler tahminidir."
+    },
+    "trust": {
+      "title": "Neden güvenebilirsiniz",
+      "items": [
+        {
+          "t": "Son söz sizde",
+          "d": "Yapay zekâ taslak hazırlar; gönderen, fiyat veren, imzalayan sizsiniz."
+        },
+        {
+          "t": "Uydurma kural yok",
+          "d": "Mevzuat bilgisi yalnızca kontrol edilmiş kaynaklardan gelir, tarihiyle."
+        },
+        {
+          "t": "Verileriniz sizin",
+          "d": "Verileriniz KVKK kapsamında korunur; taban fiyatınız alıcıya asla gösterilmez."
+        }
+      ]
     }
   }
 }

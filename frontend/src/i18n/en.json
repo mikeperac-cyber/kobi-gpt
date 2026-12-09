@@ -1494,6 +1494,151 @@
       "name": "Sample storefronts",
       "label": "SAMPLE SCREEN · STOREFRONT · {{country}}",
       "show": "Show sample {{n}} of {{total}}"
+    },
+    "products": {
+      "lead": "For every product:",
+      "items": [
+        "Food",
+        "Textiles and towels",
+        "Automotive parts",
+        "Furniture",
+        "Ceramics",
+        "Machine parts",
+        "Cosmetics",
+        "and more"
+      ]
+    },
+    "questions": {
+      "title": "Four questions on your mind",
+      "sub": "Every first-time exporter asks these. Each one has an answer ready in the app.",
+      "items": [
+        {
+          "q": "How will a foreign buyer find me?",
+          "a": "A storefront in their language"
+        },
+        {
+          "q": "What is my customs code?",
+          "a": "A HS code suggestion with reasoning"
+        },
+        {
+          "q": "What do I write to a buyer, how do I quote a price?",
+          "a": "Drafts for your approval"
+        },
+        {
+          "q": "Is there government support?",
+          "a": "Incentives that fit you, with sources"
+        }
+      ]
+    },
+    "helpers": {
+      "title": "Three helpers, one goal: your first export",
+      "sub": "They work in order, and you control every step.",
+      "storefront": {
+        "title": "Digital Storefront",
+        "text": "Describe your product once in Turkish; an English sales page is prepared for buyers anywhere in the world. Buyers request a quote from it.",
+        "bullets": [
+          "English text, with your own photos",
+          "Publish in one click, edit whenever you like"
+        ]
+      },
+      "gtip": {
+        "title": "HS Code and Incentives",
+        "text": "A suggested customs code (HS code) for your product and the Turkish state export incentives that fit you — every item with its official source.",
+        "bullets": [
+          "With reasoning and a confidence level",
+          "The HS code is a suggestion — confirm it with your customs broker"
+        ],
+        "label": "SAMPLE SCREEN · HS CODE SUGGESTION · CONFIDENCE: MEDIUM",
+        "code": "7318.15 — steel bolt",
+        "reason": "Reason: threaded, used with a nut",
+        "confirm": "Confirm with your customs broker"
+      },
+      "buyers": {
+        "title": "Buyer Agent",
+        "text": "Letters and quote drafts are prepared for prospective buyers in the buyer's language; they reach you with a Turkish translation.",
+        "bullets": [
+          "No message leaves until you say \"Approve & Send\"",
+          "You set the price and delivery terms"
+        ],
+        "label": "SAMPLE SCREEN · AWAITING APPROVAL · {{country}}",
+        "pill": "Approve & Send"
+      }
+    },
+    "markets": {
+      "title": "Languages and markets that open the world",
+      "sub": "You can choose from {{n}} countries as a target market. Storefront languages are growing.",
+      "langs": "Storefront languages",
+      "soon": "coming soon",
+      "targets": "Target markets",
+      "regions": {
+        "europe": "Europe",
+        "americas": "Americas",
+        "mideast": "Middle East",
+        "asia": "Asia",
+        "africa": "Africa",
+        "neighbours": "Neighbours"
+      }
+    },
+    "tools": {
+      "title": "Tools that help along the way",
+      "sub": "They stay with you once exporting starts.",
+      "items": [
+        {
+          "t": "Quote PDF",
+          "d": "With Incoterm, estimated freight and validity date"
+        },
+        {
+          "t": "Sales pipeline",
+          "d": "Which buyer is at which stage, at a glance"
+        },
+        {
+          "t": "Cash plan",
+          "d": "Receivables, payables and TRY equivalent at the central bank rate"
+        },
+        {
+          "t": "Notifications",
+          "d": "Tells you when a new quote request arrives"
+        }
+      ]
+    },
+    "week": {
+      "title": "The first week of a towel workshop in Denizli",
+      "steps": [
+        {
+          "when": "Day 1",
+          "what": "The workshop describes its product; the English storefront is ready."
+        },
+        {
+          "when": "Day 2",
+          "what": "An HS code suggestion and matching state incentives appear."
+        },
+        {
+          "when": "Day 5",
+          "what": "Letter drafts to three buyers in the US and Dubai; the owner approves two."
+        },
+        {
+          "when": "Week 1",
+          "what": "The first quote request arrives from the storefront."
+        }
+      ],
+      "caption": "Example scenario — not a real company. Timings are estimates."
+    },
+    "trust": {
+      "title": "Why you can trust it",
+      "items": [
+        {
+          "t": "You have the last word",
+          "d": "AI prepares drafts; you are the one who sends, quotes a price and signs."
+        },
+        {
+          "t": "No invented rules",
+          "d": "Regulatory information comes only from checked sources, with its date."
+        },
+        {
+          "t": "Your data is yours",
+          "d": "Your data is protected under KVKK; your floor price is never shown to buyers."
+        }
+      ]
     }
   }
 }

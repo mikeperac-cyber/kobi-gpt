@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LandingTopBar from './LandingTopBar'
+import SampleCarousel from './SampleCarousel'
 
 const cta = 'min-h-11 px-5 inline-flex items-center justify-center rounded-lg font-semibold outline-white on-teal'
 
@@ -32,8 +33,7 @@ export default function Landing() {
               </div>
               <p className="mt-3 text-sm text-[#8FB3B0]">{t('landing.hero.small')}</p>
             </div>
-            {/* carousel slot */}
-            <div />
+            <SampleCarousel />
           </div>
         </section>
         {/* sections */}

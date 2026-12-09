@@ -57,3 +57,33 @@ test('front page fits a 320 px phone', async ({ page }) => {
   await page.goto('/')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('carousel shows one labelled sample at a time and the dots switch it', async ({ page }) => {
+  await page.goto('/')
+  const car = page.getByRole('group', { name: /örnek vitrin/i })
+  await expect(car.getByText(/ÖRNEK EKRAN · VİTRİN/)).toHaveCount(1)
+  await expect(car.getByText('Premium Turkish Cotton Towels')).toBeVisible()
+  await car.getByRole('button', { name: /3/ }).click()
+  await expect(car.getByText('Verbindungselemente aus Bursa')).toBeVisible()
+  await expect(car.getByText('Premium Turkish Cotton Towels')).toBeHidden()
+})
+
+test('carousel advances on its own, but not under reduced motion or while focused', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/')
+  const car = page.getByRole('group', { name: /örnek vitrin/i })
+  await expect(car.getByText('Premium Turkish Cotton Towels')).toBeVisible() // lazy page mounted, timer armed
+  await page.clock.runFor(6500)
+  await expect(car.getByText('Extra Virgin Olive Oil from Ayvalık')).toBeVisible()
+  await car.getByRole('button', { name: /1/ }).focus()
+  await page.clock.runFor(13000)
+  await expect(car.getByText('Extra Virgin Olive Oil from Ayvalık')).toBeVisible()
+})
+
+test('carousel stays still under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install()
+  await page.goto('/')
+  await page.clock.runFor(20000)
+  await expect(page.getByRole('group', { name: /örnek vitrin/i }).getByText('Premium Turkish Cotton Towels')).toBeVisible()
+})

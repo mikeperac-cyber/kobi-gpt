@@ -1467,6 +1467,33 @@
     },
     "footer": {
       "privacy": "Privacy Notice"
+    },
+    "samples": {
+      "pill": {
+        "en": "Request a quote",
+        "de": "Angebot anfordern"
+      },
+      "towels": {
+        "headline": "Premium Turkish Cotton Towels",
+        "pair": "Towels → USA"
+      },
+      "olive-oil": {
+        "headline": "Extra Virgin Olive Oil from Ayvalık",
+        "pair": "Olive oil → Japan"
+      },
+      "fasteners": {
+        "headline": "Verbindungselemente aus Bursa",
+        "pair": "Fasteners → Germany"
+      },
+      "furniture": {
+        "headline": "Handcrafted Solid-Wood Furniture",
+        "pair": "Furniture → UAE"
+      }
+    },
+    "carousel": {
+      "name": "Sample storefronts",
+      "label": "SAMPLE SCREEN · STOREFRONT · {{country}}",
+      "show": "Show sample {{n}} of {{total}}"
     }
   }
 }

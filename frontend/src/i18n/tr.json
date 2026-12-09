@@ -1467,6 +1467,33 @@
     },
     "footer": {
       "privacy": "Aydınlatma Metni"
+    },
+    "samples": {
+      "pill": {
+        "en": "Request a quote",
+        "de": "Angebot anfordern"
+      },
+      "towels": {
+        "headline": "Premium Turkish Cotton Towels",
+        "pair": "Havlu → ABD"
+      },
+      "olive-oil": {
+        "headline": "Extra Virgin Olive Oil from Ayvalık",
+        "pair": "Zeytinyağı → Japonya"
+      },
+      "fasteners": {
+        "headline": "Verbindungselemente aus Bursa",
+        "pair": "Bağlantı elemanı → Almanya"
+      },
+      "furniture": {
+        "headline": "Handcrafted Solid-Wood Furniture",
+        "pair": "Mobilya → BAE"
+      }
+    },
+    "carousel": {
+      "name": "Örnek vitrinler",
+      "label": "ÖRNEK EKRAN · VİTRİN · {{country}}",
+      "show": "{{n}}. örneği göster ({{total}} örnek)"
     }
   }
 }

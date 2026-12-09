@@ -35,14 +35,14 @@ export default function Layout() {
     return () => mq.removeEventListener('change', close)
   }, [])
   const modal = full && sheet
-  if (loading) return null // no chrome until we know whether this is the full frame: it would jump 240 px when the session answers
   return (
     <>
     {/* inert: nothing behind the open menu sheet can take focus or clicks */}
     <div inert={modal} className="min-h-screen flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:p-2 focus:text-deep">{t('nav.skip')}</a>
       {full && <SideNav counts={counts} companyName={companyName} />}
-      <TopBar bare={!full} onOpenMenu={openSheet} />
+      {/* no top bar until the session answers: bare vs full is unknown, and the page shows its own loading state meanwhile */}
+      {!loading && <TopBar bare={!full} onOpenMenu={openSheet} />}
       <div className={`flex-1 flex flex-col ${full ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-60' : ''}`}>
         <main id="main" ref={main} tabIndex={-1} className="outline-none flex-1 w-full max-w-5xl mx-auto px-4 py-6"><Outlet /></main>
         <footer className="text-center text-sm text-slate-600 py-4">

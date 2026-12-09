@@ -257,3 +257,18 @@ test('trade-house colour pairs meet WCAG contrast', () => {
   // side-menu text colours are literals in components/frame
   for (const fg of ['#CFE3E1', '#8FB3B0']) expect(ratio(fg, tok('deep')), `${fg} on deep`).toBeGreaterThanOrEqual(4.5)
 })
+
+test('while the session check runs, the page shows a loading state, not a blank screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await loginFast(page, 'bozkurt@demo.local')
+  let release!: () => void
+  const held = new Promise<void>((r) => { release = r })
+  await page.route('**/api/auth/me', async (route) => { await held; await route.continue() })
+  await page.reload()
+  await expect(page.getByRole('status', { name: 'Yükleniyor…' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Aydınlatma Metni' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Ana menü' })).toHaveCount(0) // no menu until we know which frame
+  release()
+  await expect(page.getByRole('navigation', { name: 'Ana menü' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'İhracat Panosu' })).toBeVisible()
+})

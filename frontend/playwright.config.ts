@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 1, // specs share the seeded demo accounts and reset them in beforeEach
   retries: process.env.CI ? 1 : 0,
   // Windows dev boxes: the preinstalled Edge, so no browser download; CI installs Playwright's Chromium.
-  use: { baseURL: 'http://localhost:5173', locale: 'tr-TR', trace: 'retain-on-failure', channel: process.platform === 'win32' ? 'msedge' : undefined },
+  use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173', locale: 'tr-TR', trace: 'retain-on-failure', channel: process.platform === 'win32' ? 'msedge' : undefined },
   webServer: [
     {
       // mongomock + no LLM key: the seeded demo runs on templates and fallbacks, no network needed

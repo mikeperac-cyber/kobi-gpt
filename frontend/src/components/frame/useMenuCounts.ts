@@ -18,6 +18,8 @@ export function useMenuCounts(enabled: boolean, alertCount: number): { leads: nu
       .catch(() => { /* keep the last values */ })
   }, [enabled])
   useEffect(load, [load, pathname])
+  // sign-out: the next user must not see the last one's company name or count
+  useEffect(() => () => { setApprovals(0); setCompanyName('') }, [enabled])
   useOnRfq(load)
   return { leads: alertCount, approvals, companyName }
 }

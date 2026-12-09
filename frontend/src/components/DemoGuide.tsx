@@ -62,7 +62,7 @@ function Panel({ onClose }: { onClose(): void }) {
   const btn = 'min-h-11 min-w-11 px-3 rounded-md border border-slate-300 bg-white font-semibold text-navy disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-navy'
   const cur = SCRIPT[idx]
   return (
-    <aside onKeyDown={(e) => { if (e.key === 'Escape') onClose() }} aria-label={t('demo.guide.title')} className="fixed bottom-2 right-2 z-50 w-[min(20rem,calc(100vw-1rem))] bg-white border border-slate-300 rounded-lg shadow-lg p-3 text-sm">
+    <aside onKeyDown={(e) => { if (e.key === 'Escape') onClose() }} aria-label={t('demo.guide.title')} className="fixed bottom-16 md:bottom-2 right-2 z-50 w-[min(20rem,calc(100vw-1rem))] bg-white border border-slate-300 rounded-lg shadow-lg p-3 text-sm">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold">{t('demo.guide.title')}</h2>
         <div className="flex gap-1">

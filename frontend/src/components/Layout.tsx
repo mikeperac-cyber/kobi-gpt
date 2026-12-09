@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import RfqToast from './RfqToast'
+import BottomBar from './frame/BottomBar'
+import MenuSheet from './frame/MenuSheet'
 import SideNav from './frame/SideNav'
 import TopBar from './frame/TopBar'
 import { useMenuCounts } from './frame/useMenuCounts'
@@ -12,6 +14,7 @@ export default function Layout() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { pathname } = useLocation()
+  const [sheet, setSheet] = useState(false)
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
   const full = !!user?.has_company // sign-in and setup screens get the bare frame: top bar only
@@ -23,13 +26,15 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:p-2 focus:text-deep">{t('nav.skip')}</a>
       {full && <SideNav counts={counts} companyName={companyName} />}
-      <TopBar bare={!full} />
-      <div className={`flex-1 flex flex-col ${full ? 'md:pl-60' : ''}`}>
+      <TopBar bare={!full} onOpenMenu={() => setSheet(true)} />
+      <div className={`flex-1 flex flex-col ${full ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-60' : ''}`}>
         <main id="main" ref={main} tabIndex={-1} className="outline-none flex-1 w-full max-w-5xl mx-auto px-4 py-6"><Outlet /></main>
         <footer className="text-center text-sm text-slate-600 py-4">
           <Link to="/privacy" className="underline inline-flex min-h-11 items-center">{t('nav.privacy')}</Link>
         </footer>
       </div>
+      {full && <BottomBar counts={counts} onMore={() => setSheet(true)} />}
+      <MenuSheet open={full && sheet} onClose={() => setSheet(false)} counts={counts} />
       <RfqToast alerts={alerts} onClose={dismiss} />
     </div>
   )

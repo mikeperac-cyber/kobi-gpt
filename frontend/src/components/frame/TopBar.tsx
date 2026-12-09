@@ -7,7 +7,7 @@ import { onTeal, onTealActive, useSignOut } from './shared'
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <Link to="/" className={`font-serif font-semibold text-lg text-white min-h-11 inline-flex items-center outline-white focus-visible:outline-white ${className}`}>
+    <Link to="/" className={`font-serif font-semibold text-lg text-white min-h-11 inline-flex items-center outline-white on-teal ${className}`}>
       KOB<span className="text-logo">İ</span>-GPT
     </Link>
   )

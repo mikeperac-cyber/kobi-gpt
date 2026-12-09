@@ -21,7 +21,7 @@ export default function Layout() {
   useEffect(() => { if (first.current) { first.current = false; return } main.current?.focus() }, [pathname])
   return (
     <div className="min-h-screen flex flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:p-2">{t('nav.skip')}</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:p-2 focus:text-deep">{t('nav.skip')}</a>
       {full && <SideNav counts={counts} companyName={companyName} />}
       <TopBar bare={!full} />
       <div className={`flex-1 flex flex-col ${full ? 'md:pl-60' : ''}`}>

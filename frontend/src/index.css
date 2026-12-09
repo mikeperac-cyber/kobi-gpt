@@ -80,3 +80,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   outline: 2px solid var(--color-navy);
   outline-offset: 2px;
 }
+
+/* Unlayered like the rule above, so it must be too: utilities lose to it. White outline on the deep teal menu and top bar. */
+.on-teal:focus-visible { outline-color: #fff; }

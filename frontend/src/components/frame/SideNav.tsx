@@ -13,12 +13,12 @@ export default function SideNav({ counts, companyName }: { counts: { leads: numb
   const signOut = useSignOut()
   const link = ({ isActive }: { isActive: boolean }) => `${onTeal} ${isActive ? onTealActive : ''}`
   return (
-    <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 flex-col overflow-y-auto bg-deep px-3 py-2">
+    <aside className="hidden md:flex fixed inset-y-0 left-0 z-30 w-60 flex-col bg-deep px-3 py-2">
       <Logo className="px-3" />
-      <nav aria-label={t('nav.main')} className="mt-2 flex-1">
+      <nav aria-label={t('nav.main')} className="mt-1 min-h-0 flex-1 overflow-y-auto">
         {MENU.map((g) => (
-          <div key={g.group ?? 'home'} className="mb-3">
-            {g.group && <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-[#8FB3B0]">{t(g.group)}</p>}
+          <div key={g.group ?? 'home'} className="mb-1.5">
+            {g.group && <p className="px-3 pt-1 pb-0.5 text-xs font-semibold uppercase tracking-wide text-[#8FB3B0]">{t(g.group)}</p>}
             {g.items.map((it) => {
               const n = it.count ? counts[it.count] : 0
               return (
@@ -31,12 +31,14 @@ export default function SideNav({ counts, companyName }: { counts: { leads: numb
           </div>
         ))}
       </nav>
-      <div className="border-t border-white/15 pt-2">
-        <p className="px-3 py-1 text-sm font-semibold text-white truncate" title={companyName || user?.name}>{companyName || user?.name}</p>
+      <div className="shrink-0 border-t border-white/15 pt-1">
+        <p className="px-3 py-0.5 text-sm font-semibold text-white truncate" title={companyName || user?.name}>{companyName || user?.name}</p>
         {user?.is_admin && ADMIN_LINKS.map(([to, k]) => <NavLink key={to} to={to} className={link}>{t(k)}</NavLink>)}
         <NavLink to="/account" className={link}>{t('nav.account')}</NavLink>
-        <LanguageSwitch onDark />
-        <button type="button" onClick={signOut} className={onTeal}>{t('auth.logout')}</button>
+        <div className="flex items-center justify-between">
+          <LanguageSwitch onDark />
+          <button type="button" onClick={signOut} className={onTeal}>{t('auth.logout')}</button>
+        </div>
       </div>
     </aside>
   )

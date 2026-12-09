@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { login, loginAs, resetDemo } from './helpers'
+import { login, loginAs, loginFast, resetDemo } from './helpers'
 
 // clean seed state, so the editor test always starts from the 'Vitrini oluştur' screen
 test.beforeEach(async () => { await resetDemo() })
@@ -60,7 +60,7 @@ test('shared parts use the trade-house styles', async ({ page }) => {
 
 test('side menu groups the pages and marks the current one', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await login(page, 'bozkurt@demo.local')
+  await loginFast(page, 'bozkurt@demo.local')
   const nav = page.getByRole('navigation', { name: 'Ana menü' })
   for (const name of ['Ana sayfa', 'Firmam', 'Ürünler', 'Uyum ve GTİP', 'Vitrin', 'Alıcılar', 'Onaylar', 'Satış süreci', 'Nakit planı'])
     await expect(nav.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible()
@@ -72,7 +72,7 @@ test('side menu groups the pages and marks the current one', async ({ page }) =>
 
 test('menu links show a light focus outline on teal', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await login(page, 'bozkurt@demo.local')
+  await loginFast(page, 'bozkurt@demo.local')
   const link = page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Firmam/ })
   await link.focus()
   expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(255, 255, 255)')
@@ -80,7 +80,7 @@ test('menu links show a light focus outline on teal', async ({ page }) => {
 
 test('approvals counter matches the server count', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await login(page, 'bozkurt@demo.local')
+  await loginFast(page, 'bozkurt@demo.local')
   const n = (await (await page.request.get('/api/dashboard')).json()).leads.pending_approvals
   const link = page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Onaylar/ })
   if (n > 0) await expect(link).toContainText(String(n)); else await expect(link).toHaveText('Onaylar')
@@ -97,10 +97,39 @@ test('sign-in and setup screens have no side menu; admin reaches admin links', a
 
 test('long English labels fit the side menu', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await login(page, 'bozkurt@demo.local')
+  await loginFast(page, 'bozkurt@demo.local')
   await page.getByRole('button', { name: 'EN' }).click()
   const nav = page.getByRole('navigation', { name: 'Main menu' })
   await expect(nav.getByRole('link', { name: /^Compliance & HS code/ })).toBeVisible()
   expect(await nav.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   await page.getByRole('button', { name: 'TR' }).click() // the language is saved on the account
+})
+
+test('skip link is visible and not covered by the side menu when focused', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await loginFast(page, 'bozkurt@demo.local')
+  const skip = page.getByRole('link', { name: 'İçeriğe geç' })
+  await skip.focus()
+  await expect(skip).toBeVisible()
+  const top = await skip.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el
+  })
+  expect(top).toBe(true)
+})
+
+test('sign-out button stays inside the viewport at 1280x720, also for admins', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await loginFast(page, 'bozkurt@demo.local')
+  const out = page.locator('aside').getByRole('button', { name: 'Çıkış' })
+  const fits = () => out.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight })
+  expect(await fits()).toBe(true)
+  // an admin with a company has four more rows in the footer (the seeded admin has no company, so fake the flag)
+  await page.route('**/api/auth/me', async (route) => {
+    const res = await route.fetch()
+    await route.fulfill({ response: res, json: { ...(await res.json()), is_admin: true } })
+  })
+  await page.reload()
+  await expect(page.locator('aside').getByRole('link', { name: 'Yönetim' })).toBeVisible()
+  expect(await fits()).toBe(true)
 })

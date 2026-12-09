@@ -8,5 +8,5 @@ export function useSignOut() {
 }
 
 // links and buttons on the deep teal: light text, white focus outline
-export const onTeal = 'min-h-11 px-3 inline-flex items-center rounded-md text-sm text-[#CFE3E1] hover:bg-white/5 outline-white focus-visible:outline-white'
+export const onTeal = 'min-h-11 px-3 inline-flex items-center rounded-md text-sm text-[#CFE3E1] hover:bg-white/5 outline-white on-teal'
 export const onTealActive = 'text-white font-semibold bg-white/10'

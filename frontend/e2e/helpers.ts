@@ -39,3 +39,12 @@ export async function resetDemo() {
   // The language choice is saved on the account; the English test must not leak into the next test.
   expect((await (await session('bozkurt@demo.local')).patch('/api/auth/me', { data: { ui_language: 'tr' } })).ok()).toBeTruthy()
 }
+
+// Same end state as login() without the form: reuses the run's cached API session, so tests that are not about signing in
+// stay clear of the login rate limit.
+export async function loginFast(page: Page, email: string) {
+  const { cookies } = await (await session(email)).storageState()
+  await page.context().addCookies(cookies)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'İhracat Panosu' })).toBeVisible()
+}

@@ -254,9 +254,8 @@ test('trade-house colour pairs meet WCAG contrast', () => {
   expect(ratio(tok('field'), white), 'input border on white').toBeGreaterThanOrEqual(3)
   expect(ratio(white, tok('accent')), 'white on accent').toBeGreaterThanOrEqual(4.5)
   expect(ratio(white, tok('accent-hover')), 'white on accent-hover').toBeGreaterThanOrEqual(4.5)
-  // front page: markets band background, question-card marker
+  // front page: markets band background (accent on white is covered by the loop above)
   expect(ratio(tok('muted'), '#F3EEE5'), 'muted on markets band').toBeGreaterThanOrEqual(4.5)
-  expect(ratio(tok('accent'), white), 'accent on white').toBeGreaterThanOrEqual(4.5)
   // side-menu text colours are literals in components/frame
   for (const fg of ['#CFE3E1', '#8FB3B0']) expect(ratio(fg, tok('deep')), `${fg} on deep`).toBeGreaterThanOrEqual(4.5)
 })

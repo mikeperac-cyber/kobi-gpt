@@ -1,5 +1,6 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
+from app.core.clock import tr_today
 from app.core.text import tr_fold
 
 
@@ -28,7 +29,7 @@ async def public_trust(db, company: dict, today: date) -> dict:
     at = max((d["reviewed_at"] for d in plates if isinstance(d.get("reviewed_at"), datetime)), default=None)
     return {
         "company_verified": bool(plates),
-        "verified_at": at.date().isoformat() if at else None,
+        "verified_at": tr_today(at.replace(tzinfo=at.tzinfo or timezone.utc)).isoformat() if at else None,  # Turkish date
         "certificates": [{"name": c, "verified": fold(c) in certs,
                           "valid_until": None if certs.get(fold(c), open_ended) == open_ended else certs[fold(c)]}
                          for c in company.get("certifications") or []],

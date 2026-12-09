@@ -2,6 +2,8 @@ from datetime import date, timedelta
 
 import pytest
 
+from app.core.clock import tr_today
+
 from app.services import storage_service as ss
 
 PDF = b"%PDF-1.4 1 0 obj<<>>endobj trailer<<>> %%EOF"
@@ -132,7 +134,7 @@ async def test_public_trust_labels(producer, admin_client, db, client):
                                      {"name": "IATF 16949", "verified": False, "valid_until": None}]
     await _verified(p, admin_client, kind="tax_plate", name="", valid_until=None)
     trust = (await client.get(url)).json()["company"]["trust"]
-    assert trust["company_verified"] is True and trust["verified_at"] == date.today().isoformat()
+    assert trust["company_verified"] is True and trust["verified_at"] == tr_today().isoformat()
 
 
 async def test_public_trust_expiry(producer, admin_client, db, client):

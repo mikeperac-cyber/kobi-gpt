@@ -1518,7 +1518,7 @@
         },
         {
           "q": "What is my customs code?",
-          "a": "A HS code suggestion with reasoning"
+          "a": "An HS code suggestion with reasoning"
         },
         {
           "q": "What do I write to a buyer, how do I quote a price?",

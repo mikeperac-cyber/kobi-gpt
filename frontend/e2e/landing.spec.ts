@@ -93,6 +93,8 @@ test('carousel stays still under reduced motion', async ({ page }) => {
 
 test('the page answers the four questions and links each to its helper', async ({ page }) => {
   await page.goto('/')
+  const targets: [RegExp, string][] = [[/Yabancı alıcı beni nasıl bulur\?/, '#helper-storefront'], [/Gümrük kodum ne\?/, '#helper-gtip'], [/Alıcıya ne yazarım/, '#helper-buyers'], [/Devlet desteği var mı\?/, '#helper-gtip']]
+  for (const [name, href] of targets) await expect(page.getByRole('link', { name })).toHaveAttribute('href', href)
   await page.getByRole('link', { name: /Gümrük kodum ne\?/ }).click()
   await expect(page.locator('#helper-gtip')).toBeInViewport()
   await expect(page.getByText('GTİP bir öneridir — gümrük müşavirinizle teyit edin')).toBeVisible()
@@ -107,6 +109,10 @@ test('languages: English and German available, four more marked as coming', asyn
   for (const l of ['Français', 'Español', 'العربية', 'Русский']) await expect(page.getByText(new RegExp(`${l}.*yakında`))).toBeVisible()
   await expect(page.getByText(/English ✓/)).toBeVisible()
   await expect(page.getByText(/Deutsch ✓/)).toBeVisible()
+  await expect(page.locator('[lang="ar"][dir="rtl"]')).toHaveText('العربية')
+  await expect(page.locator('[lang="ru"]')).toHaveText('Русский')
+  for (const l of ['English ✓', 'Deutsch ✓']) await expect(page.getByText(l, { exact: true })).toHaveClass(/bg-deep/)
+  for (const l of ['Français', 'Español', 'العربية', 'Русский']) await expect(page.locator('li').filter({ hasText: new RegExp(l + '.*yakında') })).not.toHaveClass(/bg-deep/)
 })
 
 test('every sample is labelled and the example week says it is an example', async ({ page }) => {

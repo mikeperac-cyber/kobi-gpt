@@ -60,6 +60,11 @@ SWEEP = {
     ("PATCH", "/api/ads/{ad_id}"): {"variants": [{"headline": "h", "body": "b", "cta": "quote"}]},
     ("GET", "/api/ads/{ad_id}/image"): None,
     ("DELETE", "/api/ads/{ad_id}"): None,
+    ("GET", "/api/contracts/{contract_id}"): None,
+    ("PATCH", "/api/contracts/{contract_id}"): {"fields": {"term_years": 3}},
+    ("POST", "/api/contracts/{contract_id}/final"): None,
+    ("GET", "/api/contracts/{contract_id}/pdf"): None,
+    ("DELETE", "/api/contracts/{contract_id}"): None,
     ("GET", "/api/products/{pid}"): None,
     ("PUT", "/api/products/{pid}"): "product",
     ("DELETE", "/api/products/{pid}"): None,
@@ -102,6 +107,7 @@ SWEEP_OTHER = [
     ("GET", "/api/compliance/gtip?product_id={pid}", None),
     ("POST", "/api/compliance/gtip", {"product_id": "{pid}"}),
     ("POST", "/api/quotes", "quote_in"),
+    ("POST", "/api/contracts", {"kind": "nda", "lead_id": "{lead_id}"}),
 ]
 NOT_COMPANY_SCOPED = ("/api/admin", "/api/demo", "/api/public", "/api/auth")
 
@@ -139,7 +145,12 @@ async def test_ownership_all_routes(producer, db, fake_llm, tmp_path):
             ("item_id", "money_items", {**_CASH_ITEM, "payments": [{"date": "2026-12-01", "amount": 1}]}),
             ("cost_id", "recurring_costs", _CASH_COST),
             ("ad_id", "ads", {"product_id": pid, "language": "de", "audience_note": "",
-                              "variants": [{"headline": "h", "body": "b", "body_tr": "", "cta": "quote", "hashtags": []}]})):
+                              "variants": [{"headline": "h", "body": "b", "body_tr": "", "cta": "quote", "hashtags": []}]}),
+            ("contract_id", "contracts", {"lead_id": ids["lead_id"], "quote_id": None, "kind": "nda", "template_version": 1, "status": "draft",
+                                          "langs": ["tr", "de"], "source": "records",
+                                          "fields": {"contract_date": "2026-12-10", "seller_name": "Bozkurt Gıda", "seller_city": "Gaziantep",
+                                                     "buyer_name": "L", "buyer_country": "DE", "purpose": "", "term_years": 2,
+                                                     "governing_law": "cisg_tr", "forum": "istac"}})):
         ids[key] = str((await db[coll].insert_one({"company_id": cid, "created_at": now, **doc})).inserted_id)
     ids["report_id"] = str((await db.readiness_reports.insert_one(
         {"company_id": cid, "product_id": pid, "checklist": [{"rule_id": "r1", "done": False, "side": "TR", "level": "zorunlu", "title_tr": "t", "title_en": "t",

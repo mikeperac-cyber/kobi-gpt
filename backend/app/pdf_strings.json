@@ -357,5 +357,58 @@
         "koli": "carton"
       }
     }
+  },
+  "contract": {
+    "tr": {
+      "draft": "TASLAK — imzalamadan önce kontrol edin",
+      "unreviewed": "Şablon henüz hukukçu tarafından onaylanmadı.",
+      "page": "Sayfa {n}",
+      "seller": "Satıcı",
+      "buyer": "Alıcı",
+      "party_a": "Taraf",
+      "name": "Ad soyad",
+      "title": "Unvan",
+      "date": "Tarih",
+      "signature": "İmza",
+      "default_purpose": "olası bir tedarik ve satış ilişkisinin değerlendirilmesi",
+      "file": {
+        "sales_contract": "satis-sozlesmesi",
+        "nda": "gizlilik-sozlesmesi"
+      }
+    },
+    "en": {
+      "draft": "DRAFT — check before signing",
+      "unreviewed": "This template has not yet been reviewed by a lawyer.",
+      "page": "Page {n}",
+      "seller": "Seller",
+      "buyer": "Buyer",
+      "party_a": "Party",
+      "name": "Name",
+      "title": "Title",
+      "date": "Date",
+      "signature": "Signature",
+      "default_purpose": "evaluating a possible supply and sales relationship",
+      "file": {
+        "sales_contract": "sales-contract",
+        "nda": "nda"
+      }
+    },
+    "de": {
+      "draft": "ENTWURF — vor der Unterschrift prüfen",
+      "unreviewed": "Diese Vorlage wurde noch nicht anwaltlich geprüft.",
+      "page": "Seite {n}",
+      "seller": "Verkäufer",
+      "buyer": "Käufer",
+      "party_a": "Partei",
+      "name": "Name",
+      "title": "Funktion",
+      "date": "Datum",
+      "signature": "Unterschrift",
+      "default_purpose": "Prüfung einer möglichen Liefer- und Verkaufsbeziehung",
+      "file": {
+        "sales_contract": "kaufvertrag",
+        "nda": "geheimhaltung"
+      }
+    }
   }
 }

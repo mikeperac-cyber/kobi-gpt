@@ -301,3 +301,79 @@ def pitch_pdf(pitch: dict, company_public: dict, product_public: dict, photo: by
         Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 34 * mm, id="f")]))
     doc.build(story)
     return buf.getvalue()
+
+
+def _num_text(v, lang: str, min_dec: int = 0) -> str:
+    """1234.5 -> "1.234,5" (tr/de) or "1,234.5" (en); keeps every decimal the record has, up to 4."""
+    v = float(v)
+    dec = max(min_dec, len(f"{v:.4f}".rstrip("0").split(".")[1]))
+    s = f"{v:,.{dec}f}"
+    return s if lang == "en" else s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _contract_values(template: dict, fields: dict, lang: str) -> dict:
+    from app.services.contract_service import load_choices
+    s, choices = STRINGS["contract"][lang], load_choices()
+    v = {k: "" if fields.get(k) is None else str(fields[k]) for k in template["fields"]}
+    if fields.get("contract_date"):
+        d = date.fromisoformat(str(fields["contract_date"]))
+        v["contract_date"] = f"{d.day} {STRINGS['en']['months'][d.month]} {d.year}" if lang == "en" else f"{d.day:02d}.{d.month:02d}.{d.year}"
+    for k, dec in (("quantity", 0), ("unit_price", 2), ("total", 2)):
+        if fields.get(k) not in (None, ""):
+            v[k] = _num_text(fields[k], lang, dec)
+    if "purpose" in v and not v["purpose"].strip():
+        v["purpose"] = s["default_purpose"]
+    for group in ("payment_terms", "governing_law", "forum"):
+        v[f"{group}_text"] = choices[group].get(fields.get(group) or "", {}).get(lang, "")
+    return v
+
+
+def contract_pdf(template: dict, fields: dict, langs: tuple[str, str], final: bool, reviewed: bool) -> bytes:
+    """Turkish text, then the buyer's language under it (smaller, grey). Clause text only from the template; field values escaped."""
+    register_fonts()
+    main, other = langs[0], langs[1] if langs[1] in template["title"] else "en"
+    h1 = _style("h1", "NotoSans-Bold", 16, textColor=BRAND)
+    h1b = _style("h1b", "NotoSans", 11, textColor=colors.HexColor("#555555"))
+    h2 = _style("h2", "NotoSans-Bold", 10.5, spaceBefore=9, spaceAfter=2)
+    b = _style("b", spaceAfter=2)
+    grey = _style("grey", size=8.5, textColor=colors.HexColor("#555555"), spaceAfter=2)
+    vals = {lang: _contract_values(template, fields, lang) for lang in (main, other)}
+    fill = lambda text, lang: text.format_map(vals[lang])  # noqa: E731
+    story = [_p(template["title"][main], h1), _p(template["title"][other], h1b), Spacer(1, 6)]
+    for i, c in enumerate(template["clauses"], 1):
+        story += [_p(f'{i}. {c["title"][main]} / {c["title"][other]}', h2), _p(fill(c["text"][main], main), b),
+                  _p(fill(c["text"][other], other), grey)]
+    s, so = STRINGS["contract"][main], STRINGS["contract"][other]
+    label = lambda k: f"{s[k]} / {so[k]}"  # noqa: E731
+    sales = template["kind"] == "sales_contract"
+    heads = [label("seller") if sales else label("party_a") + " 1", label("buyer") if sales else label("party_a") + " 2"]
+    names = [fields.get("seller_name", ""), fields.get("buyer_name", "")]
+    rows = [[_p(h, _style("sb", "NotoSans-Bold")) for h in heads], [_p(n, b) for n in names]]
+    rows += [[_p(f"{label(k)}: ______________________", b)] * 2 for k in ("name", "title", "date", "signature")]
+    sig = Table(rows, colWidths=[85 * mm, 85 * mm])
+    sig.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 6)]))
+    story += [Spacer(1, 10), sig]
+
+    def page(canvas, doc):
+        canvas.saveState()
+        canvas.setFillColor(BRAND)
+        canvas.rect(0, A4[1] - 8 * mm, A4[0], 8 * mm, stroke=0, fill=1)
+        y = A4[1] - 14 * mm
+        canvas.setFont("NotoSans-Bold", 9)
+        if not final:
+            canvas.drawString(18 * mm, y, f"{s['draft']} · {so['draft']}")
+            y -= 4.5 * mm
+        if not reviewed:
+            canvas.setFont("NotoSans", 8)
+            canvas.drawString(18 * mm, y, f"{s['unreviewed']} {so['unreviewed']}")
+        canvas.setFillColor(colors.HexColor("#555555"))
+        canvas.setFont("NotoSans", 7.5)
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, s["page"].format(n=doc.page))
+        canvas.restoreState()
+
+    buf = io.BytesIO()
+    doc = BaseDocTemplate(buf, pagesize=A4, title=template["title"][main], author="KOBİ-GPT")
+    doc.addPageTemplates(PageTemplate(id="p", onPage=page, frames=[
+        Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 40 * mm, id="f")]))
+    doc.build(story)
+    return buf.getvalue()

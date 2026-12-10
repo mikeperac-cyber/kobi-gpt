@@ -1,10 +1,11 @@
-from datetime import datetime, timezone
+import math
+from datetime import date, datetime, timezone
 from typing import Literal
 
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.core.clock import tr_today
 from app.core.db import get_db
@@ -13,7 +14,7 @@ from app.core.security import current_company, owned
 from app.core.serialize import to_json
 from app.models.contract import TermsOut
 from app.services import agent_steps, billing_service
-from app.services.contract_service import check, clean_terms, fields_from_records, load_templates, passed, review_status
+from app.services.contract_service import check, clean_terms, fields_from_records, load_templates, passed, review_status, template
 from app.services.llm_service import LLMError, generate_json
 from app.services.outreach_service import buyer_language
 from app.services.pdf_service import STRINGS, contract_pdf
@@ -30,8 +31,35 @@ class ContractIn(BaseModel):
     notes: str = Field(default="", max_length=2000)
 
 
+POSITIVE, WHOLE = {"quantity", "unit_price", "total"}, {"delivery_weeks", "term_years"}
+
+
 class ContractPatch(BaseModel):
-    fields: dict[str, Value]
+    fields: dict[str, Value] = Field(max_length=40)
+
+    @field_validator("fields", mode="before")
+    @classmethod
+    def typed(cls, f):
+        """Each field keeps its type, so a stored value can always be checked and printed."""
+        if not isinstance(f, dict):
+            return f  # pydantic reports the wrong type
+        out = {}
+        for k, v in f.items():
+            if isinstance(v, bool):
+                raise ValueError(k)
+            if k == "contract_date" and v is not None:
+                date.fromisoformat(str(v))  # ValueError → 422
+            elif k in POSITIVE | WHOLE | {"freight"} and v is not None:
+                if not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 or (v == 0 and k != "freight"):
+                    raise ValueError(k)
+                if k in WHOLE:
+                    if not float(v).is_integer():
+                        raise ValueError(k)
+                    v = int(v)
+            elif k not in POSITIVE | WHOLE | {"freight", "contract_date"} and not isinstance(v, (str, type(None))):
+                raise ValueError(k)
+            out[k] = v
+        return out
 
 
 def _err(status: int, code: str) -> HTTPException:
@@ -52,11 +80,17 @@ async def _context(doc: dict, company: dict) -> tuple[dict, dict | None]:
     return await _find("leads", doc["lead_id"], cid), quote
 
 
-async def _out(doc: dict, company: dict) -> dict:
+async def _checks(doc: dict, company: dict) -> list[dict]:
+    """A final contract keeps the checks it passed with; later changes to the quote or buyer never block a signed document."""
+    if doc.get("status") == "final" and doc.get("final_checks"):
+        return doc["final_checks"]
     lead, quote = await _context(doc, company)
-    t = load_templates()[doc["kind"]]
-    return {**to_json(doc), "checks": check(doc["kind"], doc["fields"], company, lead, quote, tr_today()),
-            "template_reviewed": bool(await review_status(get_db(), doc["kind"], t["version"]))}
+    return check(doc["kind"], doc["fields"], company, lead, quote, tr_today())
+
+
+async def _out(doc: dict, company: dict) -> dict:
+    return {**{k: v for k, v in to_json(doc).items() if k != "final_checks"}, "checks": await _checks(doc, company),
+            "template_reviewed": bool(await review_status(get_db(), doc["kind"], doc["template_version"]))}
 
 
 @router.post("")
@@ -137,27 +171,27 @@ async def edit_contract(contract_id: str, body: ContractPatch, company: dict = D
     return await _out({**doc, "fields": fields}, company)
 
 
-async def _passing(contract_id: str, company: dict) -> dict:
+async def _passing(contract_id: str, company: dict) -> tuple[dict, list[dict]]:
     doc = await owned("contracts", contract_id, str(company["_id"]))
-    lead, quote = await _context(doc, company)
-    if not passed(check(doc["kind"], doc["fields"], company, lead, quote, tr_today())):
+    checks = await _checks(doc, company)
+    if not passed(checks):
         raise _err(409, "checks_failed")
-    return doc
+    return doc, checks
 
 
 @router.post("/{contract_id}/final")
 async def finalize(contract_id: str, company: dict = Depends(current_company)):
-    doc = await _passing(contract_id, company)
+    doc, checks = await _passing(contract_id, company)
     if doc["status"] != "final":
-        doc = {**doc, "status": "final", "final_at": datetime.now(timezone.utc)}
-        await get_db().contracts.update_one({"_id": doc["_id"]}, {"$set": {"status": "final", "final_at": doc["final_at"]}})
+        doc = {**doc, "status": "final", "final_at": datetime.now(timezone.utc), "final_checks": checks}
+        await get_db().contracts.update_one({"_id": doc["_id"]}, {"$set": {k: doc[k] for k in ("status", "final_at", "final_checks")}})
     return await _out(doc, company)
 
 
 @router.get("/{contract_id}/pdf")
 async def contract_file(contract_id: str, company: dict = Depends(current_company)):
-    doc = await _passing(contract_id, company)
-    t = load_templates()[doc["kind"]]
+    doc, _ = await _passing(contract_id, company)
+    t = template(doc["kind"], doc["template_version"])
     reviewed = bool(await review_status(get_db(), doc["kind"], t["version"]))
     pdf = contract_pdf(t, doc["fields"], tuple(doc["langs"]), doc["status"] == "final", reviewed)
     name = f'{STRINGS["contract"]["tr"]["file"][doc["kind"]]}-{doc["fields"].get("contract_date", "")}.pdf'

@@ -150,7 +150,7 @@ async def test_ownership_all_routes(producer, db, fake_llm, tmp_path):
                                           "langs": ["tr", "de"], "source": "records",
                                           "fields": {"contract_date": "2026-12-10", "seller_name": "Bozkurt Gıda", "seller_city": "Gaziantep",
                                                      "buyer_name": "L", "buyer_country": "DE", "purpose": "", "term_years": 2,
-                                                     "governing_law": "cisg_tr", "forum": "istac"}})):
+                                                     "governing_law": "tr", "forum": "istac"}})):
         ids[key] = str((await db[coll].insert_one({"company_id": cid, "created_at": now, **doc})).inserted_id)
     ids["report_id"] = str((await db.readiness_reports.insert_one(
         {"company_id": cid, "product_id": pid, "checklist": [{"rule_id": "r1", "done": False, "side": "TR", "level": "zorunlu", "title_tr": "t", "title_en": "t",

@@ -1995,6 +1995,7 @@
       "unit": "Birim",
       "unit_price": "Birim fiyat",
       "currency": "Para birimi",
+      "freight": "Taşıma ve sigorta (teklifteki)",
       "total": "Toplam bedel",
       "incoterm": "Teslim şekli (Incoterm)",
       "incoterm_place": "Teslim yeri (liman veya şehir)",
@@ -2044,8 +2045,8 @@
         "fail": "Uyuşmazlık çözümünü listeden seçin."
       },
       "total_matches": {
-        "ok": "Toplam bedel = miktar × birim fiyat (kuruşu kuruşuna).",
-        "fail": "Toplam bedel, miktar × birim fiyat ile aynı değil."
+        "ok": "Toplam bedel = miktar × birim fiyat + taşıma (kuruşu kuruşuna).",
+        "fail": "Toplam bedel, miktar × birim fiyat + taşıma ile aynı değil."
       },
       "quote_valid": {
         "ok": "Teklifin geçerlilik tarihi geçmedi.",
@@ -2066,6 +2067,10 @@
       "term_range": {
         "ok": "Süre 1–10 yıl arasında.",
         "fail": "Süre 1 ile 10 yıl arasında olmalı."
+      },
+      "quote_matches": {
+        "ok": "Miktar, fiyat, para birimi ve taşıma bedeli teklifle aynı.",
+        "fail": "Miktar, fiyat, para birimi ve taşıma bedeli gönderilen teklifle aynı olmalı."
       }
     },
     "admin": {

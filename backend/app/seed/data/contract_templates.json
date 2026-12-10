@@ -21,6 +21,7 @@
     "unit",
     "unit_price",
     "currency",
+    "freight",
     "total",
     "incoterm",
     "incoterm_place",
@@ -64,9 +65,9 @@
       "de": "Preis und Gesamtbetrag"
      },
      "text": {
-      "tr": "Birim fiyat: {unit_price} {currency}. Toplam bedel: {total} {currency}. Fiyat bu sözleşmenin süresi boyunca sabittir. Banka masrafları ve vergiler, aşağıdaki teslim şeklinin öngördüğü tarafa aittir.",
-      "en": "Unit price: {unit_price} {currency}. Total price: {total} {currency}. The price is fixed for the term of this contract. Bank charges and taxes are borne by the party that the delivery term below assigns them to.",
-      "de": "Stückpreis: {unit_price} {currency}. Gesamtbetrag: {total} {currency}. Der Preis ist für die Dauer dieses Vertrags fest. Bankgebühren und Steuern trägt die Partei, der sie die nachstehende Lieferklausel zuweist."
+      "tr": "Birim fiyat: {unit_price} {currency}. Teslim şekli gereği Satıcının üstlendiği taşıma ve sigorta bedeli: {freight} {currency}. Toplam bedel: {total} {currency}. Fiyatlar sabittir. Her taraf kendi bankasının masraflarını öder.",
+      "en": "Unit price: {unit_price} {currency}. Freight and insurance borne by the Seller under the delivery term: {freight} {currency}. Total price: {total} {currency}. Prices are fixed. Each party pays its own bank's charges.",
+      "de": "Stückpreis: {unit_price} {currency}. Vom Verkäufer nach der Lieferklausel getragene Fracht- und Versicherungskosten: {freight} {currency}. Gesamtbetrag: {total} {currency}. Die Preise sind fest. Jede Partei trägt die Gebühren ihrer eigenen Bank."
      }
     },
     {
@@ -77,9 +78,9 @@
       "de": "Lieferung"
      },
      "text": {
-      "tr": "Teslim şekli: {incoterm} {incoterm_place} (Incoterms® 2020). Satıcı malı sözleşme tarihinden itibaren {delivery_weeks} hafta içinde bu teslim şekline göre teslim eder. Hasar, Incoterms® 2020 kurallarına göre Alıcıya geçer.",
-      "en": "Delivery term: {incoterm} {incoterm_place} (Incoterms® 2020). The Seller delivers the goods under this term within {delivery_weeks} weeks of the contract date. Risk passes to the Buyer as set out in Incoterms® 2020.",
-      "de": "Lieferklausel: {incoterm} {incoterm_place} (Incoterms® 2020). Der Verkäufer liefert die Ware gemäß dieser Klausel innerhalb von {delivery_weeks} Wochen ab Vertragsdatum. Die Gefahr geht nach Incoterms® 2020 auf den Käufer über."
+      "tr": "Teslim şekli: {incoterm} {incoterm_place} (Incoterms® 2020). Satıcı malı, avans ödemenin alındığı veya akreditifin açıldığı tarihten (vesaik mukabili ödemede sözleşme tarihinden) itibaren {delivery_weeks} hafta içinde bu teslim şekline göre teslim eder. Hasar, Incoterms® 2020 kurallarına göre Alıcıya geçer.",
+      "en": "Delivery term: {incoterm} {incoterm_place} (Incoterms® 2020). The Seller delivers the goods under this term within {delivery_weeks} weeks of the receipt of the advance payment or the opening of the letter of credit (for cash against documents, of the contract date). Risk passes to the Buyer as set out in Incoterms® 2020.",
+      "de": "Lieferklausel: {incoterm} {incoterm_place} (Incoterms® 2020). Der Verkäufer liefert die Ware gemäß dieser Klausel innerhalb von {delivery_weeks} Wochen ab Eingang der Vorauszahlung bzw. Eröffnung des Akkreditivs (bei Kasse gegen Dokumente ab Vertragsdatum). Die Gefahr geht nach Incoterms® 2020 auf den Käufer über."
      }
     },
     {
@@ -367,9 +368,9 @@
   },
   "governing_law": {
    "tr": {
-    "tr": "Bu sözleşmeye Türkiye Cumhuriyeti hukuku uygulanır.",
-    "en": "This contract is governed by the laws of the Republic of Türkiye.",
-    "de": "Dieser Vertrag unterliegt dem Recht der Republik Türkei."
+    "tr": "Bu sözleşmeye Türkiye Cumhuriyeti hukuku uygulanır; Milletlerarası Mal Satımına İlişkin Sözleşmeler Hakkında Birleşmiş Milletler Antlaşması (CISG) uygulanmaz.",
+    "en": "This agreement is governed by the laws of the Republic of Türkiye; the United Nations Convention on Contracts for the International Sale of Goods (CISG) does not apply.",
+    "de": "Diese Vereinbarung unterliegt dem Recht der Republik Türkei; das UN-Kaufrecht (CISG) findet keine Anwendung."
    },
    "cisg_tr": {
     "tr": "Bu sözleşmeye Milletlerarası Mal Satımına İlişkin Sözleşmeler Hakkında Birleşmiş Milletler Antlaşması (CISG) uygulanır; CISG'nin düzenlemediği konularda Türkiye Cumhuriyeti hukuku uygulanır.",

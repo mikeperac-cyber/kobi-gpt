@@ -73,7 +73,7 @@ async def test_notes_charge_two_and_fill_terms(producer, fake_llm, db):
     f = c["fields"]
     assert c["source"] == "llm" and f["payment_terms"] == "advance_30_70" and f["incoterm"] == "FOB" and f["incoterm_place"] == "Mersin"
     assert f["delivery_weeks"] is None and ("required", "delivery_weeks") in failing(c)  # 8 is not in the notes
-    assert f["total"] == 6000.0 and "price_floor" not in json.dumps(c) and "9.5" not in fake_llm.prompts[0]
+    assert f["freight"] > 0 and f["total"] == round(6000.0 + f["freight"], 2) and "price_floor" not in json.dumps(c) and "9.5" not in fake_llm.prompts[0]
     assert (await p["client"].get("/api/billing")).json()["balance"] == 58
 
 
@@ -137,3 +137,39 @@ def test_delete_account_removes_contracts():
     from app.routers.account import DELETE, EXPORT
     from app.services.demo_service import ACTIVITY
     assert "contracts" in EXPORT and "contracts" in DELETE and "contracts" in ACTIVITY
+
+
+async def test_final_contract_stays_downloadable_after_quote_expires(producer, db):
+    p = await producer("Ali")
+    lid = await lead(p)
+    qid = await _sent_quote(p, db, lid)
+    c = await _create(p, kind="sales_contract", lead_id=lid, quote_id=qid)
+    r = await p["client"].patch(f"/api/contracts/{c['id']}", json={"fields": {"hs_code": "080251", "incoterm_place": "Hamburg", "delivery_weeks": 6}})
+    assert failing(r.json()) == [], r.json()
+    assert (await p["client"].post(f"/api/contracts/{c['id']}/final")).status_code == 200
+    await db.quotes.update_one({"_id": ObjectId(qid)}, {"$set": {"valid_until": "2000-01-01"}})
+    await db.leads.update_one({"_id": ObjectId(lid)}, {"$set": {"company_name": "Renamed"}})
+    assert failing((await p["client"].get(f"/api/contracts/{c['id']}")).json()) == []
+    assert (await p["client"].get(f"/api/contracts/{c['id']}/pdf")).status_code == 200
+
+
+@pytest.mark.parametrize("fields", [{"contract_date": "10.12.2026"}, {"term_years": "inf"}, {"term_years": 0}, {"term_years": 2.5},
+                                    {"term_years": True}, {"buyer_name": ["x"]}])
+async def test_patch_rejects_bad_values(producer, fields):
+    p = await producer("Ali")
+    c = await _create(p, kind="nda", lead_id=await lead(p))
+    r = await p["client"].patch(f"/api/contracts/{c['id']}", json={"fields": fields})
+    assert r.status_code == 422, r.text
+
+
+async def test_patch_stores_whole_numbers_as_ints(producer):
+    p = await producer("Ali")
+    c = await _create(p, kind="nda", lead_id=await lead(p))
+    r = await p["client"].patch(f"/api/contracts/{c['id']}", json={"fields": {"term_years": 3.0}})
+    assert r.status_code == 200 and r.json()["fields"]["term_years"] == 3
+
+
+async def test_fr_buyer_gets_english(producer):
+    p = await producer("Ali")
+    c = await _create(p, kind="nda", lead_id=await lead(p, country="FR"))
+    assert c["langs"] == ["tr", "en"]

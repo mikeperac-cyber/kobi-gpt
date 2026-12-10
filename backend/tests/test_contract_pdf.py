@@ -19,7 +19,7 @@ def sales(**over):
 
 
 def render(kind="sales_contract", fields=None, langs=("tr", "en"), final=False, reviewed=False):
-    return text(contract_pdf(cs.load_templates()[kind], fields or sales(), langs, final, reviewed))
+    return " ".join(text(contract_pdf(cs.load_templates()[kind], fields or sales(), langs, final, reviewed)).split())  # ignore line wraps
 
 
 def test_draft_header_and_unreviewed_note():
@@ -49,3 +49,15 @@ def test_fields_escaped():
 def test_nda_empty_purpose_uses_default():
     t = render("nda", cs.fields_from_records("nda", COMPANY, LEAD, None, None, TODAY))
     assert "Karşılıklı Gizlilik Sözleşmesi" in t and "2 yıl" in t and "olası bir tedarik" in t
+
+
+def test_country_names_units_and_turkish_law_text():
+    t = render(fields=sales(unit="adet"), langs=("tr", "de"))
+    assert "Almanya merkezli" in t and "Sitz in Deutschland" in t and "Stk." in t
+    t = render("nda", {**cs.fields_from_records("nda", COMPANY, LEAD, None, None, TODAY)})
+    assert "CISG) uygulanmaz" in t
+
+
+def test_delivery_counts_from_payment():
+    t = render()
+    assert "avans ödemenin alındığı" in t and "receipt of the advance payment" in t

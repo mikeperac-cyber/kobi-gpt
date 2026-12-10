@@ -1995,6 +1995,7 @@
       "unit": "Unit",
       "unit_price": "Unit price",
       "currency": "Currency",
+      "freight": "Freight and insurance (from the quote)",
       "total": "Total",
       "incoterm": "Delivery term (Incoterm)",
       "incoterm_place": "Delivery place (port or city)",
@@ -2044,8 +2045,8 @@
         "fail": "Choose the dispute resolution from the list."
       },
       "total_matches": {
-        "ok": "Total = quantity × unit price (to the cent).",
-        "fail": "The total does not equal quantity × unit price."
+        "ok": "Total = quantity × unit price + freight (to the cent).",
+        "fail": "The total does not equal quantity × unit price + freight."
       },
       "quote_valid": {
         "ok": "The quote is still valid.",
@@ -2066,6 +2067,10 @@
       "term_range": {
         "ok": "The term is 1–10 years.",
         "fail": "The term must be between 1 and 10 years."
+      },
+      "quote_matches": {
+        "ok": "Quantity, price, currency and freight match the quote.",
+        "fail": "Quantity, price, currency and freight must match the quote you sent."
       }
     },
     "admin": {

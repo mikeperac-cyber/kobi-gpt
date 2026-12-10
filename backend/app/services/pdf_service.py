@@ -318,9 +318,13 @@ def _contract_values(template: dict, fields: dict, lang: str) -> dict:
     if fields.get("contract_date"):
         d = date.fromisoformat(str(fields["contract_date"]))
         v["contract_date"] = f"{d.day} {STRINGS['en']['months'][d.month]} {d.year}" if lang == "en" else f"{d.day:02d}.{d.month:02d}.{d.year}"
-    for k, dec in (("quantity", 0), ("unit_price", 2), ("total", 2)):
-        if fields.get(k) not in (None, ""):
+    for k, dec in (("quantity", 0), ("unit_price", 2), ("freight", 2), ("total", 2), ("delivery_weeks", 0), ("term_years", 0)):
+        if k in v and fields.get(k) not in (None, ""):
             v[k] = _num_text(fields[k], lang, dec)
+    if v.get("buyer_country"):
+        v["buyer_country"] = STRINGS["contract_countries"][lang].get(v["buyer_country"], v["buyer_country"])
+    if v.get("unit"):
+        v["unit"] = STRINGS["quote"][lang]["units"].get(v["unit"], v["unit"])
     if "purpose" in v and not v["purpose"].strip():
         v["purpose"] = s["default_purpose"]
     for group in ("payment_terms", "governing_law", "forum"):

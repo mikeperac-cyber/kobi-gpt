@@ -67,3 +67,32 @@ def test_float_total_does_not_drift():
     q = {**QUOTE, "quantity": 3, "unit_price": 7.1}
     f = {**cs.fields_from_records("sales_contract", COMPANY, LEAD, q, PRODUCT, TODAY), "incoterm_place": "Mersin", "delivery_weeks": 6}
     assert f["total"] == 21.3 and cs.passed(cs.check("sales_contract", f, COMPANY, LEAD, q, TODAY))
+
+
+QUOTE_CIF = {**QUOTE, "quantity": 100.0, "unit_price": 10.0, "incoterm": "CIF", "total": 1250.0}  # 250 freight and insurance
+
+
+def test_freight_is_part_of_the_total():
+    f = cs.fields_from_records("sales_contract", COMPANY, LEAD, QUOTE_CIF, PRODUCT, TODAY)
+    assert f["freight"] == 250.0 and f["total"] == 1250.0
+    f = {**f, "incoterm_place": "Hamburg", "delivery_weeks": 6}
+    assert cs.passed(cs.check("sales_contract", f, COMPANY, LEAD, QUOTE_CIF, TODAY))
+
+
+@pytest.mark.parametrize("over", [{"unit_price": 9.0, "total": 1150.0}, {"currency": "TRY"}, {"quantity": 50, "total": 750.0}])
+def test_price_quantity_and_currency_must_match_the_quote(over):
+    f = {**cs.fields_from_records("sales_contract", COMPANY, LEAD, QUOTE_CIF, PRODUCT, TODAY), "incoterm_place": "Hamburg", "delivery_weeks": 6, **over}
+    assert ("quote_matches", None) in failing(cs.check("sales_contract", f, COMPANY, LEAD, QUOTE_CIF, TODAY))
+
+
+def test_nda_uses_turkish_law_only():
+    f = cs.fields_from_records("nda", COMPANY, LEAD, None, None, TODAY)
+    assert f["governing_law"] == "tr"
+    assert ("governing_law_known", None) in failing(cs.check("nda", {**f, "governing_law": "cisg_tr"}, COMPANY, LEAD, None, TODAY))
+
+
+def test_clean_terms_needs_the_unit_next_to_the_number():
+    assert cs.clean_terms(TermsOut(delivery_weeks=30), "%30 peşin, 6 hafta") == {}
+    assert cs.clean_terms(TermsOut(delivery_weeks=6), "%30 peşin, 6 haftada teslim") == {"delivery_weeks": 6}
+    assert cs.clean_terms(TermsOut(term_years=3), "3 yıl gizli kalsın") == {"term_years": 3}
+    assert cs.clean_terms(TermsOut(incoterm_place="Ham"), "CIF Hamburg") == {}  # a whole word, not a piece of one

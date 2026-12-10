@@ -9,4 +9,4 @@ export const CHOICES: Record<string, string[]> = {
   payment_terms: ['cash_advance', 'advance_30_70', 'lc', 'cad'], governing_law: ['tr', 'cisg_tr'], forum: ['istac', 'icc', 'courts_tr'],
   incoterm: ['EXW', 'FCA', 'FOB', 'CIF', 'DAP'],
 }
-export const NUMERIC = new Set(['quantity', 'unit_price', 'total', 'delivery_weeks', 'term_years'])
+export const NUMERIC = new Set(['quantity', 'unit_price', 'freight', 'total', 'delivery_weeks', 'term_years'])

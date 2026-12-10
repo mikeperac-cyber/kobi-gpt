@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { loginAs, loginFast } from './helpers'
 
 const FIELDS = { contract_date: '2026-12-10', seller_name: 'Bozkurt Antep Fıstığı', seller_city: 'Gaziantep', buyer_name: 'Müller GmbH',
-  buyer_country: 'DE', purpose: '', term_years: 40, governing_law: 'cisg_tr', forum: 'istac' }
+  buyer_country: 'DE', purpose: '', term_years: 40, governing_law: 'tr', forum: 'istac' }
 const ok = (code: string, field: string | null = null) => ({ code, ok: true, field })
 const BAD = { id: 'c1', lead_id: 'L', quote_id: null, kind: 'nda', status: 'draft', source: 'records', langs: ['tr', 'de'], template_reviewed: false,
   created_at: '2026-12-10T10:00:00', final_at: null, notes: '', fields: FIELDS,

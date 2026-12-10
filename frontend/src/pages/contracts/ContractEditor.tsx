@@ -62,7 +62,7 @@ export default function ContractEditor() {
             <Field key={k} label={fieldName(k)}>
               {CHOICES[k] ? (
                 <Select value={form[k] ?? ''} disabled={final} onChange={(e) => { setForm({ ...form, [k]: e.target.value }); setDirty(true) }}>
-                  {CHOICES[k].map((c) => <option key={c} value={c}>{k === 'incoterm' ? c : t(`contracts.choices.${k}.${c}`)}</option>)}
+                  {(k === 'governing_law' && doc.kind === 'nda' ? ['tr'] : CHOICES[k]).map((c) => <option key={c} value={c}>{k === 'incoterm' ? c : t(`contracts.choices.${k}.${c}`)}</option>)}
                 </Select>
               ) : (
                 <Input value={form[k] ?? ''} disabled={final} type={k === 'contract_date' ? 'date' : 'text'} inputMode={NUMERIC.has(k) ? 'decimal' : undefined}

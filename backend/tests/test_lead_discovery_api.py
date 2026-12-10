@@ -129,3 +129,49 @@ async def test_accept_stores_fit_without_changing_score(producer, db):
     res = (await p["client"].post(f"/api/leads/discover/{r.inserted_id}/accept", json={"indexes": [0, 1]})).json()
     a, b = [(await p["client"].get(f"/api/leads/{i}")).json() for i in res["created"]]
     assert (a["fit"], b["fit"]) == (5, 1) and a["score"] == b["score"]
+
+
+async def test_find_more_uses_previous_job(producer, db, fake_llm, monkeypatch):
+    from app.services import lead_search_service as ls
+    p = await producer("Ali")
+    prev = await db.jobs.insert_one({"company_id": p["company"]["id"], "kind": "lead_discovery", "status": "done",
+                                     "steps": [], "result": {"candidates": [], "queries": ["q1"],
+                                                             "seen_domains": ["nuss.de"]}})
+
+    async def fs(queries, *, company_id, max_results=10):
+        return [{"url": f"https://{d}/", "domain": d, "title": d, "snippet": "", "text": ""} for d in ("nuss.de", "neu.de")]
+
+    async def fe(urls, *, company_id):
+        return {}
+
+    monkeypatch.setattr(ls, "search", fs)
+    monkeypatch.setattr(ls, "extract", fe)
+    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    r = await p["client"].post("/api/leads/discover", json={**BODY, "product_id": p["product"]["id"],
+                                                             "previous_job_id": str(prev.inserted_id)})
+    assert r.status_code == 200, r.text
+    job = await wait_job(p["client"], r.json()["job_id"])
+    assert [c["domain"] for c in job["result"]["candidates"]] == ["neu.de"]
+    assert "q1" in fake_llm.prompts[0]
+
+
+async def test_find_more_rejects_foreign_and_running_jobs(producer, db):
+    a, b = await producer("Ali"), await producer("Veli")
+    body = {**BODY, "product_id": a["product"]["id"]}
+    foreign = await _job(db, b)
+    assert (await a["client"].post("/api/leads/discover", json={**body, "previous_job_id": foreign})).status_code == 404
+    running = await _job(db, a, status="running")
+    r = await a["client"].post("/api/leads/discover", json={**body, "previous_job_id": running})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "job_not_ready"
+    other = await _job(db, a, kind="gtip")
+    r = await a["client"].post("/api/leads/discover", json={**body, "previous_job_id": other})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "job_not_ready"
+
+
+async def test_find_more_refused_for_demo(producer, db):
+    p = await producer("Ali")
+    await db.companies.update_one({"_id": ObjectId(p["company"]["id"])}, {"$set": {"is_demo_company": True}})
+    jid = await _job(db, p)
+    r = await p["client"].post("/api/leads/discover", json={**BODY, "product_id": p["product"]["id"],
+                                                             "previous_job_id": jid})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "not_for_demo"

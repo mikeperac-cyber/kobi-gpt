@@ -50,6 +50,7 @@ class DiscoverIn(BaseModel):
     country: str = Field(pattern=r"^[A-Za-z]{2}$")
     country_name: str = Field(min_length=1, max_length=60)
     buyer_type: Literal[*BUYER_TYPES]  # type: ignore[valid-type]
+    previous_job_id: str | None = None  # "find more": skip what that search showed
 
     @field_validator("country_name", mode="before")
     @classmethod

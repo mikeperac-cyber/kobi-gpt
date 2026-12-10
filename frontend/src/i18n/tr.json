@@ -131,6 +131,7 @@
     "gtip_not_confirmed": "Önce GTİP kodunu onaylayın.",
     "rate_limited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.",
     "job_not_ready": "Arama henüz bitmedi. Birkaç saniye sonra tekrar deneyin.",
+    "not_for_demo": "Bu, demo şirketinde kullanılamaz.",
     "unauthenticated": "Oturum süreniz doldu. Lütfen giriş yapın.",
     "too_large": "Dosya çok büyük. En fazla 8 MB yükleyebilirsiniz.",
     "bad_type": "Bu dosya türü desteklenmiyor. JPG, PNG veya WebP yükleyin.",

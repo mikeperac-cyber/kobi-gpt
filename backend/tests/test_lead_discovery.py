@@ -225,3 +225,40 @@ def test_fit_out_of_range_rejected():
     from pydantic import ValidationError
     with pytest.raises(ValidationError):
         J("https://a.de/", fit=6)
+
+
+async def test_excluded_domains_skipped(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    patch_search(monkeypatch, [R("a.de"), R("b.de")])
+    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    out = await discover(job_id, company, product, BODY, "tr", exclude_domains=["a.de"])
+    assert [c["domain"] for c in out["candidates"]] == ["b.de"]
+    assert out["seen_domains"] == ["a.de", "b.de"]
+
+
+async def test_avoid_queries_reach_the_prompt(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    patch_search(monkeypatch, [])
+    fake_llm.responses = [json.dumps({"queries": ["q2"]})]
+    await discover(job_id, company, product, BODY, "tr", avoid_queries=["nuts importer germany"])
+    assert "nuts importer germany" in fake_llm.prompts[0]
+
+
+async def test_result_carries_product_and_country_name(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    patch_search(monkeypatch, [])
+    fake_llm.responses = [json.dumps({"queries": ["q"]})]
+    out = await discover(job_id, company, product, BODY, "tr")
+    assert out["product_id"] == str(product["_id"]) and out["country_name"] == "Germany"
+
+
+async def test_all_excluded_costs_nothing(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    patch_search(monkeypatch, [R("a.de")])
+    fake_llm.responses = [json.dumps({"queries": ["q"]})]
+    before = (await db.companies.find_one({"_id": company["_id"]})).get("billing")
+    out = await discover(job_id, company, product, BODY, "tr", exclude_domains=["a.de"])
+    assert out["reason"] == "no_results"
+    assert (await steps(db, job_id))[3] == "fallback"
+    assert not await db.credit_ledger.count_documents({"kind": "usage"})
+    assert (await db.companies.find_one({"_id": company["_id"]})).get("billing") == before

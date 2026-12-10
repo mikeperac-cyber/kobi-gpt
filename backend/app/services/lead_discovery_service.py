@@ -1,5 +1,6 @@
 """Lead finder agent job: queries -> search -> read contact pages -> LLM judgement checked against the page text."""
 import re
+from collections.abc import Iterable, Sequence
 
 from app.core.db import get_db
 from app.core.text import EMAIL_ANY
@@ -65,14 +66,19 @@ async def _known_domains(company_id: str) -> set[str]:
     return known - {""}
 
 
-async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, ui: str) -> dict:
+async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, ui: str, *,
+                   exclude_domains: Iterable[str] = (), avoid_queries: Sequence[str] = ()) -> dict:
+    """exclude_domains: companies already shown (find more, weekly search); avoid_queries: earlier queries."""
+    exclude = set(exclude_domains)
     cid, pub, country = str(company["_id"]), public_product(product), body.country.upper()
     pfields = {k: pub.get(k) for k in ("name_tr", "description_tr", "material_or_ingredients", "unit")}
     sector = company.get("sector")
-    base = {"queries": [], "country": country, "buyer_type": body.buyer_type}
+    base = {"queries": [], "country": country, "buyer_type": body.buyer_type, "product_id": str(product["_id"]),
+            "country_name": body.country_name}
 
     def done(candidates, reason):
-        return {**base, "candidates": candidates, "reason": reason}
+        seen = sorted(exclude | {c["domain"] for c in candidates})
+        return {**base, "candidates": candidates, "reason": reason, "seen_domains": seen}
 
     async def skip(*steps):
         for s in steps:
@@ -81,7 +87,8 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
     async def qcall(t):
         return (await generate_json(
             "lead_queries", {"product": pfields, "sector": sector or "", "country_code": country,
-                             "country_name": body.country_name, "buyer_type": body.buyer_type},
+                             "country_name": body.country_name, "buyer_type": body.buyer_type,
+                             "avoid_queries": list(avoid_queries)},
             QueriesOut, run_type="lead_queries", company_id=cid, timeout=t, light=True)).queries
 
     queries, _ = await agent_steps.run_ai_step(
@@ -98,7 +105,7 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
     if results is None:
         await skip("read_sites", "qualify")
         return done([], "search_unavailable")
-    known = await _known_domains(cid)
+    known = await _known_domains(cid) | exclude
     results = [r for r in results if r["domain"] not in known][:MAX_CANDIDATES]
     if not results:
         await skip("read_sites", "qualify")

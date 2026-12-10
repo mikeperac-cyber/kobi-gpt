@@ -136,13 +136,22 @@ async def start_discover(body: DiscoverIn, user: dict = Depends(current_user),
                          company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
     product = await owned("products", body.product_id, cid)
+    more = {}
+    if body.previous_job_id:
+        if company.get("is_demo_company"):  # demo searches come from the demo cache and would repeat
+            raise _err(409, "not_for_demo")
+        prev = await owned("jobs", body.previous_job_id, cid)
+        if prev.get("kind") != "lead_discovery" or prev.get("status") != "done":
+            raise _err(409, "job_not_ready")
+        res = prev.get("result") or {}
+        more = {"exclude_domains": res.get("seen_domains") or [], "avoid_queries": res.get("queries") or []}
     _discover_limiter.check(cid)
     await billing_service.require(company, "lead_search")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, cid, "lead_discovery", STEPS)
     ui = user.get("ui_language", "tr")
 
     async def run():
-        await agent_steps.finish_job(job_id, await discover(job_id, company, product, body, ui))
+        await agent_steps.finish_job(job_id, await discover(job_id, company, product, body, ui, **more))
 
     agent_steps.spawn(run(), job_id)
     return {"job_id": job_id}

@@ -10,6 +10,9 @@ sector: $sector
 country_code: $country_code
 country_name: $country_name
 buyer_type: $buyer_type
+avoid_queries: $avoid_queries
+
+If avoid_queries is not empty, write different queries that reach other companies.
 
 Return ONLY JSON matching exactly this schema, with no markdown and no commentary:
 {"queries": ["string"]}

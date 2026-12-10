@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from app.core.db import get_db
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
+from app.services.followup_service import due_map
 
 router = APIRouter()
 
@@ -28,7 +29,7 @@ async def dashboard(company: dict = Depends(current_company)):
         "company": {"name": company["name"], "country_code": (market or {}).get("country_code", "DE")},
         "storefront": {"status": sf["status"] if sf else "none", "slug": sf.get("slug") if sf else None},
         "compliance": {"score": report.get("score") if report else None},
-        "leads": {"count": lead_count, "pending_approvals": pending},
+        "leads": {"count": lead_count, "pending_approvals": pending, "followups_due": len(await due_map(db, cid))},
         "roadmap": {"profile": bool(pids), "storefront": bool(sf and sf["status"] == "published"),
                     "compliance": report is not None, "first_quote": sent_quote > 0},
         "notifications": [_notif(n) for n in notes],

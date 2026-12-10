@@ -14,7 +14,7 @@ async def test_dashboard_fresh_company(producer):
     assert d["company"] == {"name": "Bozkurt Gıda", "country_code": "DE"}
     assert d["storefront"] == {"status": "none", "slug": None}
     assert d["compliance"] == {"score": None}
-    assert d["leads"] == {"count": 0, "pending_approvals": 0}
+    assert d["leads"] == {"count": 0, "pending_approvals": 0, "followups_due": 0}
     assert d["roadmap"] == {"profile": True, "storefront": False, "compliance": False, "first_quote": False}
     assert d["notifications"] == []
 
@@ -30,7 +30,7 @@ async def test_dashboard_counts_real(producer, db):
     await db.readiness_reports.insert_one({"product_id": pid, "score": 40, "created_at": datetime(2026, 1, 1)})
     await db.readiness_reports.insert_one({"product_id": pid, "score": 65, "created_at": datetime(2026, 2, 1)})
     d = (await p["client"].get("/api/dashboard")).json()
-    assert d["leads"] == {"count": 2, "pending_approvals": 2}
+    assert d["leads"] == {"count": 2, "pending_approvals": 2, "followups_due": 0}
     assert d["storefront"] == {"status": "published", "slug": "ali"}
     assert d["compliance"]["score"] == 65
     assert d["roadmap"] == {"profile": True, "storefront": True, "compliance": True, "first_quote": False}
@@ -73,7 +73,7 @@ async def test_pending_ignores_other_company(producer, db):
         await db[coll].insert_one({"lead_id": lid, "company_id": b["company"]["id"], "status": "draft"})
     await db.quotes.insert_one({"lead_id": lid, "company_id": b["company"]["id"], "status": "sent"})
     d = (await a["client"].get("/api/dashboard")).json()
-    assert d["leads"] == {"count": 0, "pending_approvals": 0} and d["roadmap"]["first_quote"] is False
+    assert d["leads"] == {"count": 0, "pending_approvals": 0, "followups_due": 0} and d["roadmap"]["first_quote"] is False
     assert (await b["client"].get("/api/dashboard")).json()["leads"]["pending_approvals"] == 2
 
 

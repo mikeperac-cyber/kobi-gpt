@@ -13,6 +13,7 @@ from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn,
 from app.services import billing_service
 from app.services import agent_steps
 from app.services.business_service import crm_stage
+from app.services.followup_service import due_for, due_map
 from app.services.lead_discovery_service import STEPS, discover
 from app.services.lead_search_service import domain_of
 from app.services.pitch_service import make_pitch
@@ -62,7 +63,8 @@ async def list_leads(response: Response, sort: str | None = None, status: str | 
     response.headers["X-Total-Count"] = str(await db.leads.count_documents(q))
     order = _SORTS.get(sort, _SORTS[None]) + [("_id", -1)]  # _id: stable pages on ties
     docs = await db.leads.find(q).sort(order).skip(offset).limit(limit).to_list(limit)
-    return [{**d, "stage": crm_stage(d)} for d in to_json(docs)]
+    due = await due_map(db, q["company_id"])
+    return [{**d, "stage": crm_stage(d), "followup_due": to_json(due.get(d["id"]))} for d in to_json(docs)]
 
 
 @router.post("", status_code=201)
@@ -197,8 +199,9 @@ async def pitch(lead_id: str, body: PitchIn, company: dict = Depends(current_com
 
 @router.get("/{lead_id}")
 async def get_lead(lead_id: str, company: dict = Depends(current_company)):
-    lead = to_json(await owned("leads", lead_id, str(company["_id"])))
-    return {**lead, "stage": crm_stage(lead)}
+    doc = await owned("leads", lead_id, str(company["_id"]))
+    lead = to_json(doc)
+    return {**lead, "stage": crm_stage(lead), "followup_due": to_json(await due_for(get_db(), doc))}
 
 
 @router.patch("/{lead_id}/loyal")

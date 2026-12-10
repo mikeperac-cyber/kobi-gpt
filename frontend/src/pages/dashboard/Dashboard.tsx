@@ -20,7 +20,7 @@ type Data = {
   company: { name: string; country_code: string }
   storefront: { status: 'none' | 'draft' | 'published'; slug: string | null }
   compliance: { score: number | null }
-  leads: { count: number; pending_approvals: number; followups_due: number }
+  leads: { count: number; pending_approvals: number; followups_due: number; new_buyers?: { count: number } }
   roadmap: RoadmapState
   notifications: Notif[]
 }
@@ -72,8 +72,9 @@ export default function Dashboard() {
         <ModuleCard title={t('dashboard.compliance.title')} badge={c.score == null ? t('dashboard.compliance.none') : t('dashboard.compliance.score', { score: c.score })}
           tone={c.score == null ? 'neutral' : 'good'} to="/compliance" cta={t('dashboard.compliance.run')} />
         <ModuleCard title={t('dashboard.leads.title')} badge={t('dashboard.leads.summary', { count: l.count, pending: l.pending_approvals })}
-          note={l.followups_due > 0 ? t('dashboard.leads.followups', { count: l.followups_due }) : undefined}
-          to="/leads" cta={t('dashboard.leads.find')} />
+          note={[l.new_buyers?.count ? t('dashboard.leads.newBuyers', { count: l.new_buyers.count }) : '',
+            l.followups_due > 0 ? t('dashboard.leads.followups', { count: l.followups_due }) : ''].filter(Boolean).join(' · ') || undefined}
+          to={l.new_buyers?.count ? '/leads?find' : '/leads'} cta={t('dashboard.leads.find')} />
       </div>
       {sf.status === 'published' && <div className="flex justify-end"><QrPresenter /></div>}
       {sf.status === 'published' && <StatsPanel />}

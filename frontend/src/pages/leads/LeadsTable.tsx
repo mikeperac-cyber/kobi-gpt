@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client'
 import { useOnRfq } from '../../hooks/useRfqAlerts'
@@ -22,7 +22,11 @@ export default function LeadsTable() {
   const [leads, setLeads] = useState<Lead[] | null>(null)
   const [sort, setSort] = useState('')
   const [status, setStatus] = useState('')
-  const [panel, setPanel] = useState<'' | 'csv' | 'form' | 'find'>('')
+  const [params, setParams] = useSearchParams()
+  const find = params.get('find') // /leads?find opens the finder; ?find=<job id> shows that search's results
+  const [chosen, setChosen] = useState<'' | 'csv' | 'form' | 'find'>('')
+  const panel = find !== null ? 'find' : chosen
+  const setPanel = (p: typeof chosen) => { setChosen(p); if (find !== null) setParams({}) }
   const [failed, setFailed] = useState(false)
   const [total, setTotal] = useState(0)
   const [more, setMore] = useState(false)
@@ -68,7 +72,8 @@ export default function LeadsTable() {
         </label>
       </div>
       {panel === 'csv' && <CsvImport onDone={load} onCancel={() => setPanel('')} />}
-      {panel === 'find' && <LeadFinder onDone={load} onCancel={() => setPanel('')} />}
+      {panel === 'find' && <LeadFinder key={find ?? ''} initialJobId={find || null} onDone={load}
+        onCancel={() => setPanel('')} />}
       {panel === 'form' && <LeadForm onDone={() => { setPanel(''); void load() }} onCancel={() => setPanel('')} />}
       {failed && <p role="alert" className="text-brand font-semibold">{t('errors.network')}</p>}
       {!leads && !failed && <PageSkeleton />}

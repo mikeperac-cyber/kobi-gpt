@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { api, ApiError } from '../../api/client'
 import AgentSteps from '../../components/AgentSteps'
 import Flag from '../../components/Flag'
@@ -11,24 +12,33 @@ import Select from '../../components/ui/Select'
 import { EXPORT_COUNTRIES, countryName } from '../../data/countries'
 import { useJob } from '../../hooks/useJob'
 import CsvImport from './CsvImport'
+import WeeklySearches from './WeeklySearches'
 
 const BUYER_TYPES = ['importer', 'distributor', 'wholesaler', 'retailer'] as const
 const STEPS = ['queries', 'search', 'read_sites', 'qualify']
+const PAID = ['start', 'pro', 'house']
 
 interface Candidate {
   company_name: string; website: string; domain: string; source_url: string; country: string
   buyer_type: string | null; fit_reason: string; evidence: string; verified: boolean
-  email: string | null; lead_id: string | null
+  email: string | null; phone?: string; fit?: number | null; lead_id: string | null
 }
-interface FinderResult { candidates: Candidate[]; reason: 'search_unavailable' | 'no_results' | null }
+interface FinderResult {
+  candidates: Candidate[]; reason: 'search_unavailable' | 'no_results' | null
+  product_id?: string; country?: string; country_name?: string; buyer_type?: string
+}
+interface Billing { plan: string; demo?: boolean; prices?: Record<string, number> }
 
-export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCancel(): void }) {
+/** initialJobId: open a finished search's results (the weekly search link, /leads?find=<job id>). */
+export default function LeadFinder({ onDone, onCancel, initialJobId = null }: { onDone(): void; onCancel(): void; initialJobId?: string | null }) {
   const { t, i18n } = useTranslation()
   const [products, setProducts] = useState<{ id: string; name_tr: string }[]>([])
   const [productId, setProductId] = useState('')
   const [country, setCountry] = useState('DE')
   const [buyerType, setBuyerType] = useState<string>('importer')
-  const [jobId, setJobId] = useState<string | null>(null)
+  const [jobId, setJobId] = useState<string | null>(initialJobId)
+  const [billing, setBilling] = useState<Billing | null>(null)
+  const [weekly, setWeekly] = useState<string | null>(null) // saved search id once switched on for this job
   const [picked, setPicked] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -43,18 +53,31 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
       .catch(() => setErr(t('errors.network')))
     // the company's target market is the default country; DE stays when it cannot be read
     api<{ company: { country_code?: string } }>('/api/dashboard').then((d) => d.company.country_code && setCountry(d.company.country_code)).catch(() => undefined)
+    api<Billing>('/api/billing').then(setBilling).catch(() => undefined)
   }, [t])
 
   const fail = (x: unknown) => setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network'))
   const countries = EXPORT_COUNTRIES.includes(country) ? EXPORT_COUNTRIES : [country, ...EXPORT_COUNTRIES]
 
-  async function start() {
-    setErr(''); setNote(''); setBusy(true); setPicked([]); setHandled([])
+  async function start(more?: FinderResult) {
+    setErr(''); setNote(''); setBusy(true); setPicked([]); setHandled([]); setWeekly(null)
+    const json = more
+      ? { product_id: more.product_id, country: more.country, country_name: more.country_name, buyer_type: more.buyer_type, previous_job_id: jobId }
+      : { product_id: productId, country, country_name: countryName(country, 'en'), buyer_type: buyerType }
     try {
-      const r = await api<{ job_id: string }>('/api/leads/discover', { method: 'POST', json: { product_id: productId, country, country_name: countryName(country, 'en'), buyer_type: buyerType } })
+      const r = await api<{ job_id: string }>('/api/leads/discover', { method: 'POST', json })
       setJobId(r.job_id)
     } catch (x) { fail(x) }
     setBusy(false)
+  }
+
+  async function toggleWeekly(on: boolean) {
+    const was = weekly
+    setErr(''); setWeekly(on ? 'pending' : null) // the switch moves at once and moves back if saving fails
+    try {
+      if (on) setWeekly((await api<{ id: string }>('/api/saved-searches', { method: 'POST', json: { job_id: jobId } })).id)
+      else if (was && was !== 'pending') await api(`/api/saved-searches/${was}`, { method: 'PATCH', json: { active: false } })
+    } catch (x) { setWeekly(was); fail(x) }
   }
 
   async function accept() {
@@ -77,6 +100,8 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
     <Card className="space-y-4">
       <h2 className="text-lg font-semibold">{t('leads.finder.title')}</h2>
       <p className="text-sm text-slate-700">{t('leads.finder.legalNote')}</p>
+
+      {!jobId && <WeeklySearches />}
 
       {!jobId && (
         <form onSubmit={(e) => { e.preventDefault(); void start() }} className="space-y-3">
@@ -141,6 +166,7 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
                         <span className="font-semibold">{c.company_name}</span>
                         <Flag country={c.country} />
                         {c.buyer_type && <Badge>{t(`leads.finder.types.${c.buyer_type}`, { defaultValue: c.buyer_type })}</Badge>}
+                        {c.verified && c.fit != null && <span title={t('leads.finder.fitHelp')}><Badge>{t('leads.finder.fit', { n: c.fit })}</Badge></span>}
                         {added && <Badge>{t('leads.finder.added')}</Badge>}
                       </span>
                       <span className="block text-sm">{c.fit_reason}</span>
@@ -150,16 +176,30 @@ export default function LeadFinder({ onDone, onCancel }: { onDone(): void; onCan
                     <a href={c.website} target="_blank" rel="noopener noreferrer" className="underline break-all">{c.domain}</a>
                     {c.evidence && <blockquote className="border-l-4 border-slate-300 pl-3 text-slate-700">“{c.evidence}”</blockquote>}
                     <p>{c.email || t('leads.finder.noEmail')}</p>
+                    {c.phone && <p>{c.phone}</p>}
                     {!c.verified && <p className="font-semibold text-amber-800">{t('leads.finder.unverified')}</p>}
                   </div>
                 </li>
               )
             })}
           </ul>
+          {billing && !billing.demo && result.product_id && result.reason !== 'search_unavailable' && (
+            <div className="rounded-md bg-slate-50 p-3 space-y-1">
+              <label className="flex items-center gap-2 min-h-11 cursor-pointer">
+                <input type="checkbox" className="w-5 h-5" checked={!!weekly} disabled={!PAID.includes(billing.plan)}
+                  onChange={(e) => void toggleWeekly(e.target.checked)} />
+                <span className="font-semibold">{t('leads.finder.weekly.switch')}</span>
+              </label>
+              {PAID.includes(billing.plan)
+                ? <p className="text-sm text-slate-700">{t('leads.finder.weekly.help', { credits: billing.prices?.lead_search ?? 5 })}</p>
+                : <Link to="/billing" className="text-sm underline font-semibold">{t('leads.finder.weekly.locked')}</Link>}
+            </div>
+          )}
           {note && <p role="status" className="text-sm font-semibold text-slate-800">{note}</p>}
           {err &&<p role="alert" className="text-brand font-semibold">{err}</p>}
           <div className="flex flex-wrap gap-2">
             {candidates.length > 0 && <Button disabled={busy || picked.length === 0} onClick={() => void accept()}>{t('leads.finder.accept')}</Button>}
+            {candidates.length > 0 && billing && !billing.demo && result.product_id && <Button variant="secondary" disabled={busy} onClick={() => void start(result)}>{t('leads.finder.more')}</Button>}
             {candidates.length > 0 && <Button variant="secondary" onClick={() => setJobId(null)}>{t('leads.finder.again')}</Button>}
             <Button variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
           </div>

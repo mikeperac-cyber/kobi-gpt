@@ -257,7 +257,8 @@
       "summary_other": "{{count}} leads, {{pending}} awaiting approval",
       "followups_one": "{{count}} buyer is due a follow-up",
       "followups_other": "{{count}} buyers are due a follow-up",
-      "find": "Find buyers"
+      "find": "Find buyers",
+      "newBuyers": "{{count}} new buyers found this week"
     },
     "notif": {
       "title": "Notifications",
@@ -769,6 +770,25 @@
           "label": "Assessing the buyers…",
           "explain": "Each company is checked against evidence on its site to see if it fits your product."
         }
+      },
+      "fit": "Fit {{n}}/5 (estimated)",
+      "fitHelp": "The AI's estimate from the company's own page.",
+      "more": "Find 10 more buyers",
+      "weekly": {
+        "switch": "Search again every week",
+        "locked": "On the Start plan: new buyers every Monday",
+        "help": "Runs the same search every Monday and skips companies already shown. {{credits}} credits per search.",
+        "title": "Weekly searches",
+        "results": "See results",
+        "status": {
+          "found": "{{count}} new buyers found on Monday",
+          "nothing_new": "No new companies this week",
+          "no_credits": "Not enough credits, no search this week",
+          "error": "The search did not finish",
+          "running": "Searching now",
+          "none": "Not run yet. The first search is on Monday.",
+          "paused": "Paused: weekly search is on paid plans"
+        }
       }
     },
     "pitch": {
@@ -1149,7 +1169,9 @@
     "reports": "Readiness reports",
     "approved_messages": "Approved messages",
     "rfqs": "Quote requests (RFQ)",
-    "note": "Real counts only; no company names or ids."
+    "note": "Real counts only; no company names or ids.",
+    "weeklyLast": "Weekly search last ran: {{date}}",
+    "weeklyNever": "Weekly search has never run"
   },
   "alerts": {
     "newRfq": "New quote request: {{company}}",

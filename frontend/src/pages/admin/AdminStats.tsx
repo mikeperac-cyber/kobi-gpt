@@ -7,7 +7,8 @@ import { formatNumber } from '../../i18n/format'
 
 const KEYS = ['companies', 'storefronts_published', 'reports', 'approved_messages', 'rfqs'] as const
 type Counts = Record<(typeof KEYS)[number], number>
-type Stats = Counts & { excluding_demo: Counts }
+type Stats = Counts & { excluding_demo: Counts; weekly_search?: { last_call_at: string | null } }
+const STALE_MS = 8 * 24 * 3600 * 1000 // the Monday timer missed a week
 
 export default function AdminStats() {
   const { t } = useTranslation()
@@ -30,6 +31,18 @@ export default function AdminStats() {
         </table>
       </Card>
       <p className="text-xs text-slate-600">{t('adminStats.note')}</p>
+      <WeeklyLine at={s.weekly_search?.last_call_at ?? null} />
     </section>
+  )
+}
+
+function WeeklyLine({ at }: { at: string | null }) {
+  const { t, i18n } = useTranslation()
+  const [now] = useState(() => Date.now())
+  const stale = !at || now - new Date(at).getTime() > STALE_MS
+  return (
+    <p className={stale ? 'font-semibold text-brand' : 'text-slate-700'}>
+      {at ? t('adminStats.weeklyLast', { date: new Date(at).toLocaleString(i18n.language) }) : t('adminStats.weeklyNever')}
+    </p>
   )
 }

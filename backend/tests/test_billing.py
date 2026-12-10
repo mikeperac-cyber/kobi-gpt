@@ -111,3 +111,11 @@ async def test_spend_buckets(db, producer, plan_credits, extra, expected):
     await bs.spend(company, "form_draft")
     b = (await db.companies.find_one({}))["billing"]
     assert (b["plan_credits"], b["extra_credits"]) == expected
+
+
+async def test_billing_says_demo(producer, db):
+    from bson import ObjectId
+    p = await producer("Ali")
+    assert (await p["client"].get("/api/billing")).json()["demo"] is False
+    await db.companies.update_one({"_id": ObjectId(p["company"]["id"])}, {"$set": {"is_demo_company": True}})
+    assert (await p["client"].get("/api/billing")).json()["demo"] is True

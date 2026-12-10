@@ -45,7 +45,7 @@ async def my_billing(company: dict = Depends(current_company)):
     open_req = await get_db().credit_requests.find_one({"company_id": str(company["_id"]), "status": "open"})
     b = c.get("billing") or {}
     return {"plan": b.get("plan"), "period": b.get("period"), "plan_credits": b.get("plan_credits", 0),
-            "extra_credits": b.get("extra_credits", 0), "balance": bs.balance(c), "unlimited": bs.unlimited(c),
+            "extra_credits": b.get("extra_credits", 0), "balance": bs.balance(c), "unlimited": bs.unlimited(c), "demo": bool(c.get("is_demo_company")),
             "prices": cfg["prices"], "plans": cfg["plans"], "pack": cfg["pack"],
             "history": [{k: x.get(k) for k in ("delta", "kind", "action", "note", "created_at")} for x in to_json(usage[:50])],
             "open_request": to_json(open_req) if open_req else None}

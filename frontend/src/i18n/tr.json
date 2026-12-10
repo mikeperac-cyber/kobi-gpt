@@ -257,7 +257,8 @@
       "summary_other": "{{count}} alıcı adayı, {{pending}} mesaj onayınızı bekliyor",
       "followups_one": "{{count}} alıcıya takip e-postası gönderme zamanı geldi",
       "followups_other": "{{count}} alıcıya takip e-postası gönderme zamanı geldi",
-      "find": "Alıcı bul"
+      "find": "Alıcı bul",
+      "newBuyers": "Bu hafta {{count}} yeni alıcı bulundu"
     },
     "notif": {
       "title": "Bildirimler",
@@ -769,6 +770,25 @@
           "label": "Alıcılar değerlendiriliyor…",
           "explain": "Her firmanın ürününüze uyup uymadığı, sitesindeki bilgilere göre kontrol edilir."
         }
+      },
+      "fit": "Uygunluk {{n}}/5 (tahmini)",
+      "fitHelp": "Yapay zekânın şirketin kendi sayfasına bakarak yaptığı tahmin.",
+      "more": "10 alıcı daha bul",
+      "weekly": {
+        "switch": "Her hafta yeniden ara",
+        "locked": "Start planında: her pazartesi yeni alıcılar",
+        "help": "Her pazartesi aynı aramayı yapar, daha önce gösterilen şirketleri atlar. Arama başına {{credits}} kredi.",
+        "title": "Haftalık aramalar",
+        "results": "Sonuçları gör",
+        "status": {
+          "found": "Pazartesi {{count}} yeni alıcı bulundu",
+          "nothing_new": "Yeni şirket çıkmadı",
+          "no_credits": "Kredi yetmedi, arama yapılmadı",
+          "error": "Arama tamamlanamadı",
+          "running": "Arama sürüyor",
+          "none": "Henüz çalışmadı. İlk arama pazartesi.",
+          "paused": "Durduruldu: haftalık arama ücretli planlarda"
+        }
       }
     },
     "pitch": {
@@ -1149,7 +1169,9 @@
     "reports": "Uyum raporları",
     "approved_messages": "Onaylanan mesajlar",
     "rfqs": "Teklif talepleri",
-    "note": "Yalnızca gerçek sayılar gösterilir. Firma adı veya kimliği yer almaz."
+    "note": "Yalnızca gerçek sayılar gösterilir. Firma adı veya kimliği yer almaz.",
+    "weeklyLast": "Haftalık arama son çalışma: {{date}}",
+    "weeklyNever": "Haftalık arama henüz hiç çalışmadı"
   },
   "alerts": {
     "newRfq": "Yeni teklif talebi: {{company}}",

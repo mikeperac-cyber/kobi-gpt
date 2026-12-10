@@ -11,7 +11,7 @@ import { monthName } from './types'
 
 type Finding = { code: string; severity: 'high' | 'medium' | 'info'; numbers: Record<string, number | string | null>; link: string }
 type Review = { id: string; findings: Finding[]; advice: { items: { code: string; text: string }[]; ask_accountant: string[] }; source: string; created_at: string }
-type Result = { review: Review | null; empty?: boolean }
+type Result = { review: Review | null; empty?: boolean; has_data?: boolean }
 
 const STEPS = ['findings', 'advice']
 const SEVERITY_STYLE = { high: 'bg-red-100 text-red-800', medium: 'bg-amber-100 text-amber-900', info: '' }
@@ -35,12 +35,13 @@ function Numbers({ n }: { n: Finding['numbers'] }) {
 export default function FinanceAdvisor() {
   const { t } = useTranslation()
   const [saved, setSaved] = useState<Review | null>(null)
+  const [stale, setStale] = useState(false)
   const [jobId, setJobId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const { job, done } = useJob(jobId)
 
-  useEffect(() => { api<{ review: Review | null }>('/api/finance/advice').then((d) => setSaved(d.review)).catch(() => undefined) }, [])
+  useEffect(() => { api<{ review: Review | null; stale: boolean }>('/api/finance/advice').then((d) => { setSaved(d.review); setStale(!!d.review && d.stale) }).catch(() => undefined) }, [])
 
   async function review() {
     setErr(''); setBusy(true)
@@ -69,11 +70,11 @@ export default function FinanceAdvisor() {
       )}
       {failed && <p role="status" className="rounded-md bg-slate-100 p-3">{t('agent.failed')}</p>}
       {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
-      {empty && <p role="status" className="rounded-md bg-slate-100 p-3">{t('finance.empty')}</p>}
+      {empty && <p role="status" className="rounded-md bg-slate-100 p-3">{t(result?.has_data ? 'finance.allClear' : 'finance.empty')}</p>}
 
       {shown && !running && (
         <>
-          <p className="text-xs text-slate-600">{t('finance.from', { date: formatDate(shown.created_at) })}</p>
+          <p className="text-xs text-slate-600">{t('finance.from', { date: formatDate(shown.created_at) })}{!result && stale && <> · {t('finance.stale')}</>}</p>
           {shown.source === 'template' && <p role="status" className="text-sm">{t('finance.template')}</p>}
           <ul className="space-y-3">
             {shown.findings.map((f) => (

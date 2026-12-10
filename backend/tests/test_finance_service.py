@@ -37,7 +37,7 @@ def test_short_cash():
 
 def test_overdue():
     f = codes([item("receivable", 1000, "2026-12-01", "EUR"), item("receivable", 500, "2026-12-05")])
-    assert f["overdue"]["numbers"] == {"count": 2, "amount_try": 40500.0, "amount_EUR": 1000.0, "amount_TRY": 500.0}
+    assert f["overdue"]["numbers"] == {"count": 2, "amount_try": 40500.0, "amount_EUR": 1000.0}  # TRY is amount_try already
     assert "overdue" not in codes([item("receivable", 1000, "2026-12-20")])
 
 

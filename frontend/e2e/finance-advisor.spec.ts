@@ -40,9 +40,22 @@ test('the finance advisor asks for cash data first when there is nothing to revi
   await loginFast(page, 'bozkurt@demo.local')
   await page.route('**/api/finance/advice', (route) => route.request().method() === 'POST'
     ? route.fulfill({ json: { job_id: 'j2' } }) : route.fulfill({ json: { review: null, stale: true } }))
-  await page.route('**/api/jobs/j2', (route) => route.fulfill({ json: { _id: 'j2', status: 'done', result: { review: null, empty: true }, steps: [] } }))
+  await page.route('**/api/jobs/j2', (route) => route.fulfill({ json: { _id: 'j2', status: 'done', result: { review: null, empty: true, has_data: false }, steps: [] } }))
   await page.goto('/cash')
   const card = page.getByRole('region', { name: 'Finans Danışmanı' })
   await card.getByRole('button', { name: 'Durumumu incele' }).click()
   await expect(card.getByText('Önce nakit planına alacak ve borç ekleyin.')).toBeVisible()
 })
+
+test('a healthy cash plan is told all is clear, not to add data', async ({ page }) => {
+  await loginFast(page, 'bozkurt@demo.local')
+  await page.route('**/api/finance/advice', (route) => route.request().method() === 'POST'
+    ? route.fulfill({ json: { job_id: 'j3' } }) : route.fulfill({ json: { review: null, stale: true } }))
+  await page.route('**/api/jobs/j3', (route) => route.fulfill({ json: { _id: 'j3', status: 'done', result: { review: null, empty: true, has_data: true }, steps: [] } }))
+  await page.goto('/cash')
+  const card = page.getByRole('region', { name: 'Finans Danışmanı' })
+  await card.getByRole('button', { name: 'Durumumu incele' }).click()
+  await expect(card.getByText('Şu an dikkat gerektiren bir bulgu yok.')).toBeVisible()
+  await expect(card.getByText('Önce nakit planına alacak ve borç ekleyin.')).toHaveCount(0)
+})
+

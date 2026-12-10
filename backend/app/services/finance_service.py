@@ -37,7 +37,7 @@ def findings(items: list[dict], costs: list[dict], snapshot: dict | None, produc
     if overdue["items"]:
         totals = overdue["totals"]
         out.append(_f("overdue", "high", {"count": len(overdue["items"]), "amount_try": to_try(totals, rates, "buy"),
-                                          **{f"amount_{c}": v for c, v in totals.items()}}, "/cash"))
+                                          **{f"amount_{c}": v for c, v in totals.items() if c != "TRY"}}, "/cash"))
     receivables = [i for i in items if i["kind"] == "receivable" and _owed(i)]
     if rates:
         horizon = today + timedelta(days=DUE_SOON_DAYS)
@@ -83,30 +83,45 @@ def findings(items: list[dict], costs: list[dict], snapshot: dict | None, produc
 
 
 _TOKEN = re.compile(r"\d(?:[\d.,]*\d)?")
-BANNED = re.compile(r"\b(?:yatırım|hisse|fon|kripto|borsa|invest|stock|fund|crypto)", re.I)  # never investment advice
+# never investment advice: no product, currency, gold or bank product to buy, no hedging instruments
+BANNED = re.compile(r"\b(?:yatır|hisse|fon|kripto|borsa|altın|mevduat|tahvil|bono|faiz|forward|vadeli işlem|hedge|bitcoin"
+                    r"|(?:döviz|dolar|euro|avro|sterlin)\w*\s+al|invest|stock|fund|crypto|gold|deposit|bond)", re.I)
+TR_MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
+EN_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 
-def _digits(s: str) -> str:
-    return s.replace(".", "").replace(",", "")
+def month_name(ym: str, tr: bool) -> str:
+    y, m = ym.split("-")
+    return f"{(TR_MONTHS if tr else EN_MONTHS)[int(m) - 1]} {y}"
 
 
-def _allowed(numbers: dict) -> set[str]:
-    """Digit strings a text may carry for this finding: "12.345,67", "12,345.67" and "12345.67" all reduce to "1234567"."""
+def _readings(token: str) -> set[float]:
+    """A token read as Turkish ("12.345,67") and as English ("12,345.67")."""
     out = set()
-    for v in numbers.values():
-        if isinstance(v, str):
-            out |= {_digits(t) for t in _TOKEN.findall(v)}
-        elif isinstance(v, (int, float)):
-            a = abs(float(v))
-            out |= {_digits(str(a)), _digits(f"{a:.2f}")} | ({str(int(a))} if a.is_integer() else set())
+    for s in (token.replace(".", "").replace(",", "."), token.replace(",", "")):
+        try:
+            out.add(float(s))
+        except ValueError:
+            pass
     return out
+
+
+def _numbers_ok(text: str, numbers: dict) -> bool:
+    """Every number in the text equals one of the finding's numbers by value (405.000 is not 40500, 20 is not 2).
+    Strings (month, customer) count only as a whole, so "12" from "2026-12" cannot pass as an amount."""
+    for v in numbers.values():
+        if isinstance(v, str) and v:
+            names = {month_name(v, True), month_name(v, False)} if re.fullmatch(r"\d{4}-\d{2}", v) else set()
+            for w in {v} | names:
+                text = re.sub(re.escape(w), " ", text, flags=re.I)
+    values = [abs(float(v)) for v in numbers.values() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    return all(any(abs(r - v) < 0.005 for r in _readings(t) for v in values) for t in _TOKEN.findall(text))
 
 
 def check_advice(out: AdviceOut, found: list[dict]) -> AdviceOut:
     """Keep an item only for a real finding, with only that finding's numbers and no investment words."""
-    by_code = {f["code"]: _allowed(f["numbers"]) for f in found}
-    ok = lambda text, allowed: not BANNED.search(text) and all(_digits(t) in allowed for t in _TOKEN.findall(text))  # noqa: E731
-    return AdviceOut(items=[i for i in out.items if i.code in by_code and ok(i.text, by_code[i.code])],
+    by_code = {f["code"]: f["numbers"] for f in found}
+    return AdviceOut(items=[i for i in out.items if i.code in by_code and not BANNED.search(i.text) and _numbers_ok(i.text, by_code[i.code])],
                      ask_accountant=[q[:200] for q in out.ask_accountant if not re.search(r"\d", q) and not BANNED.search(q)][:3])
 
 
@@ -146,12 +161,12 @@ def fallback_advice(found: list[dict], lang: str) -> AdviceOut:
         n = f["numbers"]
         money = lambda k: _money(n[k], tr) if n.get(k) is not None else "?"  # noqa: E731
         if f["code"] == "short_cash" and n.get("amount_try") is None:
-            text = (f"{n['month']} ayında nakit açığı görünüyor. Ödeme ve tahsilat tarihlerini bu aya göre yeniden planlayın." if tr else
-                    f"Cash may run short in {n['month']}. Re-plan payment and collection dates for that month.")
+            text = (f"{month_name(n['month'], True)} ayında nakit açığı görünüyor. Ödeme ve tahsilat tarihlerini bu aya göre yeniden planlayın." if tr else
+                    f"Cash may run short in {month_name(n['month'], False)}. Re-plan payment and collection dates for that month.")
         else:
             amount_part = "" if n.get("amount_try") is None else (f" (tahmini {money('amount_try')} TL)" if tr else f" (estimated {money('amount_try')} TRY)")
             text = _TEMPLATES[f["code"]][0 if tr else 1].format(
-                month=n.get("month", ""), amount=money("amount_try"), count=n.get("count", ""), amount_part=amount_part,
+                month=month_name(n["month"], tr) if n.get("month") else "", amount=money("amount_try"), count=n.get("count", ""), amount_part=amount_part,
                 out=money("out_try"), inn=money("in_try"), gap=money("gap_try"), fp=n.get("foreign_share_pct", ""),
                 tp=n.get("try_cost_share_pct", ""), share=n.get("share_pct", ""), who=n.get("counterparty", ""))
         items.append(AdviceItem(code=f["code"], text=text[:300]))

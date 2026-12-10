@@ -1,4 +1,6 @@
 import json
+
+import pytest
 from datetime import timedelta
 
 from app.core.clock import tr_today
@@ -78,7 +80,7 @@ async def test_no_findings_no_charge_no_llm(producer, fake_llm):
     p = await producer("Ali")
     assert (await p["client"].get("/api/finance/advice")).json() == {"review": None, "stale": True}
     job = await _review(p, fake_llm, [])
-    assert job["result"] == {"review": None, "empty": True} and fake_llm.prompts == []
+    assert job["result"] == {"review": None, "empty": True, "has_data": False} and fake_llm.prompts == []
     assert (await p["client"].get("/api/billing")).json()["balance"] == 60
 
 
@@ -91,3 +93,46 @@ async def test_partial_llm_answer_filled_from_template(producer, fake_llm):
     codes = [i["code"] for i in job["result"]["review"]["advice"]["items"]]
     assert "overdue" in codes and "stale_snapshot" in codes
     assert all(i["text"] for i in job["result"]["review"]["advice"]["items"])
+
+
+def _keeps(code, text, found=(SHORT, OVERDUE)):
+    return [i.code for i in fs.check_advice(AdviceOut(items=[AdviceItem(code=code, text=text)]), list(found)).items] == [code]
+
+
+def test_number_check_compares_values_not_digit_strings():
+    assert not _keeps("overdue", "20 alacağın vadesi geçti.")             # count is 2
+    assert not _keeps("overdue", "Yaklaşık 405.000 TL gecikmiş alacak.")  # 10x 40500
+    assert not _keeps("short_cash", "Aralık 2026'da yaklaşık 12 bin TL açık var.")  # "12" is the month, not an amount
+    assert _keeps("overdue", "2 alacağın vadesi geçti: 40.500 TL ve 1.000 EUR.")
+    assert _keeps("short_cash", "Aralık 2026 ayında 12.345,67 TL açık var.")
+    assert _keeps("short_cash", "Cash may run short in December 2026 by 12,345.67 TRY.")
+
+
+@pytest.mark.parametrize("text", ["Dövize yatırın.", "Altın alın.", "Dolar alın.", "Parayı mevduata koyun.", "Forward ile kuru sabitleyin.",
+                                  "Vadeli işlem açın.", "Kur riskini hedge edin.", "Tahvil alın.", "Euro alın."])
+def test_currency_and_bank_product_advice_dropped(text):
+    assert not _keeps("overdue", text)
+
+
+def test_fallback_uses_month_names():
+    assert "Aralık 2026" in fs.fallback_advice([SHORT], "tr").items[0].text
+    assert "December 2026" in fs.fallback_advice([SHORT], "en").items[0].text
+
+
+async def test_healthy_cash_plan_is_not_told_to_add_data(producer, fake_llm, db):
+    p = await producer("Ali")
+    c = p["client"]
+    await db.products.update_many({"company_id": p["company"]["id"]}, {"$set": {"unit_cost": 1, "list_price": 100}})  # margins raise nothing
+    later = (tr_today() + timedelta(days=40)).isoformat()
+    assert (await c.post("/api/cash/items", json={"kind": "receivable", "counterparty": "A", "amount": 10, "currency": "TRY", "due_date": later})).status_code == 201
+    assert (await c.put("/api/cash/snapshot", json={"as_of": tr_today().isoformat(), "amounts": {"TRY": 100000}})).status_code < 300
+    job = await _review(p, fake_llm, [])
+    assert job["result"] == {"review": None, "empty": True, "has_data": True}
+
+
+async def test_second_review_while_one_runs_is_refused(producer, fake_llm, db):
+    p = await producer("Ali")
+    await _setup(p["client"])
+    await db.jobs.insert_one({"company_id": p["company"]["id"], "kind": "finance_review", "status": "running", "steps": []})
+    r = await p["client"].post("/api/finance/advice")
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "review_running"

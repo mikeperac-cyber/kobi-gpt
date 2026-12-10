@@ -152,7 +152,8 @@
     "rates_missing": "Lojistik tarifeleri tanımlı değil.",
     "quote_not_approved": "Bu belge yalnızca onaylanıp gönderilmiş teklifler için hazırlanır.",
     "no_credits": "Krediniz yetmiyor. 'Plan ve krediler' sayfasından kredi isteyebilirsiniz.",
-    "request_open": "Zaten bekleyen bir isteğiniz var. Size e-postayla döneceğiz."
+    "request_open": "Zaten bekleyen bir isteğiniz var. Size e-postayla döneceğiz.",
+    "review_running": "Bir inceleme zaten sürüyor; bitmesini bekleyin."
   },
   "onboarding": {
     "title": "Firmanızı tanıtın",
@@ -1924,6 +1925,8 @@
         "label": "Bulgular açıklanıyor",
         "explain": "Her bulgu sade bir dille açıklanır; bulguda olmayan sayılar silinir."
       }
-    }
+    },
+    "allClear": "Şu an dikkat gerektiren bir bulgu yok.",
+    "stale": "Bu inceleme bir haftadan eski; güncel durum için yeniden inceleyin."
   }
 }

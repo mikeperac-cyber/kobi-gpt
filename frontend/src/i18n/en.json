@@ -152,7 +152,8 @@
     "rates_missing": "Logistics rates are not configured.",
     "quote_not_approved": "This document is only available for quotes you approved and sent.",
     "no_credits": "You do not have enough credits. You can request more on the 'Plan and credits' page.",
-    "request_open": "You already have an open request. We will reply by email."
+    "request_open": "You already have an open request. We will reply by email.",
+    "review_running": "A review is already running; wait for it to finish."
   },
   "onboarding": {
     "title": "Introduce your company",
@@ -1924,6 +1925,8 @@
         "label": "Explaining the findings",
         "explain": "Each finding is explained in plain words; numbers that are not in the finding are removed."
       }
-    }
+    },
+    "allClear": "Nothing needs your attention right now.",
+    "stale": "This review is more than a week old; run it again for the current picture."
   }
 }

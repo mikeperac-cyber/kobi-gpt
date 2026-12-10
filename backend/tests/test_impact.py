@@ -50,6 +50,18 @@ async def test_impact_demo_company_measured_from_reset(producer, db):
     assert j["durations_s"]["to_report"] == 30
 
 
+async def test_impact_ignores_outreach_sent_before_reset(producer, db):
+    p = await producer("Ali")
+    cid, _ = await _setup(db, p)
+    reset = T0 + timedelta(days=200)
+    await db.companies.update_one({"_id": ObjectId(cid)}, {"$set": {"is_demo_company": True, "demo_reset_at": reset}})
+    for at in (reset - timedelta(days=5), reset + timedelta(seconds=45)):  # the reset seeds an email dated before it
+        await db.messages.insert_one({"company_id": cid, "direction": "outbound", "status": "sent", "kind": "cold",
+                                      "approved_at": at, "created_at": at})
+    j = (await p["client"].get("/api/dashboard/impact")).json()
+    assert j["durations_s"]["to_outreach"] == 45
+
+
 async def test_first_published_at_kept_on_republish(producer, db):
     p = await producer("Ali")
     c = p["client"]

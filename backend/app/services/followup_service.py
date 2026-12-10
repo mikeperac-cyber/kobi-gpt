@@ -17,26 +17,31 @@ WAIT_DAYS = (4, 6)  # follow-up 1: 4 days after the last email; follow-up 2: 6 d
 SENT_KINDS = ("cold", "rfq_answer", "followup")
 
 
-def _at(m: dict) -> datetime:
-    t = m.get("approved_at") or m["created_at"]
-    return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t  # the store may hand back naive UTC
+def _at(m: dict) -> datetime | None:
+    t = m.get("approved_at") or m.get("created_at")
+    if not isinstance(t, datetime):
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)  # the store may hand back naive UTC
 
 
 def followup_due(lead: dict, msgs: list[dict], now: datetime) -> dict | None:
     """{"step", "since", "message_id"} when the lead's last email went unanswered long enough, else None."""
     if lead.get("status") != "sent":
         return None
+    at = lambda m: _at(m) or now  # noqa: E731  an undated message counts as just now: it never triggers a follow-up
     out = [m for m in msgs if m.get("direction") == "outbound"]
     if any(m.get("status") in ("draft", "sending") for m in out):
         return None
-    sent = sorted((m for m in out if m.get("status") == "sent" and m.get("kind") in SENT_KINDS), key=_at)
+    sent = sorted((m for m in out if m.get("status") == "sent" and m.get("kind") in SENT_KINDS), key=at)
     if not sent:
         return None
     last, n = sent[-1], sum(m["kind"] == "followup" for m in sent)
-    since = _at(last)
+    if last["kind"] == "rfq_answer":  # it promised details: the next step is the producer's quote, not a nudge
+        return None
+    since = at(last)
     if n >= len(WAIT_DAYS) or now - since < timedelta(days=WAIT_DAYS[n]):
         return None
-    if any(m.get("direction") == "inbound" and _at(m) > since for m in msgs):
+    if any(m.get("direction") == "inbound" and at(m) > since for m in msgs):
         return None
     return {"step": n + 1, "since": since, "message_id": str(last["_id"])}
 

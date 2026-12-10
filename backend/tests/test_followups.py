@@ -43,6 +43,18 @@ def test_never_more_than_two():
     assert followup_due(LEAD, [_m(30), _m(20, "followup"), _m(10, "followup")], NOW) is None
 
 
+def test_rfq_answer_waits_for_the_quote_not_a_followup():
+    # the answer to a storefront request promised details: the next step is the producer's quote
+    assert followup_due(LEAD, [_m(10, "rfq_answer")], NOW) is None
+    assert followup_due(LEAD, [_m(20), _m(10, "rfq_answer")], NOW) is None
+
+
+def test_undated_message_never_breaks_or_triggers():
+    assert followup_due(LEAD, [_m(10, approved_at=None, created_at=None)], NOW) is None
+    reply = {"direction": "inbound", "kind": "reply", "status": "received"}  # no date: may be newer
+    assert followup_due(LEAD, [_m(5), reply], NOW) is None
+
+
 def test_reply_open_draft_or_status_stop_followups():
     reply = {"direction": "inbound", "kind": "reply", "status": "received", "created_at": NOW - timedelta(days=1)}
     assert followup_due(LEAD, [_m(5), reply], NOW) is None

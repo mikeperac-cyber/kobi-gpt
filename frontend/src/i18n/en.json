@@ -1731,7 +1731,8 @@
       "profile_draft": "Business profile draft",
       "product_draft": "Product draft from photos",
       "form_draft": "Filling in a form (paste or say it)",
-      "ad_copy": "Ad texts and image (3 options)"
+      "ad_copy": "Ad texts and image (3 options)",
+      "finance_review": "Finance advisor review"
     }
   },
   "adminBilling": {
@@ -1878,6 +1879,50 @@
       "copy": {
         "label": "Writing the ad texts",
         "explain": "3 options are written in the buyer's language; numbers that are not in your details are removed."
+      }
+    }
+  },
+  "finance": {
+    "title": "Finance advisor",
+    "review": "Review my situation",
+    "intro": "Your cash plan and product costs are reviewed; each finding is explained in plain words with a next step. The numbers are calculated; the AI only explains them.",
+    "empty": "First add receivables and payables to your cash plan.",
+    "from": "Review from {{date}}",
+    "template": "The AI did not respond just now; the explanations come from a template. No credits were used.",
+    "askAccountant": "Ask your accountant",
+    "footer": "This is not investment advice. For tax, credit and financing decisions, talk to your accountant.",
+    "severity": {
+      "high": "Urgent",
+      "medium": "Watch",
+      "info": "Info"
+    },
+    "pct": "{{n}}%",
+    "links": {
+      "cash": "Go to the cash plan",
+      "leads": "Go to buyers",
+      "products": "Go to products"
+    },
+    "numbers": {
+      "month": "Month",
+      "counterparty": "Customer",
+      "amount_try": "Amount",
+      "out_try": "Payments",
+      "in_try": "Collections",
+      "gap_try": "Gap",
+      "count": "Count",
+      "amount_cur": "Currency amount",
+      "foreign_share_pct": "Foreign-currency receivables",
+      "try_cost_share_pct": "TRY costs",
+      "share_pct": "Share of receivables"
+    },
+    "steps": {
+      "findings": {
+        "label": "Reviewing your cash plan",
+        "explain": "Receivables, payables, fixed costs, TCMB rates and product costs are calculated."
+      },
+      "advice": {
+        "label": "Explaining the findings",
+        "explain": "Each finding is explained in plain words; numbers that are not in the finding are removed."
       }
     }
   }

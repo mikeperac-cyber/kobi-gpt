@@ -7,6 +7,7 @@ import Modal from '../../components/ui/Modal'
 import { PageSkeleton } from '../../components/ui/Skeleton'
 import { formatDate, formatNumber } from '../../i18n/format'
 import CashImport from './CashImport'
+import FinanceAdvisor from './FinanceAdvisor'
 import { ItemForm } from './ItemForm'
 import ItemList from './ItemList'
 import MonthCards from './MonthCards'
@@ -50,6 +51,7 @@ export default function CashPage() {
         </div>
       </div>
       <p className="text-slate-700">{t('cash.intro')}</p>
+      <FinanceAdvisor />
       {err && <p role="alert" className="text-brand font-semibold">{t(err)}</p>}
       {notice && <p role="alert" className="rounded-md bg-red-50 text-brand font-semibold p-3">{notice}</p>}
 

@@ -124,11 +124,11 @@ _TEMPLATES = {  # (tr, en); {amount} etc. are filled from the finding's numbers
                      "Hangi ödemenin tarihini konuşabileceğinize bakın.",
                      "In the next two weeks your payments (estimated {out} TRY) exceed expected collections (estimated {inn} TRY) by {gap} TRY. "
                      "See which payment date you can renegotiate."),
-    "fx_mismatch": ("Açık alacaklarınızın %{fp}'i döviz, önümüzdeki giderlerinizin %{tp}'i TL. Kur değişince eline geçen TL de değişir; "
+    "fx_mismatch": ("Açık alacaklarınızın %{fp} kadarı döviz, önümüzdeki giderlerinizin %{tp} kadarı TL. Kur değişince elinize geçen TL de değişir; "
                     "bunu muhasebecinizle konuşun.",
                     "{fp}% of your open receivables are in foreign currency while {tp}% of your coming costs are in TRY. "
                     "Exchange-rate moves change what you receive in TRY; discuss this with your accountant."),
-    "concentration": ("Açık alacaklarınızın %{share}'i tek müşteriden: {who}. Yeni alıcılar bulmak bu riski azaltır.",
+    "concentration": ("Açık alacaklarınızın %{share} kadarı tek müşteriden: {who}. Yeni alıcılar bulmak bu riski azaltır.",
                       "{share}% of your open receivables come from one customer: {who}. Finding new buyers lowers this risk."),
     "low_margin": ("{count} ürünün kâr marjı düşük. Fiyatını veya maliyetini gözden geçirin.",
                    "{count} products have a low margin. Review their price or cost."),

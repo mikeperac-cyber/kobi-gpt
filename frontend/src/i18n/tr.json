@@ -1731,7 +1731,8 @@
       "profile_draft": "İşletme profili taslağı",
       "product_draft": "Fotoğraftan ürün taslağı",
       "form_draft": "Formu doldurma (yapıştır veya anlat)",
-      "ad_copy": "Reklam metni ve görseli (3 seçenek)"
+      "ad_copy": "Reklam metni ve görseli (3 seçenek)",
+      "finance_review": "Finans danışmanı incelemesi"
     }
   },
   "adminBilling": {
@@ -1878,6 +1879,50 @@
       "copy": {
         "label": "Reklam metinleri yazılıyor",
         "explain": "Alıcının dilinde 3 seçenek yazılır; bilgilerinizde olmayan sayılar silinir."
+      }
+    }
+  },
+  "finance": {
+    "title": "Finans Danışmanı",
+    "review": "Durumumu incele",
+    "intro": "Nakit planınız ve ürün maliyetleriniz incelenir; her bulgu sade bir dille açıklanır ve bir sonraki adım önerilir. Sayılar hesaplanır, yapay zekâ yalnızca açıklar.",
+    "empty": "Önce nakit planına alacak ve borç ekleyin.",
+    "from": "{{date}} tarihli inceleme",
+    "template": "Yapay zekâ şu an yanıt vermedi; açıklamalar hazır şablondan yazıldı. Krediniz düşmedi.",
+    "askAccountant": "Muhasebecinize sorun",
+    "footer": "Bu bir yatırım tavsiyesi değildir. Vergi, kredi ve finansman kararları için mali müşavirinize danışın.",
+    "severity": {
+      "high": "Acil",
+      "medium": "Dikkat",
+      "info": "Bilgi"
+    },
+    "pct": "%{{n}}",
+    "links": {
+      "cash": "Nakit planına git",
+      "leads": "Alıcılara git",
+      "products": "Ürünlere git"
+    },
+    "numbers": {
+      "month": "Ay",
+      "counterparty": "Müşteri",
+      "amount_try": "Tutar",
+      "out_try": "Ödemeler",
+      "in_try": "Tahsilatlar",
+      "gap_try": "Fark",
+      "count": "Adet",
+      "amount_cur": "Döviz tutarı",
+      "foreign_share_pct": "Dövizli alacak payı",
+      "try_cost_share_pct": "TL gider payı",
+      "share_pct": "Alacak payı"
+    },
+    "steps": {
+      "findings": {
+        "label": "Nakit planınız inceleniyor",
+        "explain": "Alacaklar, borçlar, sabit giderler, TCMB kurları ve ürün maliyetleri hesaplanır."
+      },
+      "advice": {
+        "label": "Bulgular açıklanıyor",
+        "explain": "Her bulgu sade bir dille açıklanır; bulguda olmayan sayılar silinir."
       }
     }
   }

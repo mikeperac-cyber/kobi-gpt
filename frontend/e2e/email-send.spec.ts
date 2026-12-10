@@ -17,7 +17,7 @@ test('when the app sends the email itself, approving says where it went and open
   await page.route('**/api/messages/*/approve', (route) => route.fulfill({ json: { status: 'sent', delivery_channel: 'resend' } }))
   await page.goto('/approvals')
   await expect(page.getByText('Onayladığınızda e-posta alıcıya hemen gönderilir.', { exact: false })).toBeVisible()
-  await page.getByRole('button', { name: 'Onayla ve Gönder' }).click()
+  await page.getByRole('button', { name: 'Onayla ve E-postayla Gönder' }).click()
   await expect(page.getByText(`${lead.email} adresine gönderildi. Alıcının cevabı sizin e-posta kutunuza gelecek.`)).toBeVisible()
   await expect(page.getByText('E-posta uygulamanıza aktarıldı')).toHaveCount(0)
   await expect(page.getByText('Onay bekleyen bir şey yok.')).toBeVisible()

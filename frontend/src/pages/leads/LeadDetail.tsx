@@ -12,6 +12,7 @@ import Field from '../../components/ui/Field'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import FollowupCard from './FollowupCard'
+import LeadPhone from './LeadPhone'
 import OutreachDraft from './OutreachDraft'
 import ReplyAssistant from './ReplyAssistant'
 import SampleTask from './SampleTask'
@@ -101,6 +102,7 @@ export default function LeadDetail() {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="font-semibold">{t('leads.colCountry')}</dt><dd>{lead.country}</dd>
           <dt className="font-semibold">{t('leads.detail.contact')}</dt><dd>{[lead.contact_name, lead.email].filter(Boolean).join(' · ') || '—'}</dd>
+          <dt className="font-semibold">{t('leads.detail.phone')}</dt><dd><LeadPhone lead={lead} onSaved={setLead} /></dd>
           {lead.website && <><dt className="font-semibold">{t('leads.detail.website')}</dt><dd>{lead.website}</dd></>}
           <dt className="font-semibold">{t('leads.colStatus')}</dt><dd>{t(`leads.status.${lead.status}`)}</dd>
           {lead.deal_value != null && lead.deal_currency && <><dt className="font-semibold">{t('leads.detail.dealValue')}</dt>

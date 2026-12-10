@@ -17,7 +17,7 @@ export function SourceNoteField({ value, onChange }: { value: string; onChange(v
   )
 }
 
-const empty = { company_name: '', country: 'DE', contact_name: '', email: '', website: '', notes: '', source_note: '' }
+const empty = { company_name: '', country: 'DE', contact_name: '', email: '', phone: '', website: '', notes: '', source_note: '' }
 type Guess = Partial<Record<keyof typeof empty, string | null>>
 
 export default function LeadForm({ onDone, onCancel }: { onDone(): void; onCancel(): void }) {
@@ -55,6 +55,7 @@ export default function LeadForm({ onDone, onCancel }: { onDone(): void; onCance
           <Field label={t('leads.form.country')}><Input required maxLength={2} value={f.country} onChange={(e) => setF({ ...f, country: e.target.value.toUpperCase() })} /></Field>
           <Field label={t('leads.form.contact_name')}><Input value={f.contact_name} onChange={set('contact_name')} /></Field>
           <Field label={t('leads.form.email')}><Input type="email" value={f.email} onChange={set('email')} /></Field>
+          <Field label={t('leads.form.phone')}><Input type="tel" maxLength={40} value={f.phone} onChange={set('phone')} /></Field>
           <Field label={t('leads.form.website')}><Input value={f.website} onChange={set('website')} /></Field>
         </div>
         <Field label={t('leads.form.notes')}><Textarea voice value={f.notes} maxLength={2000} onChange={set('notes')} /></Field>

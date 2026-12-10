@@ -23,7 +23,7 @@ type S = {
   samples: string; founded: string; team: string; certs: string; imprint: string; privacy: string
   back: string; langLabel: string; errTitle: string; errBody: string; retry: string; verifiedSupplier: string; certChecked: string; selfDeclared: string; validUntil: string; whatsapp: string; waText: string; notFound: string; loading: string; loadError: string
   rfq: {
-    company: string; contact: string; email: string; country: string; products: string; quantity: string
+    company: string; contact: string; email: string; phone: string; country: string; products: string; quantity: string
     message: string; consent: string; consentLink: string; submit: string; sending: string
     thanksTitle: string; thanks: string; invalid: string; invalidCodes: Record<'gdpr_required' | 'invalid_email' | 'product_too_long', string>; tooMany: string; error: string; select: string
   }
@@ -39,7 +39,7 @@ export const STR: Record<Lang, S> = {
     notFound: 'Diese Seite existiert nicht oder ist nicht veröffentlicht.', loading: 'Wird geladen…',
     loadError: 'Die Seite konnte nicht geladen werden.',
     rfq: {
-      company: 'Firma', contact: 'Ansprechpartner', email: 'E-Mail', country: 'Land', products: 'Produkte',
+      company: 'Firma', contact: 'Ansprechpartner', email: 'E-Mail', phone: 'Telefon / WhatsApp (optional), für Ihre Antwort', country: 'Land', products: 'Produkte',
       quantity: 'Gewünschte Menge', message: 'Nachricht', select: 'Bitte wählen',
       consent: 'Ich stimme der Verarbeitung meiner Angaben zur Beantwortung dieser Anfrage zu.',
       consentLink: 'Datenschutzerklärung', submit: 'Anfrage senden', sending: 'Wird gesendet…',
@@ -59,7 +59,7 @@ export const STR: Record<Lang, S> = {
     },
     privacyBody: ({ name, contact }) => [
       { h: 'Verantwortlicher', p: `${name}. Kontakt: ${contact}.` },
-      { h: 'Zweck der Verarbeitung', p: 'Wenn Sie das Anfrageformular nutzen, verarbeiten wir die von Ihnen eingegebenen Daten (Firma, Name, E-Mail, Land, Produkte, Menge, Nachricht) ausschließlich, um Ihre Anfrage zu beantworten.' },
+      { h: 'Zweck der Verarbeitung', p: 'Wenn Sie das Anfrageformular nutzen, verarbeiten wir die von Ihnen eingegebenen Daten (Firma, Name, E-Mail, Telefon, Land, Produkte, Menge, Nachricht) ausschließlich, um Ihre Anfrage zu beantworten.' },
       { h: 'Rechtsgrundlage', p: 'Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage) sowie Ihrer Einwilligung.' },
       { h: 'Speicherdauer', p: 'Wir speichern Ihre Daten nur so lange, wie es für die Bearbeitung Ihrer Anfrage und eine mögliche Geschäftsbeziehung erforderlich ist, sowie darüber hinaus, soweit gesetzliche Aufbewahrungspflichten bestehen.' },
       { h: 'Ihre Rechte', p: 'Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21) sowie auf Widerruf einer Einwilligung (Art. 7 Abs. 3). Zudem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77). Wenden Sie sich dazu an den oben genannten Verantwortlichen.' },
@@ -72,7 +72,7 @@ export const STR: Record<Lang, S> = {
     notFound: 'This page does not exist or is not published.', loading: 'Loading…',
     loadError: 'The page could not be loaded.',
     rfq: {
-      company: 'Company', contact: 'Contact person', email: 'Email', country: 'Country', products: 'Products',
+      company: 'Company', contact: 'Contact person', email: 'Email', phone: 'Phone / WhatsApp (optional), for our reply', country: 'Country', products: 'Products',
       quantity: 'Desired quantity', message: 'Message', select: 'Please select',
       consent: 'I agree to my details being processed to answer this request.',
       consentLink: 'Privacy policy', submit: 'Send request', sending: 'Sending…',
@@ -92,7 +92,7 @@ export const STR: Record<Lang, S> = {
     },
     privacyBody: ({ name, contact }) => [
       { h: 'Controller', p: `${name}. Contact: ${contact}.` },
-      { h: 'Purpose of processing', p: 'When you use the request form we process the data you enter (company, name, email, country, products, quantity, message) solely to answer your request.' },
+      { h: 'Purpose of processing', p: 'When you use the request form we process the data you enter (company, name, email, phone, country, products, quantity, message) solely to answer your request.' },
       { h: 'Legal basis', p: 'Processing is based on Art. 6(1)(b) GDPR (steps prior to entering into a contract at your request) and on your consent.' },
       { h: 'Retention', p: 'We keep your data only as long as needed to handle your request and any resulting business relationship, and beyond that only where statutory retention duties apply.' },
       { h: 'Your rights', p: 'You have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability (Art. 20) and objection (Art. 21), and may withdraw consent at any time (Art. 7(3)). You may also lodge a complaint with a supervisory authority (Art. 77). Please contact the controller named above.' },

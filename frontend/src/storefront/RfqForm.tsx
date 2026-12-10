@@ -23,7 +23,7 @@ export default function RfqForm({ slug, lang, productNames }: { slug: string; la
       await api(`/api/public/storefronts/${encodeURIComponent(slug)}/rfq`, {
         method: 'POST',
         json: {
-          company_name: v('company_name'), contact_name: v('contact_name'), email: v('email'), country: v('country'),
+          company_name: v('company_name'), contact_name: v('contact_name'), email: v('email'), phone: v('phone'), country: v('country'),
           products: picked, quantity: v('quantity'), message: v('message'),
           gdpr_consent: f.get('gdpr_consent') === 'on', website_hp: v('website_hp'),
         },
@@ -43,6 +43,7 @@ export default function RfqForm({ slug, lang, productNames }: { slug: string; la
       <div><label className={label} htmlFor="rq-co">{s.company} *</label><input id="rq-co" name="company_name" required maxLength={120} autoComplete="organization" className={input} /></div>
       <div><label className={label} htmlFor="rq-ct">{s.contact} *</label><input id="rq-ct" name="contact_name" required maxLength={120} autoComplete="name" className={input} /></div>
       <div><label className={label} htmlFor="rq-em">{s.email} *</label><input id="rq-em" name="email" type="email" required maxLength={254} autoComplete="email" className={input} /></div>
+      <div><label className={label} htmlFor="rq-ph">{s.phone}</label><input id="rq-ph" name="phone" type="tel" maxLength={40} autoComplete="tel" className={input} /></div>
       <div>
         <label className={label} htmlFor="rq-cn">{s.country} *</label>
         <select id="rq-cn" name="country" required defaultValue="" className={input}>

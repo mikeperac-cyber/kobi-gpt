@@ -10,11 +10,11 @@ import { SourceNoteField } from './LeadForm'
 
 interface Preview { file_id: string; headers: string[]; rows: string[][]; total: number }
 interface Result { imported: number; skipped: number; errors: { row: number; reason: string }[] }
-const FIELDS = ['company_name', 'country', 'contact_name', 'email', 'website', 'notes'] as const
+const FIELDS = ['company_name', 'country', 'contact_name', 'email', 'phone', 'website', 'notes'] as const
 // Header names we can guess a mapping for (TR + EN); the user can always change it.
 const GUESS: Record<string, RegExp> = {
   company_name: /firma|company|şirket|sirket|^name/i, country: /ülke|ulke|country/i, contact_name: /kişi|kisi|contact/i,
-  email: /mail|posta/i, website: /web|site|url/i, notes: /not|note/i,
+  email: /mail|posta/i, phone: /tel|phone|gsm|whatsapp/i, website: /web|site|url/i, notes: /not|note/i,
 }
 
 export default function CsvImport({ onDone, onCancel }: { onDone(): void; onCancel(): void }) {

@@ -6,6 +6,7 @@ export interface Lead {
   country: string
   contact_name?: string
   email?: string
+  phone?: string
   website?: string | null
   notes?: string
   source: 'rfq' | 'csv_import' | 'manual' | 'demo' | 'web_search'

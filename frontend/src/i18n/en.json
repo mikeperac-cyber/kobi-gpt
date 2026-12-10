@@ -600,7 +600,8 @@
       "notes": "Notes",
       "submit": "Add lead",
       "badCountry": "Country code must be 2 letters (e.g. DE).",
-      "added": "Lead added."
+      "added": "Lead added.",
+      "phone": "Phone / WhatsApp"
     },
     "csv": {
       "title": "Import CSV",
@@ -624,7 +625,8 @@
         "bad_phone": "Invalid phone number (must have 8–15 digits)",
         "bad_email": "Invalid email",
         "duplicate": "This email is already saved"
-      }
+      },
+      "phone": "Phone / WhatsApp"
     },
     "detail": {
       "dealValue": "Deal value",
@@ -663,7 +665,10 @@
       },
       "prepareQuote": "Prepare quote",
       "sample": "Sample shipment",
-      "whereFound": "Where did we find this?"
+      "whereFound": "Where did we find this?",
+      "phone": "Phone / WhatsApp",
+      "editPhone": "Change",
+      "addPhone": "Add"
     },
     "draft": {
       "title": "First contact draft",
@@ -829,7 +834,11 @@
     "loadError": "Could not load the list.",
     "downloadFail": "Could not download the PDF; try again from the quote page.",
     "quoteReadOnly": "To change a quote, reject it and prepare a new one.",
-    "copyFailed": "Could not copy; copy the text below manually."
+    "copyFailed": "Could not copy; copy the text below manually.",
+    "approveEmail": "Approve and send by email",
+    "approveWhatsapp": "Approve and send on WhatsApp",
+    "whatsappHint": "WhatsApp is for buyers who have written to you. First contact goes by email.",
+    "whatsappOpened": "WhatsApp opened. Send the message there."
   },
   "quotes": {
     "title": "Prepare quote",

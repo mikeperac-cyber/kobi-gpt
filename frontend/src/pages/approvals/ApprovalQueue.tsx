@@ -12,10 +12,11 @@ import Textarea from '../../components/ui/Textarea'
 import { buyerLang, quoteCover } from '../../data/buyerStrings'
 import { formatDate, formatMoney, formatNumber } from '../../i18n/format'
 import { countsChanged } from '../../components/frame/useMenuCounts'
+import { waLink } from '../../storefront/whatsapp'
 import type { Message } from '../leads/types'
 import type { Quote } from '../quotes/types'
 
-type LeadSum = { company_name?: string; email?: string; contact_name?: string; country?: string; is_demo?: boolean }
+type LeadSum = { company_name?: string; email?: string; contact_name?: string; country?: string; is_demo?: boolean; phone?: string; whatsapp_ok?: boolean }
 type Msg = Message & { lead: LeadSum }
 type Q = Quote & { lead: LeadSum }
 type Item = { kind: 'message'; at: string; m: Msg } | { kind: 'quote'; at: string; q: Q }
@@ -94,10 +95,17 @@ export default function ApprovalQueue() {
   const idOf = (i: Item) => (i.kind === 'message' ? i.m.id : i.q.id)
   const remove = (i: Item) => setItems((cur) => cur && cur.filter((x) => idOf(x) !== idOf(i)))
 
-  async function approve(i: Item) {
+  async function approve(i: Item, channel: 'email' | 'whatsapp' = 'email') {
     setBusy(idOf(i)); setErr(''); setToast([]); setManual('')
     try {
-      if (i.kind === 'message') {
+      if (i.kind === 'message' && channel === 'whatsapp') {
+        // the producer sends it from their own WhatsApp: the app only opens the chat with the approved text
+        const m = await api<Message>(`/api/messages/${i.m.id}/approve`, { method: 'POST', json: { channel } })
+        const url = waLink(i.m.lead.phone, m.body ?? i.m.body)
+        if (url) window.open(url, '_blank', 'noopener')
+        remove(i)
+        setToast([t('approvals.whatsappOpened')])
+      } else if (i.kind === 'message') {
         const m = await api<Message>(`/api/messages/${i.m.id}/approve`, { method: 'POST' })
         if (sentByApp(m.delivery_channel)) {
           remove(i)
@@ -185,8 +193,12 @@ ${text}`)
                     <p className="text-sm text-slate-700">{t('approvals.quoteReadOnly')}</p>
                   </>
                 )}
+                {i.kind === 'message' && lead.phone && !lead.whatsapp_ok && <p className="text-sm text-slate-700">{t('approvals.whatsappHint')}</p>}
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <Button onClick={() => approve(i)} disabled={busy === id}>{busy === id ? t('approvals.working') : t('approvals.approve')}</Button>
+                  <Button onClick={() => approve(i)} disabled={busy === id}>{busy === id ? t('approvals.working') : t(i.kind === 'message' ? 'approvals.approveEmail' : 'approvals.approve')}</Button>
+                  {i.kind === 'message' && lead.whatsapp_ok && waLink(lead.phone, '') && (
+                    <Button variant="secondary" onClick={() => approve(i, 'whatsapp')} disabled={busy === id}>{t('approvals.approveWhatsapp')}</Button>
+                  )}
                   {i.kind === 'message' && <Link to={`/leads/${i.m.lead_id}?draft=${id}`} className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold border border-slate-300 bg-white">{t('approvals.edit')}</Link>}
                   <Button variant="secondary" onClick={() => { setRejecting(i); setReason(''); setRejErr('') }}>{t('approvals.reject')}</Button>
                 </div>

@@ -600,7 +600,8 @@
       "notes": "Notlar",
       "submit": "Ekle",
       "badCountry": "Ülke kodu 2 harf olmalı (ör. DE).",
-      "added": "Alıcı adayı eklendi."
+      "added": "Alıcı adayı eklendi.",
+      "phone": "Telefon / WhatsApp"
     },
     "csv": {
       "title": "CSV içe aktar",
@@ -624,7 +625,8 @@
         "bad_phone": "Telefon numarası geçersiz (8–15 rakam olmalı)",
         "bad_email": "E-posta geçersiz",
         "duplicate": "Bu e-posta zaten kayıtlı"
-      }
+      },
+      "phone": "Telefon / WhatsApp"
     },
     "detail": {
       "dealValue": "Satış tutarı",
@@ -663,7 +665,10 @@
       },
       "prepareQuote": "Teklif hazırla",
       "sample": "Numune gönderimi",
-      "whereFound": "Bu bilgiyi nereden bulduk?"
+      "whereFound": "Bu bilgiyi nereden bulduk?",
+      "phone": "Telefon / WhatsApp",
+      "editPhone": "Değiştir",
+      "addPhone": "Ekle"
     },
     "draft": {
       "title": "Tanıtım e-postası taslağı",
@@ -829,7 +834,11 @@
     "loadError": "Liste yüklenemedi.",
     "downloadFail": "PDF indirilemedi. Teklif sayfasından tekrar deneyin.",
     "quoteReadOnly": "Teklifi değiştirmek için reddedip yenisini hazırlayın.",
-    "copyFailed": "Kopyalanamadı. Metni aşağıdan elle kopyalayın."
+    "copyFailed": "Kopyalanamadı. Metni aşağıdan elle kopyalayın.",
+    "approveEmail": "Onayla ve E-postayla Gönder",
+    "approveWhatsapp": "Onayla ve WhatsApp'ta Gönder",
+    "whatsappHint": "WhatsApp, size yazmış alıcılar için. İlk temas e-postayla.",
+    "whatsappOpened": "WhatsApp açıldı. Mesajı orada gönderin."
   },
   "quotes": {
     "title": "Teklif hazırla",

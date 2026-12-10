@@ -184,6 +184,17 @@ The backend cannot run as Vercel serverless functions: AI jobs keep running afte
 
 Free tiers that sleep when idle add ~30 s to the first request: warm the backend up before a live demo.
 
+### Weekly buyer search (GitHub timer)
+
+On paid plans the buyer finder searches again every Monday 08:00 Turkey time. GitHub Actions (`.github/workflows/weekly-buyers.yml`) wakes the backend and calls `POST /api/internal/weekly-search` until no search is left. It stays off until both sides share one secret:
+
+1. Make a long random value yourself (for example with your password manager). Never commit it or paste it into a chat.
+2. Render → `kobi-gpt-api` → Environment → add `CRON_SECRET` with that value → Save and deploy.
+3. GitHub → the repo → Settings → Secrets and variables → Actions → New repository secret: `CRON_SECRET` (the same value) and `API_URL` (`https://kobi-gpt-api.onrender.com`, without a trailing slash).
+4. Test: GitHub → Actions → Weekly buyer search → Run workflow. The log shows `{"ran": ..., "remaining": ...}` per call; the admin statistics page shows "Weekly search last ran".
+
+GitHub pauses scheduled workflows in a repository with no activity for 60 days; the admin line turns red after 8 days without a run. The producer digest email goes out only when the app's email service (`EMAIL_PROVIDER=resend`) is set up.
+
 ### Demo network (judges scan the QR with their phones)
 
 The QR encodes `FRONTEND_ORIGIN/s/<slug>`. A phone cannot open `localhost`, and the "QR'ı büyük göster" window warns when that is what it encodes.

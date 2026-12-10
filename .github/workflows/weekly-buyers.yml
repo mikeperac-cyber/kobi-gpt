@@ -1,0 +1,31 @@
+name: Weekly buyer search
+
+# Every Monday 08:00 Turkey time (05:00 UTC). Each call runs one due weekly search on the backend;
+# the loop calls again until none is left. API_URL and CRON_SECRET are repository secrets.
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      API_URL: ${{ secrets.API_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Run due weekly searches
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::API_URL or CRON_SECRET is not set; nothing to do."
+            exit 0
+          fi
+          for i in $(seq 1 200); do
+            # --retry-connrefused covers the free server waking up; a timeout is not retried (the search is marked first)
+            out=$(curl -fsS --retry 5 --retry-connrefused --retry-delay 20 --max-time 300 -X POST \
+              -H "X-Cron-Secret: $CRON_SECRET" "$API_URL/api/internal/weekly-search")
+            echo "$out"
+            [ "$(echo "$out" | jq -r .remaining)" = "0" ] && exit 0
+          done
+          echo "::warning::stopped after 200 calls"

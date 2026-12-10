@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 
 from app.core.db import get_db
 from app.core.security import require_admin
+from app.core.serialize import to_json
 from app.models.admin import PingOut
 from app.services.llm_service import generate_json
 
@@ -30,4 +31,6 @@ async def _counts(db, demo_ids: list[str]) -> dict:
 async def stats():
     db = get_db()
     demo_ids = [str(c["_id"]) async for c in db.companies.find({"is_demo_company": True})]
-    return {**await _counts(db, []), "excluding_demo": await _counts(db, demo_ids)}
+    weekly = await db.system.find_one({"_id": "weekly_search"}) or {}
+    return {**await _counts(db, []), "excluding_demo": await _counts(db, demo_ids),
+            "weekly_search": {"last_call_at": to_json(weekly.get("last_call_at"))}}

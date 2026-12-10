@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     seed_password: str = ""
     demo_whatsapp_phone: str = ""  # presenter's own phone; seeded demo numbers are invented
     admin_email: str = ""
+    cron_secret: str = ""  # shared with the GitHub Actions weekly timer; empty = /api/internal routes hidden
 
     @field_validator("database_url")
     @classmethod

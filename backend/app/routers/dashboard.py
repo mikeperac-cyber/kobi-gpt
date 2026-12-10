@@ -1,11 +1,13 @@
 from datetime import datetime, timedelta, timezone
 
+from bson import ObjectId
 from fastapi import APIRouter, Depends
 
 from app.core.db import get_db
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.services.followup_service import due_map
+from app.services.saved_search_service import iso_week
 
 router = APIRouter()
 
@@ -29,7 +31,8 @@ async def dashboard(company: dict = Depends(current_company)):
         "company": {"name": company["name"], "country_code": (market or {}).get("country_code", "DE")},
         "storefront": {"status": sf["status"] if sf else "none", "slug": sf.get("slug") if sf else None},
         "compliance": {"score": report.get("score") if report else None},
-        "leads": {"count": lead_count, "pending_approvals": pending, "followups_due": len(await due_map(db, cid))},
+        "leads": {"count": lead_count, "pending_approvals": pending, "followups_due": len(await due_map(db, cid)),
+                  "new_buyers": {"count": await _new_buyers(db, cid)}},
         "roadmap": {"profile": bool(pids), "storefront": bool(sf and sf["status"] == "published"),
                     "compliance": report is not None, "first_quote": sent_quote > 0},
         "notifications": [_notif(n) for n in notes],
@@ -110,3 +113,15 @@ async def roi(company: dict = Depends(current_company)):
     return {"won_deals": len(won), "valued_deals": sum(1 for d in won if d.get("deal_value") and d.get("deal_currency")),
             "totals": [{"currency": c, "amount": round(v, 2)} for c, v in sorted(totals.items())],
             "first_won_at": to_json(_first(won, "won_at"))}
+
+
+async def _new_buyers(db, cid: str) -> int:
+    """Verified buyers this week's weekly searches found that the producer has not added yet."""
+    week = iso_week(datetime.now(timezone.utc))
+    n = 0
+    async for saved in db.saved_searches.find({"company_id": cid, "last_run_week": week}):
+        job = saved.get("last_job_id") and await db.jobs.find_one({"_id": ObjectId(saved["last_job_id"]),
+                                                                    "company_id": cid})
+        n += sum(1 for c in ((job or {}).get("result") or {}).get("candidates", [])
+                 if c.get("verified") and not c.get("lead_id"))
+    return n

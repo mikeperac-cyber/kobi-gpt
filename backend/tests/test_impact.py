@@ -90,7 +90,8 @@ async def test_admin_stats_counts_only(admin_client, producer, db):
     j = r.json()
     assert j == {"companies": 2, "storefronts_published": 1, "reports": 1, "approved_messages": 1, "rfqs": 1,
                  "excluding_demo": {"companies": 1, "storefronts_published": 1, "reports": 1,
-                                    "approved_messages": 1, "rfqs": 1}}
+                                    "approved_messages": 1, "rfqs": 1},
+                 "weekly_search": {"last_call_at": None}}
     assert "Bozkurt" not in r.text and "DemoCo" not in r.text
     assert_no_floor(j)
 

@@ -14,7 +14,7 @@ async def test_dashboard_fresh_company(producer):
     assert d["company"] == {"name": "Bozkurt Gıda", "country_code": "DE"}
     assert d["storefront"] == {"status": "none", "slug": None}
     assert d["compliance"] == {"score": None}
-    assert d["leads"] == {"count": 0, "pending_approvals": 0, "followups_due": 0}
+    assert d["leads"] == {"count": 0, "pending_approvals": 0, "followups_due": 0, "new_buyers": {"count": 0}}
     assert d["roadmap"] == {"profile": True, "storefront": False, "compliance": False, "first_quote": False}
     assert d["notifications"] == []
 
@@ -30,7 +30,7 @@ async def test_dashboard_counts_real(producer, db):
     await db.readiness_reports.insert_one({"product_id": pid, "score": 40, "created_at": datetime(2026, 1, 1)})
     await db.readiness_reports.insert_one({"product_id": pid, "score": 65, "created_at": datetime(2026, 2, 1)})
     d = (await p["client"].get("/api/dashboard")).json()
-    assert d["leads"] == {"count": 2, "pending_approvals": 2, "followups_due": 0}
+    assert d["leads"] == {"count": 2, "pending_approvals": 2, "followups_due": 0, "new_buyers": {"count": 0}}
     assert d["storefront"] == {"status": "published", "slug": "ali"}
     assert d["compliance"]["score"] == 65
     assert d["roadmap"] == {"profile": True, "storefront": True, "compliance": True, "first_quote": False}
@@ -73,7 +73,7 @@ async def test_pending_ignores_other_company(producer, db):
         await db[coll].insert_one({"lead_id": lid, "company_id": b["company"]["id"], "status": "draft"})
     await db.quotes.insert_one({"lead_id": lid, "company_id": b["company"]["id"], "status": "sent"})
     d = (await a["client"].get("/api/dashboard")).json()
-    assert d["leads"] == {"count": 0, "pending_approvals": 0, "followups_due": 0} and d["roadmap"]["first_quote"] is False
+    assert d["leads"] == {"count": 0, "pending_approvals": 0, "followups_due": 0, "new_buyers": {"count": 0}} and d["roadmap"]["first_quote"] is False
     assert (await b["client"].get("/api/dashboard")).json()["leads"]["pending_approvals"] == 2
 
 
@@ -153,3 +153,22 @@ async def test_roi_empty(producer):
     a = await producer("Ali")
     assert (await a["client"].get("/api/dashboard/roi")).json() == {
         "won_deals": 0, "valued_deals": 0, "totals": [], "first_won_at": None}
+
+
+async def test_new_buyers_counts_unadded_verified_this_week(producer, db):
+    from datetime import datetime, timezone
+
+    from app.services.saved_search_service import iso_week
+    p = await producer("Ali")
+    cand = lambda d, v, lead=None: {"domain": d, "verified": v, "lead_id": lead}  # noqa: E731
+    job = await db.jobs.insert_one({"company_id": p["company"]["id"], "kind": "lead_discovery", "status": "done",
+                                    "result": {"candidates": [cand("a.de", True), cand("b.de", True, "x"),
+                                                              cand("c.de", False)]}})
+    old = await db.jobs.insert_one({"company_id": p["company"]["id"], "kind": "lead_discovery", "status": "done",
+                                    "result": {"candidates": [cand("d.de", True)]}})
+    base = {"company_id": p["company"]["id"], "active": True, "product_id": p["product"]["id"]}
+    await db.saved_searches.insert_one({**base, "last_job_id": str(job.inserted_id),
+                                        "last_run_week": iso_week(datetime.now(timezone.utc))})
+    await db.saved_searches.insert_one({**base, "last_job_id": str(old.inserted_id), "last_run_week": "2000-W01"})
+    d = (await p["client"].get("/api/dashboard")).json()
+    assert d["leads"]["new_buyers"] == {"count": 1}

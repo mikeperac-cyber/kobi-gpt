@@ -34,6 +34,8 @@ services:
         sync: false
       - key: TAVILY_API_KEY # optional: lead-finder web search
         sync: false
+      - key: CRON_SECRET # optional: same value as the GitHub repo secret; turns on the Monday buyer search
+        sync: false
       - key: ADMIN_EMAIL # optional: the account that gets the admin pages
         sync: false
       - key: DEMO_WHATSAPP_PHONE # optional: your own phone for the demo companies' WhatsApp button

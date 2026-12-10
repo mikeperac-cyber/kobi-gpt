@@ -248,3 +248,12 @@ async def test_demo_storefront_allows_a_room_of_judges(producer, db, client):
     codes = [(await client.post("/api/public/storefronts/bozkurt-test/rfq",
                                 json=rfq(email=f"j{i}@jury.de"))).status_code for i in range(12)]
     assert codes == [201] * 12  # one venue Wi-Fi = one IP for every judge
+
+
+async def test_rfq_phone_saved_on_lead(producer, db, client):
+    p, c = await _published(producer, db)
+    await c.post("/api/storefronts/mine/publish")
+    assert (await client.post("/api/public/storefronts/bozkurt-test/rfq", json=rfq(phone="0049 40 1234567"))).status_code == 201
+    assert (await db.leads.find_one({}))["phone"] == "+49401234567"
+    r = await client.post("/api/public/storefronts/bozkurt-test/rfq", json=rfq(phone="12"))
+    assert r.status_code == 422

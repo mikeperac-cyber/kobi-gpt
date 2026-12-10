@@ -132,6 +132,8 @@
     "rate_limited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.",
     "job_not_ready": "Arama henüz bitmedi. Birkaç saniye sonra tekrar deneyin.",
     "not_for_demo": "Bu, demo şirketinde kullanılamaz.",
+    "paid_plan_required": "Haftalık arama ücretli planlarda. Start planına geçerek her pazartesi yeni alıcılar bulabilirsiniz.",
+    "saved_search_limit": "En fazla 3 haftalık arama açık olabilir. Yenisini açmak için birini kapatın.",
     "unauthenticated": "Oturum süreniz doldu. Lütfen giriş yapın.",
     "too_large": "Dosya çok büyük. En fazla 8 MB yükleyebilirsiniz.",
     "bad_type": "Bu dosya türü desteklenmiyor. JPG, PNG veya WebP yükleyin.",
@@ -142,6 +144,8 @@
     "source_note_required": "Bu kişinin bilgisini nereden aldığınızı yazın (kaynak notu).",
     "lead_blocked": "Bu kişi iletişime kapalı olarak işaretli. Durumu değiştirilemez.",
     "do_not_contact": "Bu kişi iletişime kapalı olarak işaretli. Bu kişiye mesaj hazırlanamaz veya onaylanamaz.",
+    "no_phone": "Bu alıcının telefon numarası yok. Önce alıcının sayfasından numarayı ekleyin.",
+    "whatsapp_not_allowed": "WhatsApp, size yazmış alıcılar için. İlk temas e-postayla.",
     "price_in_message": "Mesajda fiyat veya tutar olamaz. Fiyatı kaldırıp tekrar deneyin, fiyatı teklifle gönderin.",
     "daily_limit": "Bugün onaylanabilecek 20 tanıtım ve takip e-postası sınırına ulaştınız. Yarın tekrar deneyin.",
     "not_due": "Bu alıcı için şu an takip e-postası gerekmiyor. Sayfayı yenileyip güncel durumu görün.",
@@ -616,6 +620,7 @@
       "reasons": {
         "no_company_name": "Firma adı boş",
         "bad_country": "Ülke kodu geçersiz (2 harf olmalı)",
+        "bad_phone": "Telefon numarası geçersiz (8–15 rakam olmalı)",
         "bad_email": "E-posta geçersiz",
         "duplicate": "Bu e-posta zaten kayıtlı"
       }

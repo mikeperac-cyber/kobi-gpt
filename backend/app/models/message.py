@@ -67,3 +67,7 @@ class ReplyAnalysisOut(BaseModel):
     red_flags: list[str] = Field(default_factory=list)
     suggested_reply: DraftOut
     opt_out: bool = False
+
+
+class ApproveIn(BaseModel):
+    channel: Literal["email", "whatsapp"] = "email"

@@ -9,7 +9,8 @@ from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.core.text import EMAIL as _EMAIL
-from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, LoyalIn, PitchIn, StatusIn
+from app.core.text import normalize_phone
+from app.models.lead import PATCHABLE, STATUSES, AcceptIn, DiscoverIn, ImportIn, LeadIn, LoyalIn, PhoneIn, PitchIn, StatusIn
 from app.services import billing_service
 from app.services import agent_steps
 from app.services.business_service import crm_stage
@@ -107,6 +108,10 @@ async def import_leads(body: ImportIn, company: dict = Depends(current_company))
             return (row.get(col) or "").strip() if col else ""
 
         name, country, email = get("company_name"), get("country").upper() or default_cc, get("email")
+        try:
+            phone = normalize_phone(get("phone"))
+        except ValueError:
+            phone = None
         if not name:
             reason = "no_company_name"
         elif not re.fullmatch(r"[A-Z]{2}", country):
@@ -115,6 +120,8 @@ async def import_leads(body: ImportIn, company: dict = Depends(current_company))
             reason = "bad_email"
         elif email.lower() in seen:
             reason = "duplicate"
+        elif phone is None:
+            reason = "bad_phone"
         else:
             reason = None
         if reason:
@@ -125,7 +132,7 @@ async def import_leads(body: ImportIn, company: dict = Depends(current_company))
             seen.add(email.lower())
         await _make(db, company, "csv_import", {"company_name": name, "country": country,
                     "contact_name": get("contact_name"), "email": email, "website": get("website") or None,
-                    "notes": get("notes")}, note, now)
+                    "notes": get("notes"), "phone": phone}, note, now)
         imported += 1
     await db.lead_imports.delete_one({"_id": imp["_id"]})
     return {"imported": imported, "skipped": skipped, "errors": errors}
@@ -212,6 +219,13 @@ async def get_lead(lead_id: str, company: dict = Depends(current_company)):
     doc = await owned("leads", lead_id, str(company["_id"]))
     lead = to_json(doc)
     return {**lead, "stage": crm_stage(lead), "followup_due": to_json(await due_for(get_db(), doc))}
+
+
+@router.patch("/{lead_id}/phone")
+async def set_phone(lead_id: str, body: PhoneIn, company: dict = Depends(current_company)):
+    lead = await owned("leads", lead_id, str(company["_id"]))
+    await get_db().leads.update_one({"_id": lead["_id"]}, {"$set": {"phone": body.phone}})
+    return to_json({**lead, "phone": body.phone})
 
 
 @router.patch("/{lead_id}/loyal")

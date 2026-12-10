@@ -176,3 +176,33 @@ async def test_lost_ignores_deal_fields(producer, db):
                                             "source_note": "fair"})).json()["id"]
     r = await c.patch(f"/api/leads/{lid}", json={"status": "lost", "deal_value": 100, "deal_currency": "EUR"})
     assert r.status_code == 200 and "deal_value" not in r.json()
+
+
+async def test_add_lead_with_phone_normalised(producer):
+    c = (await producer("Ali"))["client"]
+    r = await c.post("/api/leads", json={**NEW, "phone": "0049 (0)40 123 4567"})
+    assert r.status_code == 201 and r.json()["phone"] == "+49401234567"
+
+
+async def test_add_lead_bad_phone_422(producer):
+    c = (await producer("Ali"))["client"]
+    r = await c.post("/api/leads", json={**NEW, "phone": "12"})
+    assert r.status_code == 422
+
+
+async def test_patch_phone(producer):
+    c = (await producer("Ali"))["client"]
+    lid = (await c.post("/api/leads", json=NEW)).json()["id"]
+    r = await c.patch(f"/api/leads/{lid}/phone", json={"phone": "+90 532 111 22 33"})
+    assert r.status_code == 200 and r.json()["phone"] == "+905321112233"
+    assert (await c.patch(f"/api/leads/{lid}/phone", json={"phone": "abc"})).status_code == 422
+    assert (await c.patch(f"/api/leads/{lid}/phone", json={"phone": ""})).json()["phone"] == ""
+
+
+async def test_import_maps_phone(producer, db):
+    c = (await producer("Ali"))["client"]
+    fid = (await _prev(c, b"Firma,Land,Tel\nA GmbH,DE,+49 40 1234567\nB GmbH,DE,12\n")).json()["file_id"]
+    r = await c.post("/api/leads/import", json={"file_id": fid, "mapping": {**MAP, "email": None, "phone": "Tel"},
+                                                "source_note": "Messe"})
+    assert r.json()["imported"] == 1 and r.json()["errors"] == [{"row": 3, "reason": "bad_phone"}]
+    assert (await db.leads.find_one({"company_name": "A GmbH"}))["phone"] == "+49401234567"

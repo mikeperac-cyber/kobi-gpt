@@ -4,7 +4,7 @@ import re
 from datetime import datetime, timezone
 
 from pathlib import Path
-from typing import Awaitable, Callable, Protocol
+from typing import Awaitable, Callable, Literal, Protocol
 
 from bson import ObjectId
 from fastapi import HTTPException
@@ -299,14 +299,27 @@ async def approve_quote(db, quote_id, user: dict, company: dict,
     return {**q, **upd}
 
 
-async def approve_and_send(db, message_id, user: dict, company: dict) -> dict:
-    """The ONLY code path that sets a message to `sent`."""
+async def whatsapp_allowed(db, lead: dict) -> bool:
+    """WhatsApp only for buyers who wrote first: a quote request, or any reply. Cold contact stays email."""
+    return lead.get("source") == "rfq" or bool(await db.messages.count_documents(
+        {"lead_id": str(lead["_id"]), "direction": "inbound"}))
+
+
+async def approve_and_send(db, message_id, user: dict, company: dict,
+                           channel: Literal["email", "whatsapp"] = "email") -> dict:
+    """The ONLY code path that sets a message to `sent`. 'whatsapp': nothing is sent here; the producer's
+    browser opens WhatsApp with the text, as the mail app hand-off does."""
     msg = await db.messages.find_one({"_id": message_id})
     if not msg or msg["status"] != "draft":
         raise err(409, "not_draft")
     lead = await db.leads.find_one({"_id": ObjectId(msg["lead_id"])})
     if lead and lead.get("status") == "do_not_contact":
         raise err(409, "do_not_contact")
+    if channel == "whatsapp":
+        if not (lead or {}).get("phone"):
+            raise err(409, "no_phone")
+        if not await whatsapp_allowed(db, lead):
+            raise err(409, "whatsapp_not_allowed")
     # a follow-up only goes out while the buyer is still silent, and each step goes out once
     if msg["kind"] == "followup" and ((lead or {}).get("status") != "sent" or await db.messages.count_documents(
             {"lead_id": msg["lead_id"], "kind": "followup", "followup_step": msg.get("followup_step"),
@@ -328,12 +341,12 @@ async def approve_and_send(db, message_id, user: dict, company: dict) -> dict:
             await release()
             raise err(429, "daily_limit")
     try:
-        channel = await deliver(company, user, (lead or {}).get("email", ""), msg["subject"] or "", msg["body"],
-                                f"message-{msg['_id']}")
+        sent_by = "whatsapp" if channel == "whatsapp" else await deliver(
+            company, user, (lead or {}).get("email", ""), msg["subject"] or "", msg["body"], f"message-{msg['_id']}")
     except Exception:
         await release()
         raise
-    upd = {"status": "sent", "approved_by": str(user["_id"]), "approved_at": now, "delivery_channel": channel}
+    upd = {"status": "sent", "approved_by": str(user["_id"]), "approved_at": now, "delivery_channel": sent_by}
     moved = False
     try:
         assert_sent_has_approval({**msg, **upd})

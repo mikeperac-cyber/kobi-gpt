@@ -132,6 +132,8 @@
     "rate_limited": "Too many attempts. Wait a moment and try again.",
     "job_not_ready": "The search hasn't finished yet. Try again in a few seconds.",
     "not_for_demo": "This is not available for the demo company.",
+    "paid_plan_required": "Weekly search is on paid plans. Move to the Start plan to get new buyers every Monday.",
+    "saved_search_limit": "Up to 3 weekly searches can be on. Turn one off to add another.",
     "unauthenticated": "Your session expired. Please log in.",
     "too_large": "File is too large (8 MB at most).",
     "bad_type": "Unsupported file type (upload jpg, png or webp).",
@@ -142,6 +144,8 @@
     "source_note_required": "Tell us where this contact came from (source note).",
     "lead_blocked": "This contact opted out and cannot be changed.",
     "do_not_contact": "This contact opted out; no message can be drafted or approved.",
+    "no_phone": "This buyer has no phone number. Add it on the buyer's page first.",
+    "whatsapp_not_allowed": "WhatsApp is for buyers who have written to you. First contact goes by email.",
     "price_in_message": "Outreach messages must not contain prices or amounts. Remove them and try again.",
     "daily_limit": "Daily limit of 20 first-contact and follow-up emails reached. Try again tomorrow.",
     "not_due": "This buyer does not need a follow-up right now. Refresh the page to see the latest state.",
@@ -616,6 +620,7 @@
       "reasons": {
         "no_company_name": "Company name is empty",
         "bad_country": "Invalid country code (must be 2 letters)",
+        "bad_phone": "Invalid phone number (must have 8–15 digits)",
         "bad_email": "Invalid email",
         "duplicate": "This email is already saved"
       }

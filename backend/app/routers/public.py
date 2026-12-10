@@ -12,6 +12,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.ratelimit import RateLimiter
 from app.core.text import EMAIL as _EMAIL
+from app.core.text import normalize_phone
 from app.core.clock import tr_today
 from app.core.security import current_user
 from app.services import analytics_service
@@ -33,6 +34,9 @@ class RfqIn(BaseModel):
     message: str = Field(max_length=2000)
     gdpr_consent: bool
     website_hp: str = Field(default="", max_length=500)
+    phone: str = Field(default="", max_length=40)  # optional; the buyer gives it for a reply on WhatsApp
+
+    _phone = field_validator("phone")(normalize_phone)
 
     @field_validator("email")
     @classmethod
@@ -147,7 +151,7 @@ async def rfq(slug: str, body: RfqIn, request: Request):
         "company_id": cid, "source": "rfq", "company_name": body.company_name, "country": body.country,
         "contact_name": body.contact_name, "email": body.email, "website": None, "notes": body.message,
         "status": "new", "is_demo": False, "is_hot": True, "products_of_interest": body.products,
-        "quantity": body.quantity, "source_note": f"RFQ /s/{slug}", "created_at": now}
+        "quantity": body.quantity, "phone": body.phone, "source_note": f"RFQ /s/{slug}", "created_at": now}
     s = await score_for_company(db, co, lead)
     lead_id = (await db.leads.insert_one({**lead, "score": s["total"], "score_breakdown": s["breakdown"]})).inserted_id
     await db.notifications.insert_one({

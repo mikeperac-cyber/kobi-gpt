@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from app.core.db import get_db
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
-from app.models.message import DraftIn, MessageEditIn, RejectIn, ReplyIn
+from app.models.message import ApproveIn, DraftIn, MessageEditIn, RejectIn, ReplyIn
 from app.services import outreach_service as svc
 from app.services.followup_service import draft_followup, due_for
 from app.services.storefront_service import published_url
@@ -73,9 +73,10 @@ async def edit(message_id: str, body: MessageEditIn, company: dict = Depends(cur
 
 
 @router.post("/messages/{message_id}/approve")
-async def approve(message_id: str, company: dict = Depends(current_company), user: dict = Depends(current_user)):
+async def approve(message_id: str, body: ApproveIn | None = None, company: dict = Depends(current_company),
+                  user: dict = Depends(current_user)):
     msg = await owned("messages", message_id, str(company["_id"]))
-    return to_json(await svc.approve_and_send(get_db(), msg["_id"], user, company))
+    return to_json(await svc.approve_and_send(get_db(), msg["_id"], user, company, (body or ApproveIn()).channel))
 
 
 @router.post("/messages/{message_id}/reject")
@@ -100,9 +101,12 @@ async def approvals(company: dict = Depends(current_company)):
     leads = {str(x["_id"]): x async for x in db.leads.find({"company_id": cid})}
     summary = lambda lead: {"company_name": lead.get("company_name"), "email": lead.get("email"),  # noqa: E731
                             "contact_name": lead.get("contact_name"), "country": lead.get("country"),
-                            "is_demo": bool(lead.get("is_demo"))}
+                            "is_demo": bool(lead.get("is_demo")), "phone": lead.get("phone") or ""}
+    replied = {m["lead_id"] async for m in db.messages.find({"company_id": cid, "direction": "inbound"}, {"lead_id": 1})}
     for m in drafts:
-        m["lead"] = summary(leads.get(m["lead_id"], {}))
+        lead = leads.get(m["lead_id"], {})
+        m["lead"] = {**summary(lead), "whatsapp_ok": bool(lead.get("phone")) and (
+            lead.get("source") == "rfq" or m["lead_id"] in replied)}
     quotes = await db.quotes.find({"company_id": cid, "status": "draft"}).to_list(500)
     quotes.sort(key=lambda q: q["created_at"].timestamp(), reverse=True)
     for q in quotes:

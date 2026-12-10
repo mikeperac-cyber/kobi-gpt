@@ -35,6 +35,11 @@ async def client(db):
 def _fresh_settings(monkeypatch):
     monkeypatch.setenv("JWT_SECRET", "test-secret-test-secret-test-secret-0123")
     monkeypatch.setenv("DATABASE_URL", "mongomock://")  # a real URL in .env must never reach tests
+    # the AI settings of a developer's .env (real keys, Token Lab address) must not either: tests see CI's defaults
+    for k, v in {"LLM_PROVIDER": "anthropic", "LLM_MODEL": "claude-sonnet-5-5", "LLM_MODEL_LIGHT": "",
+                 "LLM_FALLBACK": "", "OPENAI_BASE_URL": "", "OPENAI_API_KEY": "", "GEMINI_API_KEY": "",
+                 "ANTHROPIC_API_KEY": ""}.items():
+        monkeypatch.setenv(k, v)
     from app.core.config import get_settings
 
     get_settings.cache_clear()

@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     llm_provider: str = "anthropic"
     llm_model: str = "claude-sonnet-5-5"
     llm_model_light: str = ""  # cheaper model for simple steps (finder queries and judging); empty = llm_model
+    llm_fallback: str = ""  # backup models tried in order when the main one fails: "model" (same provider) or "provider:model", comma-separated
     openai_api_key: str = ""
     openai_base_url: str = ""  # any OpenAI-compatible API, e.g. AMD Token Lab; empty = api.openai.com
     gemini_api_key: str = ""
@@ -44,9 +45,12 @@ class Settings(BaseSettings):
     def _empty_secret(cls, v: str) -> str:  # .env.example leaves it empty: local dev falls back to the dev default
         return v or "dev-secret-change-me"
 
+    def key_for(self, provider: str) -> str | None:
+        return getattr(self, f"{provider}_api_key", "").strip().strip("'\"").strip() or None  # pasted keys often carry a newline
+
     @property
     def llm_key(self) -> str | None:
-        return getattr(self, f"{self.llm_provider}_api_key", "").strip().strip("'\"").strip() or None  # pasted keys often carry a newline
+        return self.key_for(self.llm_provider)
 
 
 @lru_cache

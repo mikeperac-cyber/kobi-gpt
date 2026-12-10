@@ -183,14 +183,38 @@ def _model(light: bool) -> str:
     return (s.llm_model_light if light else "") or s.llm_model
 
 
+class FallbackProvider:
+    """Tries each provider in turn: a refused key, rate limit, outage or unknown model moves on to the next.
+    A read timeout does not: the step's time budget is already spent and its own fallback takes over."""
+
+    def __init__(self, providers: list[Provider]):
+        self.providers = providers
+
+    async def complete(self, prompt, images, timeout, json_mode):
+        for p in self.providers[:-1]:
+            try:
+                return await p.complete(prompt, images, timeout, json_mode)
+            except LLMProviderError as e:
+                log.warning("LLM %s failed, trying the next one: %s", getattr(p, "model", p), e)
+        return await self.providers[-1].complete(prompt, images, timeout, json_mode)
+
+
+def _entry(text: str, default: str) -> tuple[str, str]:
+    provider, sep, model = text.partition(":")
+    return (provider, model) if sep and provider in _PROVIDERS else (default, text)
+
+
 def _get_provider(light: bool = False) -> Provider:
     if _provider is not None:
         return _provider
     s = get_settings()
-    cls = _PROVIDERS.get(s.llm_provider)
-    if cls is None or not s.llm_key:
+    chain = [(s.llm_provider, _model(light))] + [
+        _entry(e.strip(), s.llm_provider) for e in s.llm_fallback.split(",") if e.strip()]
+    # shortcut: every openai entry shares OPENAI_BASE_URL; give entries their own address if two such APIs are mixed
+    providers = [_PROVIDERS[p](s.key_for(p), m) for p, m in chain if p in _PROVIDERS and s.key_for(p)]
+    if not providers:
         raise LLMNotConfigured(f"no API key configured for provider '{s.llm_provider}'")
-    return cls(s.llm_key, _model(light))
+    return providers[0] if len(providers) == 1 else FallbackProvider(providers)
 
 
 def _has_private_price(v) -> bool:

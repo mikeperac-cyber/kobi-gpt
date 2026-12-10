@@ -39,6 +39,7 @@ Copy-Item .env.example .env
 | `LLM_PROVIDER` | `anthropic` (default), `openai` or `gemini`. Selects which key below is used. |
 | `OPENAI_BASE_URL` | Optional. With `LLM_PROVIDER=openai`, the address of any OpenAI-compatible API (e.g. AMD Token Lab). Default `https://api.openai.com/v1`. |
 | `LLM_MODEL` | Model name for that provider (default `claude-sonnet-5-5`). |
+| `LLM_FALLBACK` | Optional. Backup models tried in order when the main one fails (refused or expired key, rate limit, outage, unknown model), comma-separated: a bare name uses the same provider and key, `provider:model` another one (e.g. `Gemma-4-31B-IT, gemini:gemini-2.5-flash`). Entries whose provider has no key are skipped. A timeout does not move on: the step's own fallback text takes over. All `openai` entries share `OPENAI_BASE_URL`. |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` | Key for the chosen provider. Leave all empty to run on fallbacks and the demo cache only. Never commit it. |
 | `LLM_TIMEOUT_SECONDS` | Timeout for a normal LLM call (default 45). |
 | `DEMO_LLM_TIMEOUT_SECONDS` | Timeout for demo companies before the cached output is used (default 25). |

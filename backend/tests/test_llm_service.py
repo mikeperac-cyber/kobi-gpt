@@ -325,3 +325,74 @@ async def test_generate_json_light_builds_light_provider(db, monkeypatch):
     await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None, light=True)
     await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
     assert built == ["small", "big"]
+
+
+def _chain(monkeypatch, fallback, fail=(), slow=(), gemini_key="g"):
+    """Main provider anthropic/big plus LLM_FALLBACK; models in `fail` refuse, models in `slow` time out."""
+    from app.services import llm_service
+    from app.services.llm_service import LLMProviderError
+    calls = []
+
+    def make(name):
+        class Rec:
+            def __init__(self, key, model):
+                self.key, self.model = key, model
+
+            async def complete(self, prompt, images, timeout, json_mode):
+                calls.append((name, self.key, self.model))
+                if self.model in fail:
+                    raise LLMProviderError("401: key revoked")
+                if self.model in slow:
+                    raise LLMTimeout("timeout")
+                return '{"ok": true, "echo": "' + self.model + '"}'
+        return Rec
+
+    set_provider(None)
+    monkeypatch.setitem(llm_service._PROVIDERS, "anthropic", make("anthropic"))
+    monkeypatch.setitem(llm_service._PROVIDERS, "gemini", make("gemini"))
+    for k, v in {"LLM_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "a", "GEMINI_API_KEY": gemini_key,
+                 "LLM_MODEL": "big", "LLM_MODEL_LIGHT": "", "LLM_FALLBACK": fallback}.items():
+        monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+    return calls
+
+
+async def test_fallback_model_answers_when_main_fails(db, monkeypatch):
+    calls = _chain(monkeypatch, "backup", fail={"big"})
+    out = await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
+    assert out.echo == "backup"
+    assert calls == [("anthropic", "a", "big"), ("anthropic", "a", "backup")]
+
+
+async def test_fallback_can_use_another_provider_and_its_key(db, monkeypatch):
+    calls = _chain(monkeypatch, "gemini:flash", fail={"big"})
+    out = await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
+    assert out.echo == "flash" and calls[-1] == ("gemini", "g", "flash")
+
+
+async def test_fallback_without_key_is_skipped(db, monkeypatch):
+    calls = _chain(monkeypatch, "gemini:flash, backup", fail={"big"}, gemini_key="")
+    out = await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
+    assert out.echo == "backup" and all(c[0] == "anthropic" for c in calls)
+
+
+async def test_last_error_raised_when_every_model_fails(db, monkeypatch):
+    from app.services.llm_service import LLMProviderError
+    _chain(monkeypatch, "backup", fail={"big", "backup"})
+    with pytest.raises(LLMProviderError):
+        await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
+
+
+async def test_timeout_does_not_fall_back(db, monkeypatch):
+    calls = _chain(monkeypatch, "backup", slow={"big"})
+    with pytest.raises(LLMTimeout):
+        await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
+    assert [c[2] for c in calls] == ["big"]
+
+
+async def test_fallback_used_when_main_key_missing(db, monkeypatch):
+    calls = _chain(monkeypatch, "gemini:flash")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    get_settings.cache_clear()
+    out = await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
+    assert out.echo == "flash" and [c[0] for c in calls] == ["gemini"]

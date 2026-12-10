@@ -26,7 +26,11 @@ services:
         sync: false
       - key: LLM_MODEL_LIGHT # optional cheaper model for the buyer finder's simple steps; empty = LLM_MODEL
         sync: false
+      - key: LLM_FALLBACK # optional backup models when the main one fails, e.g. Gemma-4-31B-IT or gemini:gemini-2.5-flash
+        sync: false
       - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false
       - key: OPENAI_API_KEY # also for OpenAI-compatible APIs such as AMD Token Lab
         sync: false

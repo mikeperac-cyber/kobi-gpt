@@ -26,6 +26,7 @@ def codes(items=(), costs=(), snapshot=None, products=(), rates=RATES):
 
 def test_no_data_no_findings():
     assert fs.findings([], [], None, [], TODAY, RATES) == []
+    assert fs.findings([], [], None, [product(None, 100)], TODAY, RATES) == []  # no cash plan: no review, even with margin gaps
 
 
 def test_short_cash():
@@ -61,7 +62,7 @@ def test_concentration_needs_two_counterparties():
 
 
 def test_margin_findings():
-    f = codes(products=[product(90, 100), product(None, 100), product(50, 100)])
+    f = codes([item("receivable", 10, "2027-01-20")], products=[product(90, 100), product(None, 100), product(50, 100)])
     assert f["low_margin"]["numbers"] == {"count": 1} and f["missing_cost"]["numbers"] == {"count": 1}
     assert f["low_margin"]["link"] == "/products"
 

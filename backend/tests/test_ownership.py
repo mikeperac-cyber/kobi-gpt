@@ -71,6 +71,7 @@ SWEEP = {
     ("GET", "/api/leads/{lead_id}"): None,
     ("PATCH", "/api/leads/{lead_id}"): {"status": "contacted"},
     ("PATCH", "/api/leads/{lead_id}/loyal"): {"loyal": True},
+    ("PATCH", "/api/leads/{lead_id}/phone"): {"phone": "+49401234567"},
     ("GET", "/api/leads/{lead_id}/messages"): None,
     ("POST", "/api/leads/{lead_id}/draft"): {},
     ("POST", "/api/leads/{lead_id}/followup"): {},

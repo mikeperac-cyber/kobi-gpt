@@ -176,3 +176,54 @@ def test_reply_prefix_not_doubled():
     assert followup_subject("AW: Anfrage", "de") == "AW: Anfrage"
     assert followup_subject("Re: Anfrage", "de") == "Re: Anfrage"
     assert followup_subject("re: Enquiry", "en") == "re: Enquiry"
+
+
+async def _followup_draft(db, p, fake_llm, **over):
+    fake_llm.responses = _llm()
+    lid = await _due_lead(db, p, **over)
+    r = await p["client"].post(f"/api/leads/{lid}/followup")
+    assert r.status_code == 201, r.text
+    return lid, r.json()["id"]
+
+
+async def test_approving_a_followup_sends_it_and_keeps_lead_status(db, producer, fake_llm):
+    p = await producer("Ali")
+    lid, mid = await _followup_draft(db, p, fake_llm)
+    r = await p["client"].post(f"/api/messages/{mid}/approve")
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["delivery_channel"]) == ("sent", "mailto")
+    lead = (await p["client"].get(f"/api/leads/{lid}")).json()
+    assert lead["status"] == "sent" and lead["followup_due"] is None
+
+
+async def test_reply_after_draft_blocks_followup_approval(db, producer, fake_llm):
+    p = await producer("Ali")
+    lid, mid = await _followup_draft(db, p, fake_llm)
+    await db.leads.update_one({"_id": ObjectId(lid)}, {"$set": {"status": "replied"}})
+    r = await p["client"].post(f"/api/messages/{mid}/approve")
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "followup_not_needed"
+    assert (await db.messages.find_one({"_id": ObjectId(mid)}))["status"] == "draft"
+
+
+async def test_same_followup_is_never_sent_twice(db, producer, fake_llm):
+    p = await producer("Ali")  # two near-simultaneous taps can leave two drafts of the same step
+    lid, mid = await _followup_draft(db, p, fake_llm)
+    twin = {**await db.messages.find_one({"_id": ObjectId(mid)}), "_id": ObjectId()}
+    await db.messages.insert_one(twin)
+    assert (await p["client"].post(f"/api/messages/{mid}/approve")).status_code == 200
+    r = await p["client"].post(f"/api/messages/{twin['_id']}/approve")
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "followup_not_needed"
+    assert (await db.messages.find_one({"_id": twin["_id"]}))["status"] == "draft"
+
+
+async def test_followups_count_toward_daily_limit(db, producer, fake_llm):
+    p = await producer("Ali")
+    for kind in ["cold"] * 10 + ["followup"] * 10:
+        await _sent(db, p, "another-lead", days=0, kind=kind)
+    _, mid = await _followup_draft(db, p, fake_llm)
+    r = await p["client"].post(f"/api/messages/{mid}/approve")
+    assert r.status_code == 429 and r.json()["detail"]["code"] == "daily_limit"
+    assert (await db.messages.find_one({"_id": ObjectId(mid)}))["status"] == "draft"
+    yesterday = datetime.now(timezone.utc) - timedelta(days=1, minutes=1)
+    await db.messages.update_one({"lead_id": "another-lead", "kind": "followup"}, {"$set": {"approved_at": yesterday}})
+    assert (await p["client"].post(f"/api/messages/{mid}/approve")).status_code == 200

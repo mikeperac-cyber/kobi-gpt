@@ -24,6 +24,7 @@ FALLBACK = json.loads((Path(__file__).resolve().parents[1] / "seed" / "data" / "
                       .read_text(encoding="utf-8"))
 OPTOUT = FALLBACK["optout"]
 MAX_WORDS, DAILY_LIMIT, TONES = 150, 20, {"formal", "shorter", "samples"}
+UNSOLICITED = ("cold", "followup")  # the kinds that share the daily limit
 _CUR = r"(?:EUR|USD|TL|euros?|dollars?|cents?|lira)"
 # shortcut: digits only; word-form numbers ("zwölf Euro") slip through. Upgrade: LLM/number-word check if it matters.
 _AMOUNT = re.compile(
@@ -306,6 +307,11 @@ async def approve_and_send(db, message_id, user: dict, company: dict) -> dict:
     lead = await db.leads.find_one({"_id": ObjectId(msg["lead_id"])})
     if lead and lead.get("status") == "do_not_contact":
         raise err(409, "do_not_contact")
+    # a follow-up only goes out while the buyer is still silent, and each step goes out once
+    if msg["kind"] == "followup" and ((lead or {}).get("status") != "sent" or await db.messages.count_documents(
+            {"lead_id": msg["lead_id"], "kind": "followup", "followup_step": msg.get("followup_step"),
+             "status": {"$in": ["sending", "sent"]}})):
+        raise err(409, "followup_not_needed")
     now = datetime.now(timezone.utc)
     # claim first, then count (including this claim): two concurrent approves can't both pass the limit or both send
     await claim_draft(db.messages, msg["_id"], now)
@@ -313,9 +319,9 @@ async def approve_and_send(db, message_id, user: dict, company: dict) -> dict:
     async def release():
         await db.messages.update_one({"_id": msg["_id"]}, {"$set": {"status": "draft", "approved_at": None}})
 
-    if msg["kind"] == "cold":
+    if msg["kind"] in UNSOLICITED:
         midnight = tr_day_start_utc(now)  # Turkish midnight, not UTC
-        n = await db.messages.count_documents({"company_id": msg["company_id"], "kind": "cold",
+        n = await db.messages.count_documents({"company_id": msg["company_id"], "kind": {"$in": list(UNSOLICITED)},
                                                "status": {"$in": ["sending", "sent"]},
                                                "approved_at": {"$gte": midnight}})
         if n > DAILY_LIMIT:

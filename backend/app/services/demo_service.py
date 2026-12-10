@@ -1,6 +1,6 @@
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from bson import ObjectId
 
@@ -11,6 +11,7 @@ from app.seed.images import demo_photo
 from app.services.storage_service import get_storage
 from app.services.agent_steps import spawn
 from app.services.llm_service import generate_text
+from app.services.outreach_service import fallback_draft
 from app.services.scoring import score_for_company
 
 from app.services.upload_registry import record_upload  # noqa: E402
@@ -20,6 +21,7 @@ log = logging.getLogger(__name__)
 DEMO_KEYS = {"gaziantep": "bozkurt", "denizli": "pamukkale", "bursa": "uludag"}
 ACTIVITY = ("storefronts", "classifications", "readiness_reports", "messages", "quotes", "tasks", "notifications",
             "jobs", "lead_imports", "money_items", "recurring_costs", "ads", "finance_reviews", "contracts")
+FOLLOWUP_EXAMPLE = {"bozkurt": "Hanseatische Süßwaren Kontor GmbH"}  # the live demo shows a buyer due a follow-up
 
 
 def _spec(key: str) -> dict:
@@ -85,6 +87,16 @@ async def reset_demo_company(db, key: str) -> dict | None:
         sc = await score_for_company(db, company, doc)
         await db.leads.replace_one({"company_id": cid, "email": lead["email"]},
                                    {**doc, "score": sc["total"], "score_breakdown": sc["breakdown"]}, upsert=True)
+    if name := FOLLOWUP_EXAMPLE.get(spec["key"]):  # its first email went out 5 days ago and got no reply
+        lead = await db.leads.find_one({"company_id": cid, "company_name": name})
+        products = await db.products.find({"company_id": cid}).to_list(20)
+        first, at = fallback_draft(lead, company, products, None, [], "de", "cold"), now - timedelta(days=5)
+        await db.leads.update_one({"_id": lead["_id"]}, {"$set": {"status": "sent"}})
+        await db.messages.insert_one({
+            "lead_id": str(lead["_id"]), "company_id": cid, "direction": "outbound", "kind": "cold", "language": "de",
+            "subject": first["subject"], "body": first["body"], "body_tr": None, "translation_language": "tr",
+            "translation_fallback": True, "status": "sent", "approved_by": company["owner_id"], "approved_at": at,
+            "delivery_channel": "mailto", "reject_reason": None, "fallback": True, "created_at": at})
     # warm the LLM connection for the demo; not awaited, failures are logged by spawn
     spawn(_warmup(cid))
     return {"elapsed_ms": int((time.monotonic() - t0) * 1000)}

@@ -8,6 +8,7 @@ from app.seed import seed
 from app.services import storage_service
 from app.services.agent_steps import cache_key, create_job, run_ai_step
 from app.services.demo_service import reset_demo_company
+from app.services.followup_service import due_map
 from app.services.llm_service import LLMProviderError
 from app.core.serialize import public_product
 from tests.helpers import pg_test_url
@@ -54,9 +55,10 @@ async def test_reset_clean_state_under_3s(db, seeded):
     out = await reset_demo_company(db, "gaziantep")
     if not pg_test_url():  # in-memory budget; on Neon from a laptop each of ~35 calls is a network round trip (~12 s)
         assert out["elapsed_ms"] < 3000
-    for coll in ("storefronts", "classifications", "readiness_reports", "messages", "quotes", "tasks",
+    for coll in ("storefronts", "classifications", "readiness_reports", "quotes", "tasks",
                  "notifications", "jobs", "lead_imports", "money_items", "recurring_costs"):
         assert await db[coll].count_documents({"company_id": cid}) == 0
+    assert await db.messages.count_documents({"company_id": cid}) == 1  # the follow-up example's first email
     assert "cash_snapshot" not in await _bozkurt(db)
     assert await db.demo_cache.count_documents({"company_id": cid}) == 1
     assert await db.leads.count_documents({"company_id": cid}) == 6
@@ -66,6 +68,16 @@ async def test_reset_clean_state_under_3s(db, seeded):
     assert p["hs_code_confirmed"] is None and p["price_floor"] != 1.0 and p["photos"] != ["/uploads/x.webp"]
     assert (await _bozkurt(db))["description_tr"] != "değişti"
     assert await db.users.find_one({"email": "bozkurt@demo.local"})
+
+
+async def test_reset_seeds_one_due_followup(db, seeded):
+    await seed(db)
+    await reset_demo_company(db, "gaziantep")
+    cid = str((await _bozkurt(db))["_id"])
+    due = await due_map(db, cid)
+    assert len(due) == 1 and next(iter(due.values()))["step"] == 1
+    lead = await db.leads.find_one({"_id": ObjectId(next(iter(due)))})
+    assert lead["company_name"] == "Hanseatische Süßwaren Kontor GmbH"
 
 
 async def test_reset_twice_idempotent(db, seeded):

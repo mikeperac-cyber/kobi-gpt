@@ -103,3 +103,18 @@ async def test_delete_account_removes_ads(producer, fake_llm, db):
     await _make(p, fake_llm)
     from app.routers.account import DELETE
     assert "ads" in DELETE
+
+
+async def test_image_is_drawn_off_the_event_loop(producer, fake_llm, monkeypatch):
+    from app.routers import ads
+    calls = []
+
+    async def spy(fn, *a, **kw):
+        calls.append(fn.__name__)
+        return fn(*a, **kw)
+
+    monkeypatch.setattr(ads, "run_in_threadpool", spy, raising=False)
+    p = await producer("Ali")
+    ad = await _make(p, fake_llm)
+    assert (await p["client"].get(f"/api/ads/{ad['id']}/image")).status_code == 200
+    assert calls == ["render_ad"]

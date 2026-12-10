@@ -7,10 +7,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from app.models.ad import AdCopyOut, AdVariant
-from app.services.outreach_service import buyer_language
+from app.services.outreach_service import buyer_language, has_amount
 
 FORMATS = {"square": (1080, 1080), "story": (1080, 1920), "landscape": (1200, 628)}
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
+_PROMO = re.compile(r"sale|rabatt|indirim|discount|deal|kampanya|aktion|black\s*friday|\d+\s*off", re.I)
 FONTS = Path(__file__).resolve().parents[1] / "assets" / "fonts"
 DEEP, ACCENT, PALE, WHITE = (15, 61, 62), (232, 131, 58), (207, 227, 225), (255, 255, 255)
 CTA_LABELS = {
@@ -20,6 +21,12 @@ CTA_LABELS = {
 }
 
 
+def _plain(n) -> str:
+    """1000000.0 -> "1000000" (not "1e+06"), 2.5 -> "2.5"."""
+    n = float(n)
+    return str(int(n)) if n.is_integer() else str(n)
+
+
 def ad_facts(company: dict, product: dict, country: str) -> dict:
     """Everything the ad may say. Never the private price floor."""
     moq = product.get("moq")
@@ -27,7 +34,7 @@ def ad_facts(company: dict, product: dict, country: str) -> dict:
             "certifications": company.get("certifications") or [], "founded_year": company.get("founded_year"),
             "employee_count": company.get("employee_count"), "product_name": product.get("name_tr", ""),
             "product_description": product.get("description_tr", ""), "material": product.get("material_or_ingredients", ""),
-            "unit": product.get("unit", ""), "moq": f"{float(moq):g}" if moq else None,
+            "unit": product.get("unit", ""), "moq": _plain(moq) if moq else None,
             "buyer_language": buyer_language(country), "country": (country or "").upper()}
 
 
@@ -46,10 +53,12 @@ def tidy(out: AdCopyOut) -> AdCopyOut:
 
 
 def check_copy(out: AdCopyOut, facts: dict) -> AdCopyOut:
-    """Drop variants that carry a number the facts do not; the audience note may carry none."""
+    """Drop variants that carry a number the facts do not, or any price or discount (even with a number that is a fact);
+    drop such hashtags. The audience note may carry no number."""
     allowed = set(_NUM.findall(json.dumps(facts, ensure_ascii=False)))
-    ok = lambda text: all(n in allowed for n in _NUM.findall(text))  # noqa: E731
-    kept = [v for v in tidy(out).variants if ok(v.headline) and ok(v.body)]
+    ok = lambda text: all(n in allowed for n in _NUM.findall(text)) and not has_amount(text)  # noqa: E731
+    kept = [v.model_copy(update={"hashtags": [t for t in v.hashtags if ok(t) and not _PROMO.search(t)]})
+            for v in tidy(out).variants if ok(v.headline) and ok(v.body)]
     return AdCopyOut.model_construct(variants=kept, audience_note="" if re.search(r"\d", out.audience_note) else out.audience_note)
 
 
@@ -133,7 +142,8 @@ def layout(variant: dict, fmt: str, lang: str = "en") -> dict:
         ch = int(fc.size * 1.9)
         cta_box = (x, y, x + fc.getlength(label) + fc.size, y + ch)
         footer_top = h - pad - int(ff.size * 1.3)
-        if cta_box[3] + pad // 2 <= footer_top:
+        whole = " ".join(head) == " ".join(variant["headline"].split()) and " ".join(body) == " ".join(variant["body"].split())
+        if whole and cta_box[3] + pad // 2 <= footer_top:  # shrink rather than cut a word or run into the footer
             break
     return {"size": (w, h), "photo_box": photo_box, "x": x, "tw": tw, "fonts": (fh, fb, fc, ff), "head": head, "head_y": head_y,
             "hs": hs, "body": body, "body_y": body_y, "cta": label, "cta_box": cta_box, "footer_top": footer_top,

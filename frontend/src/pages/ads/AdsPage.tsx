@@ -87,11 +87,15 @@ export default function AdsPage() {
   }, [])
   const fresh = done ? (job?.result as { ad?: Ad } | null | undefined)?.ad ?? null : null
   const shown = current ?? fresh // a picked or edited ad wins over the job's result
-  const list = fresh ? [fresh, ...ads.filter((x) => x.id !== fresh.id)] : ads
+  // saved edits live in `ads`, so they win over the job's original copy of the same ad
+  const list = fresh && !ads.some((x) => x.id === fresh.id) ? [fresh, ...ads] : ads
   const running = !!jobId && !done
+  const failed = done && job?.status === 'error'
+  const saved = (ad: Ad) => { setCurrent(ad); setAds((a) => [ad, ...a.filter((x) => x.id !== ad.id)]) }
 
   const start = async () => {
     setErr(''); setCurrent(null)
+    if (fresh && !ads.some((x) => x.id === fresh.id)) setAds([fresh, ...ads]) // keep the last result in the list
     try { setJobId((await api<{ job_id: string }>('/api/ads', { method: 'POST', json: { product_id: product, country } })).job_id) }
     catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
   }
@@ -116,6 +120,7 @@ export default function AdsPage() {
           <Button type="button" disabled={!product || running} onClick={() => void start()}>{t('ads.prepare')}</Button>
         </div>
         {err && <p role="alert" className="mt-2 text-brand font-semibold">{err}</p>}
+        {failed && <p role="status" className="mt-2 rounded-md bg-slate-100 p-3">{t('agent.failed')}</p>}
       </Card>
 
       {running && (
@@ -128,7 +133,7 @@ export default function AdsPage() {
           <p className="rounded-lg border border-line bg-cream px-3 py-2 text-sm">{t('ads.youPost')}</p>
           {shown.source === 'template' && <p role="status" className="text-sm">{t('ads.template')}</p>}
           {shown.audience_note && <p className="text-sm"><span className="font-semibold">{t('ads.audience')}: </span>{shown.audience_note}</p>}
-          {shown.variants.map((_, i) => <VariantCard key={`${shown.id}-${i}`} ad={shown} index={i} onSaved={setCurrent} />)}
+          {shown.variants.map((_, i) => <VariantCard key={`${shown.id}-${i}`} ad={shown} index={i} onSaved={saved} />)}
         </div>
       )}
 

@@ -85,3 +85,23 @@ def test_long_text_never_runs_into_the_footer(fmt):
     long = V(headline="Geröstete Pistazien aus Gaziantep ĞÜŞ", body=("Direkt vom Hersteller " * 6).strip()).model_dump()
     lay = ad_service.layout(long, fmt)
     assert lay["content_bottom"] <= lay["footer_top"]
+
+
+def test_prices_and_discounts_dropped_even_when_the_number_is_a_fact():
+    facts = ad_service.ad_facts({**COMPANY, "employee_count": 50}, PRODUCT, "DE")
+    out = AdCopyOut(variants=[V(headline="50% Rabatt"), V(body="Ab 50 € pro kg"), V(hashtags=["Sale50", "Pistazien", "Black2027Friday"])],
+                    audience_note="")
+    checked = ad_service.check_copy(out, facts)
+    assert len(checked.variants) == 1 and checked.variants[0].hashtags == ["Pistazien"]
+
+
+def test_large_moq_is_a_plain_number():
+    assert ad_service.ad_facts(COMPANY, {**PRODUCT, "moq": 1000000.0}, "DE")["moq"] == "1000000"
+    assert ad_service.ad_facts(COMPANY, {**PRODUCT, "moq": 2.5}, "DE")["moq"] == "2.5"
+
+
+@pytest.mark.parametrize("fmt", ["story", "landscape"])
+def test_text_shrinks_rather_than_cutting(fmt):
+    long = V(headline="Edelstahlbefestigungselemente DIN", body=("Präzise Schrauben und Muttern aus Bursa " * 4)[:150].strip()).model_dump()
+    lay = ad_service.layout(long, fmt)
+    assert not any(line.endswith("…") for line in lay["head"] + lay["body"]), (lay["hs"], lay["head"], lay["body"])

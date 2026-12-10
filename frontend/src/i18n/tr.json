@@ -203,9 +203,9 @@
     "moneyHint": "Örnek: \"Müller GmbH 12.500 euro 15 Ocak'ta ödeyecek\" ya da faturadan bir satır.",
     "fill": "Formu doldur",
     "working": "Dolduruluyor…",
-    "filled": "Formu doldurduk. Kontrol edin, eksik ya da yanlışları düzeltip kaydedin.",
+    "filled": "Formu doldurduk. Lütfen kontrol edin, eksik veya yanlış olanları düzeltip kaydedin.",
     "failed": "Şu an dolduramadık. Lütfen formu kendiniz doldurun.",
-    "short": "Biraz daha yazın ya da anlatın."
+    "short": "Lütfen biraz daha ayrıntı yazın."
   },
   "dashboard": {
     "roi": {
@@ -533,35 +533,35 @@
     "shown": "{{total}} alıcıdan {{n}} tanesi gösteriliyor",
     "loadMore": "Daha fazla yükle",
     "title": "Alıcılar",
-    "intro": "Potansiyel alıcılarınız burada. İlk teması hazırlayın; hiçbir mesaj sizin onayınız olmadan gönderilmez.",
+    "intro": "Alıcı adaylarınız burada. Onlar için tanıtım e-postası hazırlayabilirsiniz. Hiçbir mesaj sizin onayınız olmadan gönderilmez.",
     "colCompany": "Firma",
     "colCountry": "Ülke",
     "colSource": "Kaynak",
-    "colScore": "Skor",
+    "colScore": "Puan",
     "colStatus": "Durum",
     "colCreated": "Eklenme",
     "sortLabel": "Sırala",
-    "sortDefault": "Sıcak lead önce",
-    "sortScore": "Skora göre",
+    "sortDefault": "Önce sıcak adaylar",
+    "sortScore": "Puana göre",
     "sortDate": "Tarihe göre",
     "filterLabel": "Duruma göre filtrele",
     "filterAll": "Tüm durumlar",
-    "hot": "Sıcak lead",
+    "hot": "Sıcak aday",
     "src": {
       "rfq": "Teklif talebi",
       "csv_import": "CSV",
       "manual": "Elle eklendi",
       "demo": "Demo",
-      "web_search": "Web araması (ajan)"
+      "web_search": "Web araması (yapay zekâ)"
     },
-    "empty": "Henüz lead yok. Bir CSV içe aktarın veya bir kişiyi elle ekleyin.",
-    "emptyFiltered": "Bu durumda lead yok.",
+    "empty": "Henüz alıcı adayı yok. Bir CSV dosyası içe aktarın veya elle ekleyin.",
+    "emptyFiltered": "Bu durumda alıcı adayı yok.",
     "importCsv": "CSV içe aktar",
     "addManual": "Elle ekle",
-    "scoreEstimated": "Skor tahminidir: kaynak, ürün uyumu, ülke ve e-posta puanlarının toplamı.",
-    "scoreOf": "Skor {{n}}; ayrıntıyı göster",
+    "scoreEstimated": "Puan tahminidir. Kaynak, ürün uyumu, ülke ve e-posta puanlarının toplamıdır.",
+    "scoreOf": "Puan {{n}}, ayrıntıyı göster",
     "breakdown": {
-      "title": "Skor ayrıntısı (tahmini)",
+      "title": "Puan ayrıntısı (tahmini)",
       "source": "Kaynak",
       "product_match": "Ürün uyumu",
       "country": "Ülke",
@@ -575,29 +575,29 @@
       "quoted": "Teklif verildi",
       "won": "Kazanıldı",
       "lost": "Kaybedildi",
-      "do_not_contact": "İletişim kurma"
+      "do_not_contact": "İletişim istemiyor"
     },
     "sourceNoteLabel": "Bu kişiyi nereden buldunuz?",
-    "sourceNoteHint": "KVKK/GDPR gereği bir kişinin verisini nereden aldığınızı kaydetmeniz gerekir; kişi sorarsa kaynağı gösterebilirsiniz. Örnekler: Anuga 2025 fuar kataloğu, Kolay İhracat Platformu alıcı listesi, kartvizit.",
+    "sourceNoteHint": "KVKK ve GDPR gereği, bir kişinin verisini nereden aldığınızı kaydetmeniz gerekir. Kişi sorarsa kaynağı gösterebilirsiniz. Örnekler: Anuga 2025 fuar kataloğu, Kolay İhracat Platformu alıcı listesi, kartvizit.",
     "sourceNotePlaceholder": "Anuga 2025 fuar kataloğu",
     "form": {
-      "title": "Elle lead ekle",
+      "title": "Alıcı adayını elle ekle",
       "company_name": "Firma adı",
       "country": "Ülke kodu (ör. DE)",
       "contact_name": "İletişim kişisi",
       "email": "E-posta",
       "website": "Web sitesi",
       "notes": "Notlar",
-      "submit": "Lead ekle",
+      "submit": "Ekle",
       "badCountry": "Ülke kodu 2 harf olmalı (ör. DE).",
-      "added": "Lead eklendi."
+      "added": "Alıcı adayı eklendi."
     },
     "csv": {
       "title": "CSV içe aktar",
       "file": "CSV dosyası seçin",
       "previewTitle": "Dosya önizlemesi (ilk satırlar, toplam {{n}} satır)",
       "mapTitle": "Sütunları eşleştirin",
-      "none": "— kullanma —",
+      "none": "Kullanma",
       "company_name": "Firma adı (zorunlu)",
       "country": "Ülke (boşsa hedef pazar)",
       "contact_name": "İletişim kişisi",
@@ -605,7 +605,7 @@
       "website": "Web sitesi",
       "notes": "Notlar",
       "run": "İçe aktar",
-      "result": "{{imported}} lead eklendi, {{skipped}} satır atlandı.",
+      "result": "{{imported}} alıcı adayı eklendi, {{skipped}} satır atlandı.",
       "errorsTitle": "Atlanan satırlar",
       "row": "Satır {{row}}",
       "reasons": {
@@ -616,9 +616,9 @@
       }
     },
     "detail": {
-      "dealValue": "Anlaşma tutarı",
+      "dealValue": "Satış tutarı",
       "dealCurrency": "Para birimi",
-      "dealHint": "Bu satışın toplam tutarı nedir? Panelde 'kazanılan ihracat' olarak gösterilir; yalnızca siz görürsünüz.",
+      "dealHint": "Bu satışın toplam tutarını girin. Tutar panoda 'Gerçekleşen satışlar' altında gösterilir ve yalnızca siz görürsünüz.",
       "selfReported": "(beyan edilen)",
       "back": "Alıcılara dön",
       "contact": "İletişim",
@@ -628,16 +628,16 @@
       "rfqMessage": "Teklif talebi mesajı",
       "products": "İlgilendiği ürünler",
       "quantity": "Miktar",
-      "prepare": "İlk teması hazırla",
+      "prepare": "Tanıtım e-postası hazırla",
       "preparing": "Hazırlanıyor…",
-      "blocked": "Bu kişi iletişimi reddetti; mesaj hazırlanamaz.",
+      "blocked": "Bu kişi iletişim istemiyor. Mesaj hazırlanamaz.",
       "markWon": "Kazanıldı",
       "markLost": "Kaybedildi",
-      "markDnc": "İletişim kurma",
+      "markDnc": "İletişim istemiyor",
       "confirmTitle": "Durumu değiştir",
-      "confirmBody": "Bu lead'in durumu '{{status}}' olarak değiştirilecek. Emin misiniz?",
+      "confirmBody": "Bu alıcı adayının durumu '{{status}}' olarak değiştirilecek. Emin misiniz?",
       "confirm": "Evet, değiştir",
-      "dncWarn": "'İletişim kurma' geri alınamaz: bu kişiye bir daha mesaj hazırlanamaz.",
+      "dncWarn": "'İletişim istemiyor' işareti geri alınamaz. Bu kişiye bir daha mesaj hazırlanamaz.",
       "history": "Mesaj geçmişi",
       "noHistory": "Henüz mesaj yok.",
       "inbound": "Gelen yanıt",
@@ -646,7 +646,7 @@
       "msgStatus": {
         "draft": "Taslak",
         "approved": "Onaylandı",
-        "sent": "Mail uygulamasına aktarıldı",
+        "sent": "E-posta uygulamanıza aktarıldı",
         "rejected": "Reddedildi",
         "received": "Alındı"
       },
@@ -655,39 +655,39 @@
       "whereFound": "Bu bilgiyi nereden bulduk?"
     },
     "draft": {
-      "title": "İlk temas taslağı",
-      "notSent": "Bu taslak henüz gönderilmedi; onay kuyruğundan onaylamanız gerekir.",
-      "fallback": "Yapay zekâ şu an yanıt vermedi; hazır bir şablon kullanıldı. Göndermeden önce gözden geçirin.",
+      "title": "Tanıtım e-postası taslağı",
+      "notSent": "Bu taslak henüz gönderilmedi. Göndermek için Onay bekleyenler sayfasından onaylayın.",
+      "fallback": "Yapay zekâ şu an yanıt vermediği için hazır şablon kullanıldı. Göndermeden önce gözden geçirin.",
       "subject": "Konu",
       "body": "Mesaj",
       "buyerLang": "Alıcının dilinde ({{lang}})",
       "translation": "Çeviri ({{lang}}, salt okunur)",
       "translationUnavailable": "Çeviri şu an kullanılamıyor",
       "save": "Kaydet",
-      "saved": "Kaydedildi; çeviri yenilendi.",
+      "saved": "Kaydedildi, çeviri güncellendi.",
       "tones": "Üslup",
       "formal": "Daha resmi",
       "shorter": "Daha kısa",
       "samples": "Numune teklifini vurgula",
       "regenerate": "Yeniden oluştur",
-      "toApprovals": "Onay kuyruğuna git",
+      "toApprovals": "Onay bekleyenlere git",
       "close": "Taslağı kapat"
     },
     "reply": {
-      "title": "Alıcı yanıt asistanı",
+      "title": "Alıcının yanıtını değerlendirin",
       "label": "Alıcının yanıtını yapıştırın",
-      "analyze": "Analiz et",
-      "analyzing": "Analiz ediliyor…",
+      "analyze": "Değerlendir",
+      "analyzing": "Değerlendiriliyor…",
       "translation": "Çeviri",
       "summary": "Özet",
-      "intent": "Niyet",
+      "intent": "Alıcının niyeti",
       "terms": "Tespit edilen şartlar",
       "none": "—",
       "quantity": "Miktar",
       "incoterm": "Teslim şekli (Incoterm)",
       "delivery_date": "Teslim tarihi",
       "certifications": "Sertifikalar",
-      "noAnalysis": "Yapay zekâ şu an analiz yapamadı; yalnızca güvenlik kontrolleri çalıştı. Yanıtı kendiniz okuyun.",
+      "noAnalysis": "Yapay zekâ şu an yanıtı değerlendiremedi, yalnızca güvenlik kontrolleri yapıldı. Lütfen yanıtı kendiniz okuyun.",
       "intents": {
         "interested": "İlgileniyor",
         "asks_price": "Fiyat soruyor",
@@ -697,16 +697,16 @@
       },
       "flagsTitle": "Dikkat edilmesi gerekenler",
       "flags": {
-        "payment_change": "Ödeme bilgisinin (hesap/IBAN) değiştiği söyleniyor. Bu, ihracat dolandırıcılığında çok görülen bir yöntemdir; telefonla doğrulayın.",
-        "urgency": "Aşırı acele ettiriliyor. Dolandırıcılar düşünmenize zaman bırakmamaya çalışır.",
-        "domain_mismatch": "Yanıttaki e-posta alanı, lead'in kayıtlı e-posta alanından farklı. Kimlik taklidi olabilir.",
-        "upfront_payment": "Peşin veya tam ön ödeme isteniyor. Bu, dolandırıcılıkta sık görülür; akreditif veya kısmi ödeme tercih edin."
+        "payment_change": "Alıcı, ödeme bilgilerinin (hesap veya IBAN) değiştiğini söylüyor. Bu, ihracat dolandırıcılığında sık görülen bir yöntemdir. Bildiğiniz bir numarayı arayarak doğrulayın.",
+        "urgency": "Alıcı sizi aşırı acele ettiriyor. Dolandırıcılar düşünmenize fırsat vermemeye çalışır.",
+        "domain_mismatch": "Yanıt, bu alıcı adayının kayıtlı e-posta alan adından farklı bir adresten geldi. Biri alıcıyı taklit ediyor olabilir.",
+        "upfront_payment": "Alıcı ödemenin tamamını peşin istiyor. Bu, dolandırıcılıkta sık görülür. Akreditif veya kısmi ön ödeme önerin."
       },
-      "suggested": "Önerilen yanıt taslağı hazır; henüz gönderilmedi.",
+      "suggested": "Önerilen yanıt taslağı hazır. Henüz gönderilmedi.",
       "editDraft": "Taslağı düzenle",
-      "toApprovals": "Onay kuyruğuna git",
-      "optOut": "Alıcı iletişim istemiyor — lead 'İletişim kurma' olarak işaretlendi.",
-      "optOutKeyword": "Bu karar, yanıttaki açık bir 'iletişim kurmayın' ifadesinden otomatik alındı."
+      "toApprovals": "Onay bekleyenlere git",
+      "optOut": "Alıcı iletişim istemiyor. Kayıt 'İletişim istemiyor' olarak işaretlendi.",
+      "optOutKeyword": "Bu işaret, yanıttaki açık bir 'bizimle iletişime geçmeyin' ifadesi nedeniyle otomatik olarak konuldu."
     },
     "finder": {
       "open": "Alıcı bul (yapay zekâ)",
@@ -715,8 +715,8 @@
       "country": "Ülke",
       "buyerType": "Alıcı türü",
       "start": "Alıcıları ara",
-      "legalNote": "Ajan yalnızca firmaların kendi sitelerinde herkese açık yayımladığı kurumsal iletişim adreslerini (ör. info@) alır, kişisel e-postaları kaydetmez. Hiçbir mesaj siz onaylamadan gönderilmez.",
-      "unverified": "Doğrulanmadı — iletişime geçmeden önce firmanın sitesine göz atın.",
+      "legalNote": "Arama yalnızca firmaların kendi sitelerinde herkese açık olarak yayımladığı kurumsal iletişim adreslerini (ör. info@) alır. Kişisel e-posta adresleri kaydedilmez. Hiçbir mesaj siz onaylamadan gönderilmez.",
+      "unverified": "Doğrulanmadı. İletişime geçmeden önce firmanın sitesine göz atın.",
       "unavailable": "Web araması şu an kullanılamıyor. Alıcı listenizi CSV ile yükleyebilirsiniz.",
       "noResults": "Bu ülke ve ürün için uygun alıcı bulunamadı. Farklı bir alıcı türü veya ülke deneyin.",
       "noEmail": "E-posta bulunamadı",
@@ -748,7 +748,7 @@
         },
         "qualify": {
           "label": "Alıcılar değerlendiriliyor…",
-          "explain": "Her firmanın ürününüze uyup uymadığı sitedeki kanıta göre kontrol edilir."
+          "explain": "Her firmanın ürününüzle ilgilenip ilgilenmediği, sitesindeki bilgilere göre değerlendirilir."
         }
       }
     },
@@ -757,19 +757,19 @@
       "download": "Sunumu indir (PDF)",
       "product": "Sunulacak ürün",
       "preparing": "Hazırlanıyor…",
-      "fallback": "Sunum metni yapay zekâ olmadan, hazır şablonla hazırlandı; göndermeden önce kontrol edin."
+      "fallback": "Sunum metni yapay zekâ kullanılmadan, hazır şablonla hazırlandı. Göndermeden önce kontrol edin."
     }
   },
   "approvals": {
-    "title": "Onay Bekleyenler",
-    "intro": "Hiçbir mesaj veya teklif siz onaylamadan çıkmaz.",
-    "introMailApp": "Onayladığınızda e-posta uygulamanız açılır; göndermeyi orada siz yaparsınız.",
+    "title": "Onay bekleyenler",
+    "intro": "Hiçbir mesaj veya teklif siz onaylamadan gönderilmez.",
+    "introMailApp": "Onayladığınızda e-posta uygulamanız açılır. Göndermeyi oradan siz yaparsınız.",
     "introDirect": "Onayladığınızda e-posta alıcıya hemen gönderilir. Alıcının cevabı kendi e-posta kutunuza gelir.",
     "empty": "Onay bekleyen bir şey yok.",
     "kind": {
-      "cold": "İlk temas mesajı",
+      "cold": "Tanıtım e-postası",
       "rfq_answer": "Teklif talebi yanıtı",
-      "reply": "Yanıt mesajı",
+      "reply": "Yanıt e-postası",
       "quote": "Teklif"
     },
     "approve": "Onayla ve Gönder",
@@ -779,17 +779,17 @@
     "rejectReason": "Neden reddediyorsunuz?",
     "rejectConfirm": "Reddet",
     "working": "İşleniyor…",
-    "handed": "Mail uygulamasına aktarıldı",
-    "sent": "Gönderildi: {{email}}. Cevap kendi e-posta kutunuza gelecek.",
+    "handed": "E-posta uygulamanıza aktarıldı",
+    "sent": "{{email}} adresine gönderildi. Alıcının cevabı sizin e-posta kutunuza gelecek.",
     "copied": "Panoya kopyalandı",
     "attachPdf": "PDF'i e-postaya ekleyin",
     "quoteSummary": "{{qty}} · {{incoterm}} · toplam {{total}}",
     "createdAt": "Oluşturulma",
     "lang": "Dil",
     "loadError": "Liste yüklenemedi.",
-    "downloadFail": "PDF indirilemedi; teklif sayfasından tekrar deneyin.",
+    "downloadFail": "PDF indirilemedi. Teklif sayfasından tekrar deneyin.",
     "quoteReadOnly": "Teklifi değiştirmek için reddedip yenisini hazırlayın.",
-    "copyFailed": "Kopyalanamadı; metni aşağıdan elle kopyalayın."
+    "copyFailed": "Kopyalanamadı. Metni aşağıdan elle kopyalayın."
   },
   "quotes": {
     "title": "Teklif hazırla",
@@ -802,14 +802,14 @@
     "payment": "Ödeme koşulu",
     "validUntil": "Geçerlilik tarihi",
     "unitWeight": "Birim ağırlık (kg)",
-    "unitWeightHint": "Navlun tahmini için gerekli. Bir adetin (ya da kolinin) ağırlığı.",
+    "unitWeightHint": "Navlun tahmini için gereklidir. Bir adet (veya bir koli) ürünün ağırlığını girin.",
     "calculate": "Hesapla / Kaydet",
     "saving": "Hesaplanıyor…",
     "noProducts": "Önce bir ürün ekleyin.",
-    "belowFloor": "Bu fiyat taban fiyatınızın altında; ajan bunun altında teklif veremez.",
+    "belowFloor": "Bu fiyat taban fiyatınızın altında. Taban fiyatın altında teklif hazırlanamaz.",
     "pdfPreview": "PDF önizleme",
-    "goApprovals": "Onay Bekleyenler'e git",
-    "queueNote": "Teklif taslak olarak Onay Bekleyenler'e eklendi. Siz onaylamadan hiçbir yere gitmez.",
+    "goApprovals": "Onay bekleyenlere git",
+    "queueNote": "Teklif, taslak olarak Onay bekleyenler listesine eklendi. Siz onaylamadan gönderilmez.",
     "saved": "Teklif taslağı kaydedildi.",
     "total": "Toplam",
     "freightIncluded": "Navlun teklife dahil",
@@ -817,40 +817,40 @@
     "sample": "Numune gönderimi",
     "incoterms": {
       "EXW": "Alıcı malı fabrikadan alır, tüm taşıma masrafını öder.",
-      "FCA": "Satıcı malı alıcının taşıyıcısına teslim eder; ihracat işlemleri satıcıdadır.",
+      "FCA": "Satıcı malı alıcının taşıyıcısına teslim eder. İhracat gümrük işlemlerini satıcı yapar.",
       "FOB": "Satıcı malı Türkiye'deki limanda gemiye yükler.",
       "CIF": "Satıcı varış limanına kadar deniz navlununu ve sigortayı öder.",
-      "DAP": "Satıcı malı alıcının adresine teslim eder; ithalat vergilerini alıcı öder."
+      "DAP": "Satıcı malı alıcının adresine teslim eder. İthalat vergilerini alıcı öder."
     },
     "payments": {
       "cash_advance": "Peşin",
-      "advance_30_70": "%30 avans %70 yükleme öncesi",
+      "advance_30_70": "%30 peşin, %70 yüklemeden önce",
       "lc": "Akreditif (L/C)",
       "cad": "Vesaik mukabili"
     },
     "errors": {
       "needs_weight": "Navlun tahmini için birim ağırlığı (kg) girin.",
-      "floor_currency_mismatch": "Para birimi ürünün taban fiyat para biriminden farklı; döviz çevrimi yapılmaz. Ürününüzün para birimini seçin.",
+      "floor_currency_mismatch": "Seçtiğiniz para birimi, ürünün taban fiyatındaki para biriminden farklı. Döviz çevrimi yapılmaz, ürününüzün para birimini seçin.",
       "freight_currency_mismatch": "CIF/DAP navlun tahmini EUR cinsindendir. EUR seçin ya da EXW/FCA/FOB kullanın."
     },
     "docs": {
       "title": "Gönderilen teklifler ve ihracat belgeleri",
-      "hint": "Belgeler alıcının dilinde hazırlanır. Koli sayısı, ölçüler ve son ağırlıkları paketlemeden sonra siz doldurursunuz; gümrük işlemleri için gümrük müşavirinize kontrol ettirin.",
+      "hint": "Belgeler alıcının dilinde hazırlanır. Koli sayısını, ölçüleri ve kesin ağırlıkları paketlemeden sonra siz doldurursunuz. Gümrük işlemlerinden önce belgeleri gümrük müşavirinize kontrol ettirin.",
       "proforma": "Proforma fatura",
       "packing": "Çeki listesi (packing list)",
       "quote": "{{date}} tarihli teklif · {{total}}"
     }
   },
   "pipeline": {
-    "title": "Süreç",
+    "title": "Satış süreci",
     "stats": {
-      "leads": "Alıcı",
-      "messages_sent": "Aktarılan mesaj",
+      "leads": "Alıcı adayı",
+      "messages_sent": "Gönderilen mesaj",
       "replies": "Gelen yanıt",
-      "quotes_sent": "Giden teklif",
-      "won": "Kazanılan"
+      "quotes_sent": "Gönderilen teklif",
+      "won": "Gerçekleşen satış"
     },
-    "statsNote": "Gerçek kayıtlardan sayılır.",
+    "statsNote": "Sayılar kayıtlarınızdan hesaplanır.",
     "col": {
       "new": "Yeni",
       "draft_ready": "Taslak hazır",
@@ -859,9 +859,9 @@
       "quoted": "Teklif verildi",
       "won": "Kazanıldı",
       "lost": "Kaybedildi",
-      "do_not_contact": "İletişim kurma"
+      "do_not_contact": "İletişim istemiyor"
     },
-    "empty": "Boş",
+    "empty": "Kayıt yok",
     "loadError": "Süreç yüklenemedi."
   },
   "admin": {
@@ -973,9 +973,9 @@
     "hint": "En fazla {{max}} fotoğraf. jpg, png veya webp, 8 MB'a kadar.",
     "logoHint": "Tek bir logo görseli (isteğe bağlı). jpg, png veya webp, 8 MB'a kadar.",
     "alt": "Fotoğraf {{n}}",
-    "moveUp": "Fotoğraf {{n}} öne al",
-    "moveDown": "Fotoğraf {{n}} arkaya al",
-    "remove": "Fotoğraf {{n}} sil"
+    "moveUp": "{{n}}. fotoğrafı öne al",
+    "moveDown": "{{n}}. fotoğrafı arkaya al",
+    "remove": "{{n}}. fotoğrafı sil"
   },
   "adminKb": {
     "title": "Bilgi bankası",
@@ -1056,7 +1056,7 @@
     },
     "panel": "Lojistik tahmini",
     "estimatedTag": "tahmini",
-    "sampleNote": "ÖRNEK – gerçek forwarder teklifiyle değiştirin",
+    "sampleNote": "ÖRNEK: gerçek bir nakliyeci teklifiyle değiştirin",
     "formula": "Hesap",
     "mode": {
       "ltl": "Parsiyel",
@@ -1084,7 +1084,7 @@
       "labelling": "Etiketleme",
       "courier_booking": "Kurye rezervasyonu"
     },
-    "note": "Bu bir görev kaydıdır; numuneyi siz gönderirsiniz.",
+    "note": "Bu yalnızca bir hatırlatma kaydıdır. Numuneyi siz gönderirsiniz.",
     "close": "Kapat"
   },
   "adminRates": {

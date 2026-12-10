@@ -1690,7 +1690,7 @@
     "balance": "Credits available",
     "split": "This month's plan credits: {{plan}} · Extra credits: {{extra}}",
     "unlimited": "Unlimited use",
-    "how": "Every AI action uses credits. Credits are taken only when the action succeeds; if a step fails, you keep them. Monthly plan credits renew at the end of the month; extra credits never expire.",
+    "how": "Every AI action uses credits. Credits are deducted only when the action succeeds. Monthly plan credits expire at the end of the month. Extra credits never expire.",
     "getMore": "Get credits",
     "getMoreIntro": "For now payment is by bank transfer, not by card. Send a request and we will reply by email; your credits are added after payment.",
     "requested": "Request received: {{what}}. We will reply by email.",

@@ -101,3 +101,9 @@ def test_fixed_phrases_kept():
 
 def test_menu_labels_fit():
     assert [(k, v) for k, v in flat(load("tr")).items() if k.split(".")[0] in ("nav", "menu") and len(v) > 24] == []
+
+
+def test_credit_expiry_matches_terms():
+    tr = flat(load("tr"))
+    assert "Aylık plan kredileri ay sonunda sona erer. Ek kredilerin süresi dolmaz." in tr["billing.how"]
+    assert "hiç bitmez" not in tr["billing.how"] and "süresizdir" in tr["terms.sections.4.body"]

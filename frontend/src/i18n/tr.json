@@ -908,14 +908,14 @@
   "account": {
     "title": "Hesabım",
     "exportTitle": "Verilerimi indir",
-    "exportBody": "Hesabınıza ait tüm verileri (firma, ürünler, alıcılar, mesajlar, teklifler…) tek bir JSON dosyası olarak indirin. Şifreniz dosyaya dahil edilmez.",
+    "exportBody": "Hesabınıza ait tüm verileri (firma, ürünler, alıcılar, mesajlar, teklifler ve diğerleri) tek bir JSON dosyası olarak indirin. Şifreniz dosyaya eklenmez.",
     "exportButton": "Verilerimi indir",
     "deleteTitle": "Hesabımı sil",
     "deleteWarning": "Bu işlem geri alınamaz. Silinecekler:",
     "deleteList": {
       "i0": "Hesabınız ve giriş bilgileriniz",
       "i1": "Firma profiliniz, ürünleriniz ve yüklediğiniz fotoğraflar",
-      "i2": "Vitrin, mevzuat raporları ve PDF dosyaları",
+      "i2": "Vitrin, uyum raporları ve PDF dosyaları",
       "i3": "Alıcılar, mesajlar, teklifler, görevler ve bildirimler"
     },
     "confirmLabel": "Onay kelimesi",
@@ -1258,12 +1258,12 @@
     }
   },
   "cash": {
-    "title": "Nakit Planı",
-    "intro": "Gelecek üç ayda ne kadar para girecek, ne kadar çıkacak ve nakit ne zaman yetmeyecek? Sizin girdiğiniz kayıtlardan hesaplanır.",
+    "title": "Nakit planı",
+    "intro": "Önümüzdeki üç ayda ne kadar para girecek, ne kadar çıkacak, nakit ne zaman yetmeyecek? Hesap, girdiğiniz kayıtlardan yapılır.",
     "add": "+ Ekle",
     "import": {
       "title": "Excel / CSV'den içe aktar",
-      "intro": "Muhasebecinizin verdiği alacak veya borç listesini yükleyin. Başlıklar otomatik eşleştirilir, kaydetmeden önce kontrol edebilirsiniz.",
+      "intro": "Mali müşavirinizden aldığınız alacak veya borç listesini yükleyin. Sütun başlıkları otomatik eşleştirilir, kaydetmeden önce kontrol edebilirsiniz.",
       "file": "Dosya (CSV veya Excel, en fazla 2 MB)",
       "kind": "Bu dosyada ne var?",
       "currency": "Dosyada para birimi sütunu yoksa kullanılacak para birimi",
@@ -1281,8 +1281,8 @@
         "invoice_no": "Fatura no",
         "description": "Açıklama"
       },
-      "result": "{{imported}} kayıt eklendi, {{skipped}} kayıt zaten vardı (atlandı).",
-      "resultZero": "{{n}} satır tutarı 0 olduğu için atlandı (ödenmiş sayıldı).",
+      "result": "{{imported}} kayıt eklendi. {{skipped}} kayıt zaten olduğu için atlandı.",
+      "resultZero": "Tutarı 0 olan {{n}} satır, ödenmiş sayılarak atlandı.",
       "errorsTitle": "Hiçbir kayıt eklenmedi. Şu satırları düzeltip dosyayı yeniden yükleyin:",
       "row": "Satır {{row}}"
     },
@@ -1291,7 +1291,7 @@
     "cashOnHandNone": "Kasadaki parayı girerseniz ay sonu bakiye tahmini de gösterilir.",
     "enterCash": "Kasadaki parayı gir",
     "update": "güncelle",
-    "stale": "Kasadaki parayı güncelleyin: son giriş 30 günden eski, bakiye tahmini yanıltıcı olabilir.",
+    "stale": "Kasadaki parayı güncelleyin. Son giriş 30 günden eski olduğu için bakiye tahmini yanıltıcı olabilir.",
     "estimated": "tahmini",
     "remainingMonth": "kalan",
     "in": "Giriş",
@@ -1308,26 +1308,26 @@
     "dueSoonLine": "{{count}} kalem · {{amount}}",
     "dueSoonNone": "Önümüzdeki 14 günde ödeme yok.",
     "possible": "Olası (sayılmadı)",
-    "possibleLine": "{{deals}} kazanılan anlaşma, {{quotes}} geçerli teklif",
+    "possibleLine": "{{deals}} gerçekleşen satış, {{quotes}} geçerli teklif",
     "possibleNone": "Şu an olası tutar yok.",
-    "possibleHint": "Henüz alacak kaydı olmayan tutarlar; tahmine eklenmez. Alıcı sayfasındaki «Alacak oluştur» ile kayda geçirebilirsiniz.",
-    "possibleDeal": "Kazanılan anlaşma",
+    "possibleHint": "Bu tutarların henüz alacak kaydı yok, bu yüzden tahmine eklenmez. Alıcı sayfasındaki «Alacak oluştur» düğmesiyle kayda geçirebilirsiniz.",
+    "possibleDeal": "Gerçekleşen satış",
     "possibleQuote": "Geçerli teklif",
     "validUntil": "geçerlilik: {{date}}",
     "rate": "Kur: TCMB {{date}} · 1 EUR = {{eur}} · 1 USD = {{usd}} (tahmini çevrim)",
     "rateHint": "Alacaklar alış, borçlar satış kuruyla çevrilir.",
-    "noRate": "Kur alınamadı: yalnızca para birimi bazında tutarlar gösteriliyor, TL karşılığı yok.",
+    "noRate": "Kur alınamadı. Tutarlar yalnızca kendi para birimlerinde gösteriliyor, TL karşılığı yok.",
     "howTitle": "Nasıl hesaplandı?",
     "how": {
-      "r1": "Önümüzdeki üç takvim ayı gösterilir: bu ayın kalanı, gelecek ay ve ondan sonraki ay. Hesap yapay zekâ değil, sizin girdiğiniz kayıtlarla yapılan düz toplamadır.",
-      "r2": "Giriş: vadesi o ay içinde olan açık alacakların kalan tutarı. Vadesi geçmiş alacaklar gelir sayılmaz; «Tahsil edilecek» satırında ayrıca gösterilir.",
-      "r3": "Çıkış: vadesi o ay içinde olan açık borçların kalan tutarı ile o aya düşen sabit giderler. Vadesi geçmiş borçlar hâlâ ödenecek olduğu için bu ayın çıkışına eklenir.",
-      "r4": "Bakiye: kasadaki para, o tarihten sonra kaydedilen ödemeler ve her ayın net tutarı ile hesaplanır. Kasadaki parayı girmezseniz bakiye gösterilmez.",
-      "r5": "TL karşılığı, TCMB günlük kuruyla yapılan tahmini bir çevrimdir. Kur bulunamazsa her para birimi kendi başına gösterilir.",
-      "r6": "Olası tutarlar (kazanılan anlaşmalar ve geçerli teklifler) hiçbir toplama dahil edilmez.",
+      "r1": "Önümüzdeki üç takvim ayı gösterilir: bu ayın kalanı, gelecek ay ve ondan sonraki ay. Hesabı yapay zekâ yapmaz. Girdiğiniz kayıtların basit toplamıdır.",
+      "r2": "Giriş: Vadesi o ay içinde olan açık alacakların kalan tutarıdır. Vadesi geçmiş alacaklar gelir sayılmaz, «Tahsil edilecek» satırında ayrıca gösterilir.",
+      "r3": "Çıkış: Vadesi o ay içinde olan açık borçların kalan tutarı ve o aya düşen sabit giderlerdir. Vadesi geçmiş borçlar hâlâ ödenecek olduğu için bu ayın çıkışına eklenir.",
+      "r4": "Bakiye: Kasadaki para, o tarihten sonra kaydedilen ödemeler ve her ayın net tutarıyla hesaplanır. Kasadaki parayı girmezseniz bakiye gösterilmez.",
+      "r5": "TL karşılığı, TCMB'nin günlük kuruyla yapılan tahmini bir çevrimdir. Kur bulunamazsa her para birimi ayrı gösterilir.",
+      "r6": "Olası tutarlar (gerçekleşen satışlar ve geçerli teklifler) hiçbir toplama eklenmez.",
       "r7": "Nakit açığı uyarısı yalnızca gösterilen üç ayı kapsar."
     },
-    "notInvoice": "Bu kayıtlar planlama içindir, resmi fatura değildir. e-Fatura / e-Arşiv işlemleri mali müşavirinizde kalır.",
+    "notInvoice": "Bu kayıtlar planlama içindir, resmî fatura değildir. e-Fatura ve e-Arşiv işlemleri mali müşavirinizde kalır.",
     "tabs": {
       "receivable": "Alacaklar",
       "payable": "Borçlar",
@@ -1384,7 +1384,7 @@
       "category": "Borç türü",
       "save": "Kaydet",
       "errAmount": "Geçerli bir tutar girin (sıfırdan büyük).",
-      "errRequired": "Bu alan zorunlu."
+      "errRequired": "Bu alan zorunludur."
     },
     "pay": {
       "title": "Ödeme kaydet",
@@ -1433,9 +1433,9 @@
       "create": "Alacak oluştur",
       "created": "Alacak oluşturuldu",
       "view": "Nakit planında gör",
-      "dealTitle": "Anlaşmadan alacak oluştur",
+      "dealTitle": "Satıştan alacak oluştur",
       "quoteTitle": "Tekliften alacak oluştur",
-      "hint": "Alıcının ödeme yapacağı tarihi girin. Bu işlem alıcının teklifi kabul ettiği anlamına gelir; kayıt nakit planına eklenir.",
+      "hint": "Alıcının ödeme yapacağı tarihi girin. Bu işlem, alıcının teklifi kabul ettiği anlamına gelir ve kayıt nakit planına eklenir.",
       "dueDate": "Vade tarihi",
       "advance": "Peşinat %30",
       "balance": "Bakiye %70",
@@ -1478,7 +1478,7 @@
     "pendingCount": "{{count}} bekliyor",
     "commandCenterLink": "İşletmem sayfasına git",
     "billing": "Plan ve krediler",
-    "ads": "Reklam Stüdyosu"
+    "ads": "Reklam stüdyosu"
   },
   "landing": {
     "title": "KOBİ-GPT | Ürününüzü dünyaya satın",
@@ -1690,10 +1690,10 @@
     "balance": "Kullanılabilir krediniz",
     "split": "Bu ayın plan kredisi: {{plan}} · Ek kredi: {{extra}}",
     "unlimited": "Sınırsız kullanım",
-    "how": "Her yapay zekâ işlemi kredi kullanır. Kredi yalnızca işlem başarılı olursa düşer; bir adım başarısız olursa krediniz gitmez. Aylık plan kredileri ay sonunda yenilenir, ek krediler hiç bitmez.",
+    "how": "Her yapay zekâ işlemi kredi kullanır. Kredi yalnızca işlem başarılı olursa düşer. Aylık plan kredileri ay sonunda sona erer. Ek kredilerin süresi dolmaz.",
     "getMore": "Kredi alın",
-    "getMoreIntro": "Şimdilik ödeme kartla değil, havale/EFT ile yapılıyor. İsteğinizi gönderin, size e-postayla dönelim; ödeme sonrası krediniz hesabınıza eklenir.",
-    "requested": "İsteğiniz alındı: {{what}}. Size e-postayla döneceğiz.",
+    "getMoreIntro": "Şimdilik ödemeyi kartla değil, havale veya EFT ile alıyoruz. İsteğinizi gönderin, size e-postayla dönelim. Ödemeniz ulaşınca kredi hesabınıza eklenir.",
+    "requested": "İsteğiniz alındı ({{what}}). Size e-postayla döneceğiz.",
     "ask": "İste",
     "sending": "Gönderiliyor…",
     "monthlyCredits": "Ayda {{n}} kredi",
@@ -1729,8 +1729,8 @@
       "gtip": "GTİP önerisi",
       "compliance_report": "Uyum raporu",
       "lead_search": "Alıcı arama",
-      "outreach_draft": "Alıcıya mesaj taslağı",
-      "reply_analysis": "Alıcı cevabını inceleme",
+      "outreach_draft": "Tanıtım e-postası taslağı",
+      "reply_analysis": "Alıcının yanıtını değerlendirme",
       "lead_pitch": "Alıcıya özel tanıtım",
       "business_pulse": "Haftalık iş özeti",
       "profile_draft": "İşletme profili taslağı",
@@ -1846,8 +1846,8 @@
     ]
   },
   "ads": {
-    "title": "Reklam Stüdyosu",
-    "intro": "Ürününüz için alıcının dilinde reklam metinleri hazırlanır; görsel sizin ürün fotoğrafınızdan çizilir. Metni düzenleyin, görseli indirin ve LinkedIn, Instagram, Facebook veya Google'da kendiniz yayınlayın.",
+    "title": "Reklam stüdyosu",
+    "intro": "Ürününüz için alıcının dilinde reklam metinleri hazırlanır, görsel sizin ürün fotoğrafınızdan oluşturulur. Metni düzenleyin, görseli indirin ve LinkedIn, Instagram, Facebook veya Google'da kendiniz yayınlayın.",
     "product": "Ürün",
     "country": "Hedef ülke",
     "prepare": "Reklam hazırla",
@@ -1867,9 +1867,9 @@
     },
     "preview": "Seçenek {{n}} reklam görseli",
     "download": "İndir (PNG)",
-    "youPost": "Reklamı siz yayınlarsınız; KOBİ-GPT hiçbir yerde sizin adınıza paylaşım yapmaz.",
-    "template": "Yapay zekâ şu an yanıt vermedi; hazır şablondan bir seçenek hazırlandı. Krediniz düşmedi.",
-    "audience": "Kime gösterin",
+    "youPost": "Reklamı siz yayınlarsınız. KOBİ-GPT hiçbir yerde sizin adınıza paylaşım yapmaz.",
+    "template": "Yapay zekâ şu an yanıt vermediği için hazır şablondan bir seçenek hazırlandı. Krediniz düşmedi.",
+    "audience": "Kimlere gösterilmeli",
     "earlier": "Önceki reklamlar",
     "ctas": {
       "quote": "Teklif isteyin",
@@ -1884,18 +1884,18 @@
       },
       "copy": {
         "label": "Reklam metinleri yazılıyor",
-        "explain": "Alıcının dilinde 3 seçenek yazılır; bilgilerinizde olmayan sayılar silinir."
+        "explain": "Alıcının dilinde 3 seçenek yazılır. Bilgilerinizde olmayan sayılar çıkarılır."
       }
     }
   },
   "finance": {
-    "title": "Finans Danışmanı",
+    "title": "Finans danışmanı",
     "review": "Durumumu incele",
-    "intro": "Nakit planınız ve ürün maliyetleriniz incelenir; her bulgu sade bir dille açıklanır ve bir sonraki adım önerilir. Sayılar hesaplanır, yapay zekâ yalnızca açıklar.",
+    "intro": "Nakit planınız ve ürün maliyetleriniz incelenir. Her bulgu sade bir dille açıklanır ve bir sonraki adım önerilir. Sayıları sistem hesaplar, yapay zekâ yalnızca açıklar.",
     "empty": "Önce nakit planına alacak ve borç ekleyin.",
     "from": "{{date}} tarihli inceleme",
-    "template": "Yapay zekâ şu an yanıt vermedi; açıklamalar hazır şablondan yazıldı. Krediniz düşmedi.",
-    "askAccountant": "Muhasebecinize sorun",
+    "template": "Yapay zekâ şu an yanıt vermediği için açıklamalar hazır şablonla yazıldı. Krediniz düşmedi.",
+    "askAccountant": "Mali müşavirinize sorun",
     "footer": "Bu bir yatırım tavsiyesi değildir. Vergi, kredi ve finansman kararları için mali müşavirinize danışın.",
     "severity": {
       "high": "Acil",
@@ -1928,23 +1928,23 @@
       },
       "advice": {
         "label": "Bulgular açıklanıyor",
-        "explain": "Her bulgu sade bir dille açıklanır; bulguda olmayan sayılar silinir."
+        "explain": "Her bulgu sade bir dille açıklanır. Bulguda olmayan sayılar çıkarılır."
       }
     },
     "allClear": "Şu an dikkat gerektiren bir bulgu yok.",
-    "stale": "Bu inceleme bir haftadan eski; güncel durum için yeniden inceleyin."
+    "stale": "Bu inceleme bir haftadan eski. Güncel durumu görmek için yeniden inceleyin."
   },
   "contracts": {
     "title": "Sözleşmeler",
-    "intro": "Bu alıcıyla gizlilik veya satış sözleşmesi taslağı hazırlayın. Metin sabit şablondan gelir; alanlar kayıtlarınızdan dolar.",
+    "intro": "Bu alıcıyla gizlilik veya satış sözleşmesi taslağı hazırlayın. Metin sabit bir şablondan gelir, alanlar kayıtlarınızdan doldurulur.",
     "none": "Henüz sözleşme yok.",
     "prepareNda": "Gizlilik sözleşmesi hazırla",
     "prepareSales": "Satış sözleşmesi hazırla",
     "noQuote": "Satış sözleşmesi için önce onaylanıp gönderilmiş bir teklif gerekir.",
     "quote": "Teklif",
     "notes": "Notlarınız (isteğe bağlı)",
-    "notesHint": "Özel şartlarınızı yazın, biz uygun alanlara yerleştirelim — ör. %30 peşin, 6 haftada teslim, FOB Mersin",
-    "notesCost": "Not yazarsanız yapay zekâ okur ve 2 kredi düşer; notsuz hazırlık ücretsizdir.",
+    "notesHint": "Özel şartlarınızı yazın, uygun alanlara biz yerleştirelim. Örnek: %30 peşin, 6 haftada teslim, FOB Mersin",
+    "notesCost": "Not yazarsanız yapay zekâ notunuzu okur ve 2 kredi düşer. Notsuz hazırlık ücretsizdir.",
     "prepare": "Hazırla",
     "cancel": "Vazgeç",
     "kinds": {
@@ -1953,7 +1953,7 @@
     },
     "status": {
       "draft": "Taslak",
-      "final": "Son hali"
+      "final": "Son hâli"
     },
     "steps": {
       "fields": {
@@ -1962,7 +1962,7 @@
       },
       "terms": {
         "label": "Notlarınız okunuyor",
-        "explain": "Yapay zekâ yalnızca notlarınızdaki şartları listeden seçer; notlarda olmayan sayılar silinir."
+        "explain": "Yapay zekâ yalnızca notlarınızdaki şartları listeden seçer. Notlarda olmayan sayılar çıkarılır."
       },
       "checks": {
         "label": "Kontroller yapılıyor",
@@ -1974,13 +1974,13 @@
     "saved": "Kaydedildi.",
     "pdfDraft": "PDF indir (taslak)",
     "pdf": "PDF indir",
-    "pdfHint": "Kontrollerin hepsi geçince ve değişiklikleri kaydedince PDF indirilebilir.",
-    "final": "Son hali olarak işaretle",
-    "finalConfirm": "Son hali verilen belge bir daha değiştirilemez.",
-    "finalYes": "Evet, son hali yap",
-    "finalDone": "Bu belgenin son hali verildi; değiştirilemez.",
+    "pdfHint": "Tüm kontroller geçtiğinde ve değişiklikleri kaydettiğinizde PDF indirilebilir.",
+    "final": "Son hâli olarak işaretle",
+    "finalConfirm": "Son hâli verilen belge bir daha değiştirilemez.",
+    "finalYes": "Evet, son hâlini ver",
+    "finalDone": "Bu belgenin son hâli verildi, artık değiştirilemez.",
     "unreviewed": "Şablon henüz hukukçu tarafından onaylanmadı.",
-    "fixedLine": "KOBİ-GPT sözleşme metnini sabit şablondan alır; yapay zekâ yalnızca notlarınızı alanlara yerleştirir. İmzalamadan önce bir hukukçuya gösterin.",
+    "fixedLine": "KOBİ-GPT sözleşme metnini sabit bir şablondan alır. Yapay zekâ yalnızca notlarınızı alanlara yerleştirir. İmzalamadan önce bir hukukçuya gösterin.",
     "checksTitle": "Kontroller",
     "fieldsTitle": "Alanlar",
     "notesRead": "Okunan notlarınız",
@@ -2076,7 +2076,7 @@
     },
     "admin": {
       "title": "Sözleşme şablonları",
-      "intro": "Bir hukukçu şablonu okuyup onayladığında işaretleyin. Onaysız şablonla hazırlanan her PDF'te uyarı yazar.",
+      "intro": "Bir hukukçu şablonu okuyup onayladığında işaretleyin. Onaysız şablonla hazırlanan her PDF'te bir uyarı yer alır.",
       "reviewed": "Onaylı",
       "unreviewed": "Onaysız",
       "note": "Not",

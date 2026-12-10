@@ -21,8 +21,8 @@ test('the producer prepares ads, edits one and switches the image format', async
   await page.route('**/api/ads/a1/image**', (route) => route.fulfill({ body: PNG, contentType: 'image/png' }))
 
   await page.goto('/')
-  await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: 'Reklam Stüdyosu' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Reklam Stüdyosu' })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: 'Reklam stüdyosu' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Reklam stüdyosu' })).toBeVisible()
   await page.getByRole('button', { name: 'Reklam hazırla' }).click()
   const cards = page.getByRole('article')
   await expect(cards).toHaveCount(3)

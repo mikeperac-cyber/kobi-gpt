@@ -27,7 +27,7 @@ test('a producer sees their credits, prices and history, and can request a plan'
   await expect(page.getByRole('row', { name: /Vitrin oluşturma.*10 kredi/ })).toBeVisible()
   await expect(page.getByText('Hoş geldin kredisi')).toBeVisible()
   await page.getByRole('listitem').filter({ hasText: 'Başlangıç planı' }).getByRole('button', { name: 'İste' }).click()
-  await expect(page.getByText('İsteğiniz alındı: Başlangıç planı.', { exact: false })).toBeVisible()
+  await expect(page.getByText('İsteğiniz alındı (Başlangıç planı).', { exact: false })).toBeVisible()
   expect(asked).toBe('start')
 })
 

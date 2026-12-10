@@ -198,3 +198,30 @@ async def test_no_fetch_when_email_and_phone_present(db, fake_llm, monkeypatch):
     fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
     await discover(job_id, company, product, BODY, "tr")
     assert seen == []
+
+
+def test_fit_orders_verified_candidates():
+    results = [R(f"{n}.de", "Import von Nüssen") for n in ("two", "five", "four")]
+    judged = {r["url"]: J(r["url"], fit=f) for r, f in zip(results, (2, 5, 4))}
+    out = build_candidates(results, judged, "de")
+    assert [c["fit"] for c in out] == [5, 4, 2]
+
+
+def test_unverified_has_no_fit():
+    r = R("a.de", "nothing here")
+    assert build_candidates([r], {r["url"]: J(r["url"], fit=5)}, "de")[0]["fit"] is None
+
+
+async def test_judge_sees_6000_chars(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    patch_search(monkeypatch, [R("a.de", "a" * 5999 + "Z" + "Q" * 2000)])
+    fake_llm.responses = [json.dumps({"queries": ["q"]}), json.dumps({"candidates": []})]
+    await discover(job_id, company, product, BODY, "tr")
+    judge = fake_llm.prompts[1]
+    assert "Z" in judge and "Q" not in judge
+
+
+def test_fit_out_of_range_rejected():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        J("https://a.de/", fit=6)

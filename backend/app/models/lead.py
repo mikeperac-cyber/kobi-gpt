@@ -72,6 +72,7 @@ class Judged(BaseModel):
     buyer_type: Literal[*BUYER_TYPES, "manufacturer", "other"]  # type: ignore[valid-type]
     fit_reason: str = Field(max_length=300)
     evidence: str = Field(max_length=300)
+    fit: int = Field(default=3, ge=1, le=5)  # AI estimate from the page, shown as "tahmini"
 
 
 class QualifyOut(BaseModel):

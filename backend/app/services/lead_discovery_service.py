@@ -14,6 +14,7 @@ STEPS = ["queries", "search", "read_sites", "qualify"]
 CONTACT_PATHS = ("/contact", "/kontakt", "/impressum", "/contact-us")
 MAX_CANDIDATES = 12
 TEXT_CAP = 12000
+JUDGE_CAP = 6000  # characters of each page the judge reads
 
 
 def fallback_queries(product: dict, sector: str | None, country_name: str, buyer_type: str) -> list[str]:
@@ -48,10 +49,11 @@ def build_candidates(results: list[dict], judged: dict[str, Judged], country: st
             "company_name": j.company_name if ok else r["title"][:200],
             "website": f"https://{r['domain']}", "domain": r["domain"], "source_url": r["url"],
             "country": country.upper(), "buyer_type": j.buyer_type if ok else None,
-            "fit_reason": j.fit_reason if ok else "", "evidence": j.evidence if ok else "", "verified": ok,
+            "fit_reason": j.fit_reason if ok else "", "evidence": j.evidence if ok else "", "verified": ok, "fit": j.fit if ok else None,
             "email": next(iter(ls.role_emails(r["text"], r["domain"])), ""),
             "phone": next(iter(ls.company_phones(r["text"])), ""), "lead_id": None})
-    out.sort(key=lambda c: (c["verified"], bool(c["email"])), reverse=True)  # stable: search order otherwise
+    out.sort(key=lambda c: (c["verified"], c["fit"] or 0, bool(c["email"]), bool(c["phone"])),
+             reverse=True)  # stable: search order otherwise
     return out[:MAX_CANDIDATES]
 
 
@@ -113,7 +115,7 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
     results, _ = await agent_steps.run_ai_step(job_id, "read_sites", company, rcall, lambda: results)
 
     async def jcall(t):
-        pages = [{"url": r["url"], "title": r["title"], "text": r["text"][:3000]} for r in results]
+        pages = [{"url": r["url"], "title": r["title"], "text": r["text"][:JUDGE_CAP]} for r in results]
         return await generate_json(
             "lead_qualify", {"product": pfields, "buyer_type": body.buyer_type, "ui_language": ui, "pages": pages},
             QualifyOut, run_type="lead_qualify", company_id=cid, timeout=t)

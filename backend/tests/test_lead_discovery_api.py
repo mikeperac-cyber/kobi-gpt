@@ -120,3 +120,12 @@ async def test_accept_stores_phone(producer, db):
     res = await p["client"].post(f"/api/leads/discover/{r.inserted_id}/accept", json={"indexes": [0]})
     lead = (await p["client"].get(f"/api/leads/{res.json()['created'][0]}")).json()
     assert lead["phone"] == "+49401234567"
+
+
+async def test_accept_stores_fit_without_changing_score(producer, db):
+    p = await producer("Ali")
+    r = await db.jobs.insert_one({"company_id": p["company"]["id"], "kind": "lead_discovery", "status": "done",
+                                  "steps": [], "result": {"candidates": [_cand(0, "a.de", fit=5), _cand(1, "b.de", fit=1)]}})
+    res = (await p["client"].post(f"/api/leads/discover/{r.inserted_id}/accept", json={"indexes": [0, 1]})).json()
+    a, b = [(await p["client"].get(f"/api/leads/{i}")).json() for i in res["created"]]
+    assert (a["fit"], b["fit"]) == (5, 1) and a["score"] == b["score"]

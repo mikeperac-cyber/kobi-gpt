@@ -9,6 +9,7 @@ Rules:
 - `evidence` must be an exact quote copied from that page's text; never output emails, phone numbers or URLs other than the given `url`.
 - If a page does not clearly show the company buys or sells this kind of product, set is_buyer to false and evidence to an empty string.
 - `url` must be copied unchanged from the page list.
+- `fit`: 5 = the page clearly says they import or sell this exact kind of product; 3 = related products; 1 = barely related. Judge only from the page text.
 
 product: $product
 wanted buyer_type: $buyer_type
@@ -16,4 +17,4 @@ ui_language: $ui_language
 pages (url, title, text): $pages
 
 Return ONLY JSON matching exactly this schema, with no markdown and no commentary:
-{"candidates": [{"url": "string", "company_name": "string (max 200)", "is_buyer": true, "buyer_type": "importer|distributor|wholesaler|retailer|manufacturer|other", "fit_reason": "string (max 300)", "evidence": "string (max 300)"}]}
+{"candidates": [{"url": "string", "company_name": "string (max 200)", "is_buyer": true, "buyer_type": "importer|distributor|wholesaler|retailer|manufacturer|other", "fit_reason": "string (max 300)", "evidence": "string (max 300)", "fit": 3}]}

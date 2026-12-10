@@ -139,15 +139,15 @@ _TEMPLATES = {  # (tr, en); {amount} etc. are filled from the finding's numbers
                      "Hangi ödemenin tarihini konuşabileceğinize bakın.",
                      "In the next two weeks your payments (estimated {out} TRY) exceed expected collections (estimated {inn} TRY) by {gap} TRY. "
                      "See which payment date you can renegotiate."),
-    "fx_mismatch": ("Açık alacaklarınızın %{fp} kadarı döviz, önümüzdeki giderlerinizin %{tp} kadarı TL. Kur değişince elinize geçen TL de değişir; "
-                    "bunu muhasebecinizle konuşun.",
+    "fx_mismatch": ("Açık alacaklarınızın %{fp} kadarı döviz, önümüzdeki giderlerinizin %{tp} kadarı TL. Kur değiştikçe elinize geçen TL tutarı da değişir. "
+                    "Bunu mali müşavirinizle konuşun.",
                     "{fp}% of your open receivables are in foreign currency while {tp}% of your coming costs are in TRY. "
                     "Exchange-rate moves change what you receive in TRY; discuss this with your accountant."),
     "concentration": ("Açık alacaklarınızın %{share} kadarı tek müşteriden: {who}. Yeni alıcılar bulmak bu riski azaltır.",
                       "{share}% of your open receivables come from one customer: {who}. Finding new buyers lowers this risk."),
     "low_margin": ("{count} ürünün kâr marjı düşük. Fiyatını veya maliyetini gözden geçirin.",
                    "{count} products have a low margin. Review their price or cost."),
-    "missing_cost": ("{count} ürünün birim maliyeti girilmemiş; kârınızı görebilmek için maliyetleri ekleyin.",
+    "missing_cost": ("{count} ürünün birim maliyeti girilmemiş. Kârınızı görmek için maliyetleri ekleyin.",
                      "{count} products have no unit cost; add the costs so you can see your profit."),
     "stale_snapshot": ("Kasa ve banka bakiyeniz uzun süredir güncellenmedi. Tahminlerin doğru olması için bugünkü bakiyeyi girin.",
                        "Your cash and bank balance has not been updated for a while. Enter today's balance so the estimates stay right."),

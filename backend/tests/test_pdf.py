@@ -34,7 +34,7 @@ async def test_readiness_pdf_turkish_glyphs(producer, kb, fake_llm, db):
     assert 'filename="ihracat-hazirlik-raporu.pdf"' in r.headers["content-disposition"]
     for s in ("Türkiye tarafı", "ğ", "ş", "İ", "ı", "İhracat Hazırlık Raporu", "Bozkurt Gıda",
               "Kesin GTİP (12 hane) için gümrük müşavirinize danışın.", "Demo verisi",
-              "Bu rapor bilgilendirme amaçlıdır; resmi mevzuat ve gümrük müşaviri görüşü esastır."):
+              "Bu rapor bilgilendirme amaçlıdır. Esas olan resmî mevzuat ve gümrük müşavirinizin görüşüdür."):
         assert s in t, s
     flat = t.replace("\n", "").replace(" ", "")
     for i in rep["checklist"]:

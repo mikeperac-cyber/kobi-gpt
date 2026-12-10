@@ -51,7 +51,7 @@ def fallback_profile(company: dict, products: list[dict], country_code: str, ui_
     props = [f"{c} sertifikalı üretim" if tr else f"{c} certified production" for c in company.get("certifications") or []]
     if company.get("founded_year"):
         y = company["founded_year"]
-        props.append(f"{y}'ten beri üretim" if tr else f"Producing since {y}")
+        props.append(f"{y} yılından beri üretim" if tr else f"Producing since {y}")
     return {"brand_voice": "Samimi, güvenilir ve net bir dil." if tr else "A warm, reliable and clear tone.",
             "icp": [{"name": f"{country_code} ithalatçıları" if tr else f"{country_code} importers",
                      "countries": [country_code], "buyer_type": "importer", "needs": ""}],
@@ -107,16 +107,16 @@ def fallback_pulse(metrics: dict, ui_language: str) -> PulseOut:
         ("pending_approvals", metrics["pending_approvals"] > 0,
          f"{metrics['pending_approvals']} taslak onayınızı bekliyor", f"{metrics['pending_approvals']} drafts await your approval"),
         ("new_leads_7d", metrics["new_leads_7d"] > 0,
-         f"Bu hafta {metrics['new_leads_7d']} yeni müşteri adayı eklendi", f"{metrics['new_leads_7d']} new leads this week"),
+         f"Bu hafta {metrics['new_leads_7d']} yeni alıcı adayı eklendi", f"{metrics['new_leads_7d']} new leads this week"),
         ("won_7d", metrics["won_7d"] > 0,
-         f"Bu hafta {metrics['won_7d']} anlaşma kazanıldı", f"{metrics['won_7d']} deals won this week"),
+         f"Bu hafta {metrics['won_7d']} satış gerçekleşti", f"{metrics['won_7d']} deals won this week"),
         ("products_missing_cost", metrics["products_missing_cost"] > 0,
          f"{metrics['products_missing_cost']} ürünün birim maliyeti girilmemiş", f"{metrics['products_missing_cost']} products have no unit cost"),
     ] if c]
     acts = [(a, tr_t, en_t) for a, c, tr_t, en_t in [
         ("/approvals", metrics["pending_approvals"] > 0, "Bekleyen taslakları gözden geçirin", "Review the pending drafts"),
         ("/products", metrics["products_missing_cost"] > 0, "Ürün maliyetlerini girin", "Enter your product costs"),
-        ("/leads", metrics["stage_lead"] == 0, "Yeni müşteri adayı bulun", "Find new leads"),
+        ("/leads", metrics["stage_lead"] == 0, "Yeni alıcı adayı bulun", "Find new leads"),
     ] if c]
     return PulseOut(headline="Haftalık işletme özetiniz hazır" if tr else "Your weekly business summary is ready",
                     highlights=[{"metric": m, "text": t if tr else e} for m, _, t, e in hl],

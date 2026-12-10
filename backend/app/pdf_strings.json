@@ -17,21 +17,21 @@
     "ai": "Yapay zekâ açıklaması",
     "source": "Kaynak",
     "verified": "Son doğrulama: {d}",
-    "unverified": "Demo verisi – doğrulanmadı",
+    "unverified": "Demo verisi, doğrulanmadı",
     "done": "[x] Tamamlandı",
     "todo": "[ ] Yapılacak",
     "incentives": "Devlet destekleri",
     "why": "Neden uygun?",
-    "score": "Hazırlık skoru (tahmini)",
-    "formula": "Ağırlıklar: zorunlu 3, koşullu 2, önerilen 1 — tamamlanan maddelerin ağırlığı / uygulanan maddelerin ağırlığı. Tahmini bir göstergedir.",
+    "score": "Hazırlık puanı (tahmini)",
+    "formula": "Zorunlu maddeler 3, koşullu maddeler 2, önerilen maddeler 1 puan sayılır. Puan, tamamlanan maddelerin ağırlığının uygulanabilir maddelerin ağırlığına oranıdır. Tahmini bir göstergedir.",
     "next_steps": "Sıradaki 3 adım",
-    "no_match": "Bu ürün/ülke için bilgi tabanımızda kayıt yok. Lütfen bir uzmana danışın:",
+    "no_match": "Bu ürün ve ülke için bilgi bankamızda kayıt yok. Lütfen bir uzmana danışın:",
     "experts": [
       "İhracatçı Birliği (sektörünüzün birliği)",
       "İTO / İSO (ticaret ve sanayi odanız)",
       "Ticaret Müşavirliği (hedef ülkedeki Türk ticaret ataşeliği)"
     ],
-    "footer": "Bu rapor bilgilendirme amaçlıdır; resmi mevzuat ve gümrük müşaviri görüşü esastır.",
+    "footer": "Bu rapor bilgilendirme amaçlıdır. Esas olan resmî mevzuat ve gümrük müşavirinizin görüşüdür.",
     "page": "Sayfa {n}",
     "months": [
       "",
@@ -234,11 +234,11 @@
         "FCA": "Taşıyıcıya teslim: mal alıcının belirlediği taşıyıcıya verilir.",
         "FOB": "Gemide teslim: mal yükleme limanında gemiye alındığında risk geçer.",
         "CIF": "Varış limanına kadar mal bedeli, sigorta ve navlun dahildir.",
-        "DAP": "Belirtilen yerde teslim: varış yerine teslim, ithalat vergileri hariç."
+        "DAP": "Belirtilen yerde teslim: mal varış yerinde teslim edilir, ithalat vergileri hariçtir."
       },
       "payment": {
         "cash_advance": "Peşin ödeme",
-        "advance_30_70": "%30 avans, %70 sevkiyat öncesi",
+        "advance_30_70": "%30 peşin, %70 yüklemeden önce",
         "lc": "Akreditif (L/C)",
         "cad": "Belgeler karşılığı ödeme (CAD)"
       },

@@ -76,6 +76,7 @@ export default function ApprovalQueue() {
   const [toast, setToast] = useState<string[]>([])
   const [err, setErr] = useState('')
   const [manual, setManual] = useState('')
+  const [waManual, setWaManual] = useState('') // wa.me link when the browser blocked the tab
   const [rejecting, setRejecting] = useState<Item | null>(null)
   const [reason, setReason] = useState('')
   const [rejErr, setRejErr] = useState('')
@@ -96,15 +97,19 @@ export default function ApprovalQueue() {
   const remove = (i: Item) => setItems((cur) => cur && cur.filter((x) => idOf(x) !== idOf(i)))
 
   async function approve(i: Item, channel: 'email' | 'whatsapp' = 'email') {
-    setBusy(idOf(i)); setErr(''); setToast([]); setManual('')
+    setBusy(idOf(i)); setErr(''); setToast([]); setManual(''); setWaManual('')
     try {
       if (i.kind === 'message' && channel === 'whatsapp') {
-        // the producer sends it from their own WhatsApp: the app only opens the chat with the approved text
-        const m = await api<Message>(`/api/messages/${i.m.id}/approve`, { method: 'POST', json: { channel } })
-        const url = waLink(i.m.lead.phone, m.body ?? i.m.body)
-        if (url) window.open(url, '_blank', 'noopener')
+        // the producer sends it from their own WhatsApp: the app only opens the chat with the approved text.
+        // The tab opens during the tap: phones block tabs opened after a network wait.
+        const tab = window.open('', '_blank')
+        let m: Message
+        try { m = await api<Message>(`/api/messages/${i.m.id}/approve`, { method: 'POST', json: { channel } }) }
+        catch (x) { tab?.close(); throw x }
+        const url = waLink(i.m.lead.phone, m.body ?? i.m.body) ?? ''
         remove(i)
-        setToast([t('approvals.whatsappOpened')])
+        if (tab && url) { tab.opener = null; tab.location.href = url; setToast([t('approvals.whatsappOpened')]) }
+        else { tab?.close(); setWaManual(url) }
       } else if (i.kind === 'message') {
         const m = await api<Message>(`/api/messages/${i.m.id}/approve`, { method: 'POST' })
         if (sentByApp(m.delivery_channel)) {
@@ -162,6 +167,8 @@ ${text}`)
           {toast.map((m) => <p key={m}>{m}</p>)}
         </div>
       )}
+      {waManual && <p role="status" className="font-semibold">{t('approvals.whatsappBlocked')}{' '}
+        <a href={waManual} target="_blank" rel="noopener noreferrer" className="underline">{t('approvals.whatsappOpen')}</a></p>}
       {manual && <Textarea readOnly rows={8} value={manual} aria-label={t('approvals.copyFailed')} onFocus={(e) => e.currentTarget.select()} />}
       {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
       {items === null && !err && <PageSkeleton />}

@@ -262,3 +262,11 @@ async def test_all_excluded_costs_nothing(db, fake_llm, monkeypatch):
     assert (await steps(db, job_id))[3] == "fallback"
     assert not await db.credit_ledger.count_documents({"kind": "usage"})
     assert (await db.companies.find_one({"_id": company["_id"]})).get("billing") == before
+
+
+def test_judge_without_fit_shows_no_fit():
+    # an answer (or an old cached one) without "fit" must not show a made-up 3/5
+    r = {"url": "https://a.de/", "title": "A", "text": "Import von Nüssen"}
+    j = Judged(url=r["url"], company_name="Nuss GmbH", is_buyer=True, buyer_type="importer", fit_reason="imports nuts",
+               evidence="Import von Nüssen")
+    assert j.fit is None

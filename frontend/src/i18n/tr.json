@@ -622,7 +622,7 @@
       "reasons": {
         "no_company_name": "Firma adı boş",
         "bad_country": "Ülke kodu geçersiz (2 harf olmalı)",
-        "bad_phone": "Telefon numarası geçersiz (8–15 rakam olmalı)",
+        "bad_phone": "Telefon numarası geçersiz. Ülke koduyla yazın, ör. +49 40 1234567",
         "bad_email": "E-posta geçersiz",
         "duplicate": "Bu e-posta zaten kayıtlı"
       },
@@ -838,7 +838,9 @@
     "approveEmail": "Onayla ve E-postayla Gönder",
     "approveWhatsapp": "Onayla ve WhatsApp'ta Gönder",
     "whatsappHint": "WhatsApp, size yazmış alıcılar için. İlk temas e-postayla.",
-    "whatsappOpened": "WhatsApp açıldı. Mesajı orada gönderin."
+    "whatsappOpened": "WhatsApp açıldı. Mesajı orada gönderin.",
+    "whatsappBlocked": "Tarayıcı WhatsApp'ı açmadı. Mesaj onaylandı; göndermek için dokunun:",
+    "whatsappOpen": "WhatsApp'ı aç"
   },
   "quotes": {
     "title": "Teklif hazırla",

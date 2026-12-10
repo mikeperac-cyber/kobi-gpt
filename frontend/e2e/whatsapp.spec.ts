@@ -31,7 +31,7 @@ test('a buyer who wrote gets a WhatsApp button; a cold lead only gets email and 
   await warm.getByRole('button', { name: "Onayla ve WhatsApp'ta Gönder" }).click()
   expect((await approve).postDataJSON()).toEqual({ channel: 'whatsapp' })
   const wa = await tab
-  await wa.waitForLoadState()
+  await wa.waitForURL(/wa\.me/)
   expect(wa.url()).toMatch(/^https:\/\/wa\.me\/49401234567\?text=Guten/)
   await expect(page.getByText('WhatsApp açıldı. Mesajı orada gönderin.')).toBeVisible()
 })
@@ -44,4 +44,16 @@ test('a phone added on the lead page is saved in the international form', async 
   await page.getByRole('textbox', { name: 'Telefon / WhatsApp' }).fill('0049 40 1234567')
   await page.getByRole('button', { name: 'Kaydet' }).click()
   await expect(page.getByText('+49401234567')).toBeVisible()
+})
+
+test('when the browser blocks the WhatsApp tab, the approved text stays one tap away', async ({ page }) => {
+  await page.addInitScript(() => { window.open = () => null }) // what iOS Safari does after a slow approve
+  await loginFast(page, 'bozkurt@demo.local')
+  await page.route('**/api/approvals', (r) => r.fulfill({ json: { messages: [msg('2', 'Warm GmbH', { phone: '+49401234567', whatsapp_ok: true })], quotes: [] } }))
+  await page.route('**/api/messages/*/approve', (r) => r.fulfill({ json: { status: 'sent', delivery_channel: 'whatsapp', body: 'Guten Tag, hier unser Angebot.' } }))
+  await page.goto('/approvals')
+  await page.getByRole('button', { name: "Onayla ve WhatsApp'ta Gönder" }).click()
+  await expect(page.getByText("Tarayıcı WhatsApp'ı açmadı.", { exact: false })).toBeVisible()
+  await expect(page.getByRole('link', { name: "WhatsApp'ı aç" })).toHaveAttribute('href', /^https:\/\/wa\.me\/49401234567\?text=Guten/)
+  await expect(page.getByText('WhatsApp açıldı. Mesajı orada gönderin.')).toHaveCount(0)
 })

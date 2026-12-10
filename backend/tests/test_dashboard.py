@@ -167,8 +167,10 @@ async def test_new_buyers_counts_unadded_verified_this_week(producer, db):
     old = await db.jobs.insert_one({"company_id": p["company"]["id"], "kind": "lead_discovery", "status": "done",
                                     "result": {"candidates": [cand("d.de", True)]}})
     base = {"company_id": p["company"]["id"], "active": True, "product_id": p["product"]["id"]}
-    await db.saved_searches.insert_one({**base, "last_job_id": str(job.inserted_id),
-                                        "last_run_week": iso_week(datetime.now(timezone.utc))})
+    week = iso_week(datetime.now(timezone.utc))
+    await db.saved_searches.insert_one({**base, "last_job_id": str(job.inserted_id), "last_run_week": week, "last_result": "found"})
+    # skipped this week (no credits): last_job_id still points at an older run, which is not "this week"
+    await db.saved_searches.insert_one({**base, "last_job_id": str(job.inserted_id), "last_run_week": week, "last_result": "no_credits"})
     await db.saved_searches.insert_one({**base, "last_job_id": str(old.inserted_id), "last_run_week": "2000-W01"})
     d = (await p["client"].get("/api/dashboard")).json()
     assert d["leads"]["new_buyers"] == {"count": 1}

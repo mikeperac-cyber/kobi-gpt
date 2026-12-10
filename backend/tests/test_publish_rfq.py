@@ -255,5 +255,11 @@ async def test_rfq_phone_saved_on_lead(producer, db, client):
     await c.post("/api/storefronts/mine/publish")
     assert (await client.post("/api/public/storefronts/bozkurt-test/rfq", json=rfq(phone="0049 40 1234567"))).status_code == 201
     assert (await db.leads.find_one({}))["phone"] == "+49401234567"
-    r = await client.post("/api/public/storefronts/bozkurt-test/rfq", json=rfq(phone="12"))
-    assert r.status_code == 422
+
+
+async def test_rfq_with_unusable_phone_still_arrives_without_phone(producer, db, client):
+    p, c = await _published(producer, db)
+    await c.post("/api/storefronts/mine/publish")
+    for bad in ("n/a", "12", "040 1234567"):
+        assert (await client.post("/api/public/storefronts/bozkurt-test/rfq", json=rfq(phone=bad))).status_code == 201
+    assert {lead.get("phone") async for lead in db.leads.find({})} == {""}

@@ -119,7 +119,7 @@ async def _new_buyers(db, cid: str) -> int:
     """Verified buyers this week's weekly searches found that the producer has not added yet."""
     week = iso_week(datetime.now(timezone.utc))
     n = 0
-    async for saved in db.saved_searches.find({"company_id": cid, "last_run_week": week}):
+    async for saved in db.saved_searches.find({"company_id": cid, "last_run_week": week, "last_result": "found"}):
         job = saved.get("last_job_id") and await db.jobs.find_one({"_id": ObjectId(saved["last_job_id"]),
                                                                     "company_id": cid})
         n += sum(1 for c in ((job or {}).get("result") or {}).get("candidates", [])

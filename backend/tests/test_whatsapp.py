@@ -89,3 +89,16 @@ async def test_approvals_lists_phone_and_whatsapp_ok(db, producer):
     by = {m["lead"]["company_name"]: m["lead"] for m in msgs}
     assert by["Rfq GmbH"]["phone"] == PHONE and by["Rfq GmbH"]["whatsapp_ok"] is True
     assert by["Kalt GmbH"]["whatsapp_ok"] is False
+
+
+def test_national_numbers_without_country_code_are_refused():
+    # "040 1234567" is a Hamburg number written the German way: "+040..." would open a wrong WhatsApp chat
+    for raw in ("040 1234567", "0171 2345678", "(040) 123 456-0"):
+        with pytest.raises(ValueError):
+            normalize_phone(raw)
+    assert normalize_phone("+49 (0)40 1234567") == "+49401234567"
+
+
+def test_page_phone_in_national_format_is_not_taken():
+    from app.services.lead_search_service import company_phones
+    assert company_phones("Tel.: 040 / 123 456-0") == []

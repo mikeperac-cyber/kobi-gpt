@@ -203,3 +203,22 @@ async def test_last_call_recorded_for_admin(client, admin_client, db, secret):
     assert (await admin_client.get("/api/admin/stats")).json()["weekly_search"] == {"last_call_at": None}
     await client.post(URL, headers=HDR)
     assert (await admin_client.get("/api/admin/stats")).json()["weekly_search"]["last_call_at"]
+
+
+async def test_two_calls_at_once_run_the_search_once(producer, db, secret, web, judge, monkeypatch):
+    """A second call read the search as due, but the first already claimed it this week: no second run or charge."""
+    from app.services import saved_search_service as sss
+    p = await producer("Ali")
+    await _paid(db, p)
+    sid = await _saved(db, p)
+    stale = await sss._due(db, iso_week(datetime.now(timezone.utc)))  # what the second call saw
+    await db.saved_searches.update_one({"_id": sid}, {"$set": {"last_run_week": iso_week(datetime.now(timezone.utc)),
+                                                               "last_result": "running"}})
+    monkeypatch.setattr(sss, "_due", lambda db, week: _ret(stale))
+    r = (await p["client"].post(URL, headers=HDR)).json()
+    assert r["ran"] is None and web.calls == 0
+    assert await db.credit_ledger.count_documents({"kind": "usage"}) == 0
+
+
+async def _ret(x):
+    return x

@@ -36,7 +36,13 @@ class RfqIn(BaseModel):
     website_hp: str = Field(default="", max_length=500)
     phone: str = Field(default="", max_length=40)  # optional; the buyer gives it for a reply on WhatsApp
 
-    _phone = field_validator("phone")(normalize_phone)
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        try:  # optional: an unusable number must not cost the producer the quote request
+            return normalize_phone(v)
+        except ValueError:
+            return ""
 
     @field_validator("email")
     @classmethod

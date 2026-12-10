@@ -135,9 +135,11 @@ async def run_one_due(db, now: datetime) -> dict:
         return {"ran": None, "remaining": 0}
     saved, company = due[0]
     sid = saved["_id"]
-    # mark first: a crash or a retried call can never run (or charge) this search twice in one week
-    await db.saved_searches.update_one({"_id": sid}, {"$set": {
+    # claim first, only if no other call did: a crash, a retry or two calls at once never run (or charge) it twice
+    claimed = await db.saved_searches.update_one({"_id": sid, "last_run_week": {"$ne": week}}, {"$set": {
         "last_run_week": week, "last_result": "running", "last_run_at": now}})
+    if not claimed.modified_count:
+        return {"ran": None, "remaining": len(due) - 1}
     upd: dict = {"last_result": "error"}
     try:
         await billing_service.require(company, "lead_search")

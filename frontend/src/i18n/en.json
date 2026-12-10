@@ -622,7 +622,7 @@
       "reasons": {
         "no_company_name": "Company name is empty",
         "bad_country": "Invalid country code (must be 2 letters)",
-        "bad_phone": "Invalid phone number (must have 8–15 digits)",
+        "bad_phone": "Phone number not valid. Write it with the country code, e.g. +49 40 1234567",
         "bad_email": "Invalid email",
         "duplicate": "This email is already saved"
       },
@@ -838,7 +838,9 @@
     "approveEmail": "Approve and send by email",
     "approveWhatsapp": "Approve and send on WhatsApp",
     "whatsappHint": "WhatsApp is for buyers who have written to you. First contact goes by email.",
-    "whatsappOpened": "WhatsApp opened. Send the message there."
+    "whatsappOpened": "WhatsApp opened. Send the message there.",
+    "whatsappBlocked": "The browser did not open WhatsApp. The message is approved; tap to send it:",
+    "whatsappOpen": "Open WhatsApp"
   },
   "quotes": {
     "title": "Prepare quote",

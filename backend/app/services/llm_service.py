@@ -19,6 +19,7 @@ from app.core.db import get_db
 from app.core.serialize import PRIVATE_PRICE_KEYS
 
 PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
+TURKISH_STYLE = (PROMPTS / "style" / "turkish.md").read_text(encoding="utf-8")
 log = logging.getLogger(__name__)
 M = TypeVar("M", bound=BaseModel)
 
@@ -199,7 +200,7 @@ def render_prompt(name: str, context: dict) -> str:
     if _has_private_price(context):
         raise ValueError("private price field in prompt context")
     values = {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) for k, v in context.items()}
-    return Template((PROMPTS / f"{name}.md").read_text(encoding="utf-8")).substitute(values)
+    return Template((PROMPTS / f"{name}.md").read_text(encoding="utf-8")).substitute(values) + "\n\n" + TURKISH_STYLE
 
 
 async def _logged(name, prompt, run_type, company_id, work):

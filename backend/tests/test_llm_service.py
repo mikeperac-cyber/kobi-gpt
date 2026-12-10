@@ -279,3 +279,10 @@ async def test_client_is_reused(monkeypatch):
     assert svc._client() is a
     await svc.aclose()
     assert svc._http is None
+
+
+def test_every_prompt_ends_with_the_turkish_style():
+    from app.services.llm_service import PROMPTS, render_prompt
+    out = render_prompt("admin_ping", {})
+    assert out.rstrip().endswith((PROMPTS / "style" / "turkish.md").read_text(encoding="utf-8").rstrip())
+    assert "tanıtım e-postası" in out and "alıcı adayı" in out

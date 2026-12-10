@@ -72,6 +72,7 @@ SWEEP = {
     ("PATCH", "/api/leads/{lead_id}"): {"status": "contacted"},
     ("PATCH", "/api/leads/{lead_id}/loyal"): {"loyal": True},
     ("PATCH", "/api/leads/{lead_id}/phone"): {"phone": "+49401234567"},
+    ("PATCH", "/api/saved-searches/{search_id}"): {"active": False},
     ("GET", "/api/leads/{lead_id}/messages"): None,
     ("POST", "/api/leads/{lead_id}/draft"): {},
     ("POST", "/api/leads/{lead_id}/followup"): {},
@@ -142,6 +143,8 @@ async def test_ownership_all_routes(producer, db, fake_llm, tmp_path):
     for key, coll, doc in (
             ("message_id", "messages", {"lead_id": ids["lead_id"], "status": "draft", "direction": "outbound"}),
             ("job_id", "jobs", {"kind": "x", "status": "done"}),
+            ("search_id", "saved_searches", {"product_id": pid, "country": "DE", "buyer_type": "importer",
+                                             "active": True, "seen_domains": []}),
             ("notification_id", "notifications", {"read": False}),
             ("vid", "verifications", {"status": "pending", "kind": "certificate", "name": "ISO 22000"}),
             ("item_id", "money_items", {**_CASH_ITEM, "payments": [{"date": "2026-12-01", "amount": 1}]}),

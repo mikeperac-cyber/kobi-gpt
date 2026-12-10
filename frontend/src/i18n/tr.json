@@ -1490,13 +1490,7 @@
       "title": "Ürününüzü dünyaya satın. Hazırlığı biz yapalım.",
       "body": "Ürününüzü Türkçe anlatın. KOBİ-GPT İngilizce vitrininizi, gümrük kodu önerinizi ve alıcıya mektuplarınızı hazırlar.",
       "bodyStrong": "Siz onaylamadan hiçbir şey gitmez.",
-      "regions": [
-        "Avrupa",
-        "Amerika",
-        "Orta Doğu",
-        "Asya",
-        "Afrika"
-      ],
+      "reach": "Avrupa, Amerika, Orta Doğu, Asya ve Afrika'daki alıcılara ulaşın.",
       "cta": "Ücretsiz hesap açın",
       "how": "Nasıl çalışır?",
       "small": "Kredi kartı gerekmez · Türkçe · Telefondan da çalışır"
@@ -1516,25 +1510,32 @@
       },
       "towels": {
         "headline": "Premium Turkish Cotton Towels",
-        "pair": "Havlu → ABD"
+        "pair": "Havlu → ABD",
+        "body": "Woven in Denizli from 100% Turkish cotton, in hotel and retail grades.",
+        "facts": "MOQ 500 pcs · Ships in 4–6 weeks"
       },
       "olive-oil": {
         "headline": "Extra Virgin Olive Oil from Ayvalık",
-        "pair": "Zeytinyağı → Japonya"
+        "pair": "Zeytinyağı → Japonya",
+        "body": "Cold-pressed in Ayvalık on the Aegean coast, bottled at the mill.",
+        "facts": "MOQ 1,000 bottles · Ships in 3 weeks"
       },
       "fasteners": {
         "headline": "Verbindungselemente aus Bursa",
-        "pair": "Bağlantı elemanı → Almanya"
+        "pair": "Bağlantı elemanı → Almanya",
+        "body": "Verzinkte Schrauben und Muttern nach DIN, gefertigt in Bursa.",
+        "facts": "Mindestmenge 50.000 Stk. · Lieferung in 5 Wochen"
       },
       "furniture": {
         "headline": "Handcrafted Solid-Wood Furniture",
-        "pair": "Mobilya → BAE"
+        "pair": "Mobilya → BAE",
+        "body": "Solid-wood dining sets, made to order in İnegöl.",
+        "facts": "MOQ 1 container · Ships in 8 weeks"
       }
     },
     "carousel": {
       "name": "Örnek vitrinler",
       "label": "ÖRNEK EKRAN · VİTRİN · {{country}}",
-      "show": "{{n}}. örneği göster ({{total}} örnek)",
       "pause": "Durdur",
       "play": "Oynat"
     },

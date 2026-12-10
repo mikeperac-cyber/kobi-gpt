@@ -1490,13 +1490,7 @@
       "title": "Sell your product to the world. We do the preparation.",
       "body": "Describe your product in Turkish. KOBİ-GPT prepares your English storefront, your customs code suggestion and your letters to buyers.",
       "bodyStrong": "Nothing is sent without your approval.",
-      "regions": [
-        "Europe",
-        "Americas",
-        "Middle East",
-        "Asia",
-        "Africa"
-      ],
+      "reach": "Reach buyers in Europe, the Americas, the Middle East, Asia and Africa.",
       "cta": "Create a free account",
       "how": "How does it work?",
       "small": "No credit card needed · Turkish · Works on your phone"
@@ -1516,25 +1510,32 @@
       },
       "towels": {
         "headline": "Premium Turkish Cotton Towels",
-        "pair": "Towels → USA"
+        "pair": "Towels → USA",
+        "body": "Woven in Denizli from 100% Turkish cotton, in hotel and retail grades.",
+        "facts": "MOQ 500 pcs · Ships in 4–6 weeks"
       },
       "olive-oil": {
         "headline": "Extra Virgin Olive Oil from Ayvalık",
-        "pair": "Olive oil → Japan"
+        "pair": "Olive oil → Japan",
+        "body": "Cold-pressed in Ayvalık on the Aegean coast, bottled at the mill.",
+        "facts": "MOQ 1,000 bottles · Ships in 3 weeks"
       },
       "fasteners": {
         "headline": "Verbindungselemente aus Bursa",
-        "pair": "Fasteners → Germany"
+        "pair": "Fasteners → Germany",
+        "body": "Verzinkte Schrauben und Muttern nach DIN, gefertigt in Bursa.",
+        "facts": "Mindestmenge 50.000 Stk. · Lieferung in 5 Wochen"
       },
       "furniture": {
         "headline": "Handcrafted Solid-Wood Furniture",
-        "pair": "Furniture → UAE"
+        "pair": "Furniture → UAE",
+        "body": "Solid-wood dining sets, made to order in İnegöl.",
+        "facts": "MOQ 1 container · Ships in 8 weeks"
       }
     },
     "carousel": {
       "name": "Sample storefronts",
       "label": "SAMPLE SCREEN · STOREFRONT · {{country}}",
-      "show": "Show sample {{n}} of {{total}}",
       "pause": "Pause",
       "play": "Play"
     },

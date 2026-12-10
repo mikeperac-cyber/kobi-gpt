@@ -68,14 +68,23 @@ test('front page fits a 320 px phone', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-test('carousel shows one labelled sample at a time and the dots switch it', async ({ page }) => {
+test('carousel shows one labelled sample at a time and the product tabs switch it', async ({ page }) => {
   await page.goto('/')
   const car = page.getByRole('group', { name: /örnek vitrin/i })
   await expect(car.getByText(/ÖRNEK EKRAN · VİTRİN/)).toHaveCount(1)
   await expect(car.getByText('Premium Turkish Cotton Towels')).toBeVisible()
-  await car.getByRole('button', { name: /3/ }).click()
+  await expect(car.getByText('Woven in Denizli from 100% Turkish cotton, in hotel and retail grades.')).toBeVisible()
+  await expect(car.getByRole('button', { name: 'Havlu → ABD' })).toHaveAttribute('aria-pressed', 'true')
+  await car.getByRole('button', { name: 'Bağlantı elemanı → Almanya' }).click()
   await expect(car.getByText('Verbindungselemente aus Bursa')).toBeVisible()
+  await expect(car.getByText('Mindestmenge 50.000 Stk. · Lieferung in 5 Wochen')).toBeVisible()
   await expect(car.getByText('Premium Turkish Cotton Towels')).toBeHidden()
+})
+
+test('the regions are a sentence, not buttons that do nothing', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText("Avrupa, Amerika, Orta Doğu, Asya ve Afrika'daki alıcılara ulaşın.")).toBeVisible()
+  await expect(page.locator('section').first().locator('li', { hasText: 'Avrupa' })).toHaveCount(0)
 })
 
 test('carousel advances on its own, but not under reduced motion or while focused', async ({ page }) => {
@@ -85,7 +94,7 @@ test('carousel advances on its own, but not under reduced motion or while focuse
   await expect(car.getByText('Premium Turkish Cotton Towels')).toBeVisible() // lazy page mounted, timer armed
   await page.clock.runFor(6500)
   await expect(car.getByText('Extra Virgin Olive Oil from Ayvalık')).toBeVisible()
-  await car.getByRole('button', { name: /1/ }).focus()
+  await car.getByRole('button', { name: 'Havlu → ABD' }).focus()
   await page.clock.runFor(13000)
   await expect(car.getByText('Extra Virgin Olive Oil from Ayvalık')).toBeVisible()
 })

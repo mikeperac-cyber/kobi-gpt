@@ -15,7 +15,6 @@ export default function Landing() {
     document.title = t('landing.title')
     return () => { document.title = prev }
   }, [t, i18n.language])
-  const regions = t('landing.hero.regions', { returnObjects: true }) as string[]
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:p-2 focus:text-deep">{t('nav.skip')}</a>
@@ -26,9 +25,7 @@ export default function Landing() {
             <div>
               <h1 className="font-serif text-3xl md:text-4xl font-semibold text-white">{t('landing.hero.title')}</h1>
               <p className="mt-4 text-[#CFE3E1]">{t('landing.hero.body')} <strong className="text-white">{t('landing.hero.bodyStrong')}</strong></p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {regions.map((r) => <li key={r} className="rounded-full border border-white/30 px-3 py-1 text-sm text-[#CFE3E1]">{r}</li>)}
-              </ul>
+              <p className="mt-3 text-[#CFE3E1]">{t('landing.hero.reach')}</p>
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
                 <Link to="/register" className={`${cta} bg-accent text-white hover:bg-accent-hover`}>{t('landing.hero.cta')}</Link>
                 <a href="#helpers" className="min-h-11 inline-flex items-center text-white underline underline-offset-4 outline-white on-teal">{t('landing.hero.how')}</a>

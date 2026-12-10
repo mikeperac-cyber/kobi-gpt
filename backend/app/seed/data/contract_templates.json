@@ -1,0 +1,398 @@
+{
+ "templates": [
+  {
+   "kind": "sales_contract",
+   "version": 1,
+   "draft_note": "written by the developer, not reviewed by a lawyer",
+   "title": {
+    "tr": "İhracat Satış Sözleşmesi",
+    "en": "Export Sales Contract",
+    "de": "Exportkaufvertrag"
+   },
+   "fields": [
+    "contract_date",
+    "seller_name",
+    "seller_city",
+    "buyer_name",
+    "buyer_country",
+    "product_name",
+    "hs_code",
+    "quantity",
+    "unit",
+    "unit_price",
+    "currency",
+    "total",
+    "incoterm",
+    "incoterm_place",
+    "payment_terms",
+    "delivery_weeks",
+    "governing_law",
+    "forum"
+   ],
+   "clauses": [
+    {
+     "id": "parties",
+     "title": {
+      "tr": "Taraflar",
+      "en": "Parties",
+      "de": "Vertragsparteien"
+     },
+     "text": {
+      "tr": "Bu sözleşme {contract_date} tarihinde, {seller_city} merkezli {seller_name} (\"Satıcı\") ile {buyer_country} merkezli {buyer_name} (\"Alıcı\") arasında yapılmıştır.",
+      "en": "This contract is made on {contract_date} between {seller_name}, based in {seller_city} (the \"Seller\"), and {buyer_name}, based in {buyer_country} (the \"Buyer\").",
+      "de": "Dieser Vertrag wird am {contract_date} zwischen {seller_name} mit Sitz in {seller_city} (der \"Verkäufer\") und {buyer_name} mit Sitz in {buyer_country} (der \"Käufer\") geschlossen."
+     }
+    },
+    {
+     "id": "goods",
+     "title": {
+      "tr": "Mal",
+      "en": "Goods",
+      "de": "Ware"
+     },
+     "text": {
+      "tr": "Satıcı aşağıdaki malı satmayı, Alıcı da satın almayı kabul eder: {product_name}; GTİP (HS) kodu: {hs_code}; miktar: {quantity} {unit}.",
+      "en": "The Seller agrees to sell and the Buyer agrees to buy the following goods: {product_name}; HS code: {hs_code}; quantity: {quantity} {unit}.",
+      "de": "Der Verkäufer verpflichtet sich zu verkaufen und der Käufer zu kaufen: {product_name}; HS-Code: {hs_code}; Menge: {quantity} {unit}."
+     }
+    },
+    {
+     "id": "price_and_total",
+     "title": {
+      "tr": "Fiyat ve toplam bedel",
+      "en": "Price and total",
+      "de": "Preis und Gesamtbetrag"
+     },
+     "text": {
+      "tr": "Birim fiyat: {unit_price} {currency}. Toplam bedel: {total} {currency}. Fiyat bu sözleşmenin süresi boyunca sabittir. Banka masrafları ve vergiler, aşağıdaki teslim şeklinin öngördüğü tarafa aittir.",
+      "en": "Unit price: {unit_price} {currency}. Total price: {total} {currency}. The price is fixed for the term of this contract. Bank charges and taxes are borne by the party that the delivery term below assigns them to.",
+      "de": "Stückpreis: {unit_price} {currency}. Gesamtbetrag: {total} {currency}. Der Preis ist für die Dauer dieses Vertrags fest. Bankgebühren und Steuern trägt die Partei, der sie die nachstehende Lieferklausel zuweist."
+     }
+    },
+    {
+     "id": "delivery",
+     "title": {
+      "tr": "Teslim",
+      "en": "Delivery",
+      "de": "Lieferung"
+     },
+     "text": {
+      "tr": "Teslim şekli: {incoterm} {incoterm_place} (Incoterms® 2020). Satıcı malı sözleşme tarihinden itibaren {delivery_weeks} hafta içinde bu teslim şekline göre teslim eder. Hasar, Incoterms® 2020 kurallarına göre Alıcıya geçer.",
+      "en": "Delivery term: {incoterm} {incoterm_place} (Incoterms® 2020). The Seller delivers the goods under this term within {delivery_weeks} weeks of the contract date. Risk passes to the Buyer as set out in Incoterms® 2020.",
+      "de": "Lieferklausel: {incoterm} {incoterm_place} (Incoterms® 2020). Der Verkäufer liefert die Ware gemäß dieser Klausel innerhalb von {delivery_weeks} Wochen ab Vertragsdatum. Die Gefahr geht nach Incoterms® 2020 auf den Käufer über."
+     }
+    },
+    {
+     "id": "payment",
+     "title": {
+      "tr": "Ödeme",
+      "en": "Payment",
+      "de": "Zahlung"
+     },
+     "text": {
+      "tr": "{payment_terms_text}",
+      "en": "{payment_terms_text}",
+      "de": "{payment_terms_text}"
+     }
+    },
+    {
+     "id": "packaging_and_marking",
+     "title": {
+      "tr": "Ambalaj ve işaretleme",
+      "en": "Packaging and marking",
+      "de": "Verpackung und Kennzeichnung"
+     },
+     "text": {
+      "tr": "Satıcı malı, deniz veya kara taşımasına uygun, ihracat standardında ambalajla teslim eder. Her koli ürün adı, miktar ve menşe (Made in Türkiye) bilgisiyle işaretlenir.",
+      "en": "The Seller delivers the goods in export-standard packaging suitable for sea or road transport. Each package is marked with the product name, quantity and origin (Made in Türkiye).",
+      "de": "Der Verkäufer liefert die Ware in exportgerechter, für See- oder Straßentransport geeigneter Verpackung. Jedes Packstück wird mit Produktname, Menge und Ursprung (Made in Türkiye) gekennzeichnet."
+     }
+    },
+    {
+     "id": "inspection_and_claims",
+     "title": {
+      "tr": "Muayene ve itirazlar",
+      "en": "Inspection and claims",
+      "de": "Prüfung und Mängelrügen"
+     },
+     "text": {
+      "tr": "Alıcı malı varışta muayene eder. Miktar veya kaliteye ilişkin itirazlar, malın varış yerine ulaşmasından itibaren 14 gün içinde, gerekçesiyle birlikte yazılı olarak Satıcıya bildirilir. Bu süre içinde bildirilmeyen açık ayıplar için itiraz hakkı düşer.",
+      "en": "The Buyer inspects the goods on arrival. Claims about quantity or quality must be sent to the Seller in writing, with reasons, within 14 days of the goods' arrival at destination. Claims for visible defects not notified within this period are excluded.",
+      "de": "Der Käufer prüft die Ware bei Ankunft. Rügen zu Menge oder Qualität sind dem Verkäufer innerhalb von 14 Tagen nach Ankunft der Ware am Bestimmungsort schriftlich und mit Begründung mitzuteilen. Nicht fristgerecht gerügte offensichtliche Mängel sind ausgeschlossen."
+     }
+    },
+    {
+     "id": "force_majeure",
+     "title": {
+      "tr": "Mücbir sebep",
+      "en": "Force majeure",
+      "de": "Höhere Gewalt"
+     },
+     "text": {
+      "tr": "Tarafların kontrolü dışındaki olaylar (doğal afet, savaş, salgın, resmi yasak, grev gibi) nedeniyle yükümlülüklerin gecikmesinden taraflar sorumlu tutulmaz. Etkilenen taraf durumu derhal yazılı bildirir. Engel 60 günden uzun sürerse her iki taraf da sözleşmeyi yazılı bildirimle feshedebilir.",
+      "en": "Neither party is liable for delay caused by events beyond its control (such as natural disaster, war, epidemic, government ban or strike). The affected party notifies the other in writing without delay. If the event lasts longer than 60 days, either party may end the contract by written notice.",
+      "de": "Keine Partei haftet für Verzögerungen durch Ereignisse außerhalb ihres Einflusses (z. B. Naturkatastrophen, Krieg, Epidemien, behördliche Verbote oder Streiks). Die betroffene Partei teilt dies unverzüglich schriftlich mit. Dauert das Ereignis länger als 60 Tage, kann jede Partei den Vertrag schriftlich kündigen."
+     }
+    },
+    {
+     "id": "governing_law",
+     "title": {
+      "tr": "Uygulanacak hukuk",
+      "en": "Governing law",
+      "de": "Anwendbares Recht"
+     },
+     "text": {
+      "tr": "{governing_law_text}",
+      "en": "{governing_law_text}",
+      "de": "{governing_law_text}"
+     }
+    },
+    {
+     "id": "disputes",
+     "title": {
+      "tr": "Uyuşmazlıkların çözümü",
+      "en": "Dispute resolution",
+      "de": "Streitbeilegung"
+     },
+     "text": {
+      "tr": "{forum_text}",
+      "en": "{forum_text}",
+      "de": "{forum_text}"
+     }
+    },
+    {
+     "id": "entire_agreement",
+     "title": {
+      "tr": "Sözleşmenin bütünlüğü",
+      "en": "Entire agreement",
+      "de": "Gesamte Vereinbarung"
+     },
+     "text": {
+      "tr": "Bu sözleşme taraflar arasındaki anlaşmanın tamamıdır. Değişiklikler ancak her iki tarafça yazılı olarak imzalanırsa geçerlidir. Türkçe ve diğer dildeki metin arasında fark olursa Türkçe metin esas alınır.",
+      "en": "This contract is the entire agreement between the parties. Changes are valid only if signed in writing by both parties. If the Turkish text and the other language differ, the Turkish text prevails.",
+      "de": "Dieser Vertrag enthält die gesamte Vereinbarung der Parteien. Änderungen bedürfen der Schriftform und der Unterschrift beider Parteien. Bei Abweichungen zwischen dem türkischen und dem anderssprachigen Text gilt der türkische Text."
+     }
+    },
+    {
+     "id": "signatures",
+     "title": {
+      "tr": "İmzalar",
+      "en": "Signatures",
+      "de": "Unterschriften"
+     },
+     "text": {
+      "tr": "Taraflar bu sözleşmeyi iki nüsha olarak imzalamıştır.",
+      "en": "The parties have signed this contract in two copies.",
+      "de": "Die Parteien haben diesen Vertrag in zwei Ausfertigungen unterzeichnet."
+     }
+    }
+   ]
+  },
+  {
+   "kind": "nda",
+   "version": 1,
+   "draft_note": "written by the developer, not reviewed by a lawyer",
+   "title": {
+    "tr": "Karşılıklı Gizlilik Sözleşmesi",
+    "en": "Mutual Non-Disclosure Agreement",
+    "de": "Gegenseitige Geheimhaltungsvereinbarung"
+   },
+   "fields": [
+    "contract_date",
+    "seller_name",
+    "seller_city",
+    "buyer_name",
+    "buyer_country",
+    "purpose",
+    "term_years",
+    "governing_law",
+    "forum"
+   ],
+   "clauses": [
+    {
+     "id": "parties",
+     "title": {
+      "tr": "Taraflar",
+      "en": "Parties",
+      "de": "Vertragsparteien"
+     },
+     "text": {
+      "tr": "Bu sözleşme {contract_date} tarihinde, {seller_city} merkezli {seller_name} ile {buyer_country} merkezli {buyer_name} (birlikte \"Taraflar\") arasında yapılmıştır.",
+      "en": "This agreement is made on {contract_date} between {seller_name}, based in {seller_city}, and {buyer_name}, based in {buyer_country} (together the \"Parties\").",
+      "de": "Diese Vereinbarung wird am {contract_date} zwischen {seller_name} mit Sitz in {seller_city} und {buyer_name} mit Sitz in {buyer_country} (gemeinsam die \"Parteien\") geschlossen."
+     }
+    },
+    {
+     "id": "purpose",
+     "title": {
+      "tr": "Amaç",
+      "en": "Purpose",
+      "de": "Zweck"
+     },
+     "text": {
+      "tr": "Taraflar, şu amaçla birbirlerine bilgi paylaşacaktır: {purpose}.",
+      "en": "The Parties will share information with each other for this purpose: {purpose}.",
+      "de": "Die Parteien tauschen zu folgendem Zweck Informationen aus: {purpose}."
+     }
+    },
+    {
+     "id": "confidential_information",
+     "title": {
+      "tr": "Gizli bilgi",
+      "en": "Confidential information",
+      "de": "Vertrauliche Informationen"
+     },
+     "text": {
+      "tr": "Gizli bilgi; bir tarafın diğerine yazılı, sözlü veya elektronik olarak verdiği fiyat, maliyet, müşteri, tedarikçi, teknik, üretim ve ticari bilgilerin tümüdür.",
+      "en": "Confidential information means all price, cost, customer, supplier, technical, production and business information that one party gives the other in writing, orally or electronically.",
+      "de": "Vertrauliche Informationen sind alle Preis-, Kosten-, Kunden-, Lieferanten-, technischen, Produktions- und Geschäftsinformationen, die eine Partei der anderen schriftlich, mündlich oder elektronisch übermittelt."
+     }
+    },
+    {
+     "id": "obligations",
+     "title": {
+      "tr": "Yükümlülükler",
+      "en": "Obligations",
+      "de": "Pflichten"
+     },
+     "text": {
+      "tr": "Bilgiyi alan taraf, gizli bilgiyi yalnızca yukarıdaki amaç için kullanır, üçüncü kişilere açıklamaz ve en az kendi gizli bilgilerini koruduğu özenle korur. Bilgiyi yalnızca bu amaç için bilmesi gereken ve aynı gizlilikle bağlı çalışanlarıyla paylaşabilir.",
+      "en": "The receiving party uses confidential information only for the purpose above, does not disclose it to third parties and protects it with at least the care it uses for its own confidential information. It may share it only with employees who need it for this purpose and who are bound by the same confidentiality.",
+      "de": "Die empfangende Partei verwendet vertrauliche Informationen nur für den obigen Zweck, gibt sie nicht an Dritte weiter und schützt sie mindestens mit der Sorgfalt, die sie für eigene vertrauliche Informationen anwendet. Sie darf sie nur Mitarbeitern zugänglich machen, die sie für diesen Zweck benötigen und zur gleichen Vertraulichkeit verpflichtet sind."
+     }
+    },
+    {
+     "id": "exclusions",
+     "title": {
+      "tr": "İstisnalar",
+      "en": "Exclusions",
+      "de": "Ausnahmen"
+     },
+     "text": {
+      "tr": "Kamuya açık olan, alan tarafın önceden bildiği, üçüncü bir kişiden hukuka uygun olarak edindiği veya kanun ya da mahkeme kararıyla açıklanması zorunlu olan bilgiler gizli bilgi sayılmaz.",
+      "en": "Information that is public, that the receiving party already knew, that it lawfully obtained from a third party, or that must be disclosed by law or court order is not confidential information.",
+      "de": "Nicht vertraulich sind Informationen, die öffentlich bekannt sind, der empfangenden Partei bereits bekannt waren, rechtmäßig von Dritten erlangt wurden oder aufgrund Gesetzes oder gerichtlicher Anordnung offengelegt werden müssen."
+     }
+    },
+    {
+     "id": "term",
+     "title": {
+      "tr": "Süre",
+      "en": "Term",
+      "de": "Laufzeit"
+     },
+     "text": {
+      "tr": "Bu sözleşme imza tarihinden itibaren {term_years} yıl yürürlükte kalır. Bu sürede paylaşılan bilgiler için gizlilik yükümlülüğü sürenin bitiminden sonra da devam eder.",
+      "en": "This agreement stays in force for {term_years} years from the date of signature. The duty of confidentiality for information shared in this period continues after it ends.",
+      "de": "Diese Vereinbarung gilt {term_years} Jahre ab Unterzeichnung. Die Geheimhaltungspflicht für in diesem Zeitraum ausgetauschte Informationen besteht auch danach fort."
+     }
+    },
+    {
+     "id": "return_of_information",
+     "title": {
+      "tr": "Bilgilerin iadesi",
+      "en": "Return of information",
+      "de": "Rückgabe von Informationen"
+     },
+     "text": {
+      "tr": "Taraflardan biri yazılı olarak isterse, diğer taraf gizli bilgileri ve kopyalarını iade eder veya yok eder ve bunu yazılı olarak teyit eder.",
+      "en": "If one party asks in writing, the other party returns or destroys the confidential information and its copies and confirms this in writing.",
+      "de": "Auf schriftliches Verlangen einer Partei gibt die andere Partei die vertraulichen Informationen samt Kopien zurück oder vernichtet sie und bestätigt dies schriftlich."
+     }
+    },
+    {
+     "id": "governing_law",
+     "title": {
+      "tr": "Uygulanacak hukuk",
+      "en": "Governing law",
+      "de": "Anwendbares Recht"
+     },
+     "text": {
+      "tr": "{governing_law_text}",
+      "en": "{governing_law_text}",
+      "de": "{governing_law_text}"
+     }
+    },
+    {
+     "id": "disputes",
+     "title": {
+      "tr": "Uyuşmazlıkların çözümü",
+      "en": "Dispute resolution",
+      "de": "Streitbeilegung"
+     },
+     "text": {
+      "tr": "{forum_text}",
+      "en": "{forum_text}",
+      "de": "{forum_text}"
+     }
+    },
+    {
+     "id": "signatures",
+     "title": {
+      "tr": "İmzalar",
+      "en": "Signatures",
+      "de": "Unterschriften"
+     },
+     "text": {
+      "tr": "Taraflar bu sözleşmeyi iki nüsha olarak imzalamıştır.",
+      "en": "The Parties have signed this agreement in two copies.",
+      "de": "Die Parteien haben diese Vereinbarung in zwei Ausfertigungen unterzeichnet."
+     }
+    }
+   ]
+  }
+ ],
+ "choices": {
+  "payment_terms": {
+   "cash_advance": {
+    "tr": "Alıcı toplam bedelin tamamını malın yüklenmesinden önce Satıcının banka hesabına peşin öder.",
+    "en": "The Buyer pays the full total in advance to the Seller's bank account before the goods are shipped.",
+    "de": "Der Käufer zahlt den Gesamtbetrag vor dem Versand der Ware im Voraus auf das Bankkonto des Verkäufers."
+   },
+   "advance_30_70": {
+    "tr": "Alıcı toplam bedelin %30'unu sözleşmenin imzasından sonra peşin, kalan %70'ini sevk belgelerinin (konşimento) kopyasına karşı öder.",
+    "en": "The Buyer pays 30% of the total in advance after signing and the remaining 70% against a copy of the shipping documents (bill of lading).",
+    "de": "Der Käufer zahlt 30 % des Gesamtbetrags nach Unterzeichnung im Voraus und die restlichen 70 % gegen Kopie der Versanddokumente (Konnossement)."
+   },
+   "lc": {
+    "tr": "Ödeme, Alıcının bankası tarafından Satıcı lehine açılan, teyitli ve gayrikabili rücu bir akreditif ile yapılır. Akreditif, malın yüklenmesinden önce açılır.",
+    "en": "Payment is made by a confirmed, irrevocable letter of credit opened by the Buyer's bank in favour of the Seller before shipment.",
+    "de": "Die Zahlung erfolgt durch ein bestätigtes, unwiderrufliches Akkreditiv, das die Bank des Käufers vor dem Versand zugunsten des Verkäufers eröffnet."
+   },
+   "cad": {
+    "tr": "Ödeme vesaik mukabili yapılır: sevk belgeleri Satıcının bankası aracılığıyla, Alıcı toplam bedeli ödediğinde Alıcıya teslim edilir.",
+    "en": "Payment is cash against documents: the shipping documents are released to the Buyer through the Seller's bank when the Buyer pays the total.",
+    "de": "Zahlung gegen Dokumente: Die Versanddokumente werden dem Käufer über die Bank des Verkäufers ausgehändigt, sobald er den Gesamtbetrag zahlt."
+   }
+  },
+  "governing_law": {
+   "tr": {
+    "tr": "Bu sözleşmeye Türkiye Cumhuriyeti hukuku uygulanır.",
+    "en": "This contract is governed by the laws of the Republic of Türkiye.",
+    "de": "Dieser Vertrag unterliegt dem Recht der Republik Türkei."
+   },
+   "cisg_tr": {
+    "tr": "Bu sözleşmeye Milletlerarası Mal Satımına İlişkin Sözleşmeler Hakkında Birleşmiş Milletler Antlaşması (CISG) uygulanır; CISG'nin düzenlemediği konularda Türkiye Cumhuriyeti hukuku uygulanır.",
+    "en": "This contract is governed by the United Nations Convention on Contracts for the International Sale of Goods (CISG); matters it does not cover are governed by the laws of the Republic of Türkiye.",
+    "de": "Auf diesen Vertrag findet das UN-Übereinkommen über Verträge über den internationalen Warenkauf (CISG) Anwendung; soweit es keine Regelung enthält, gilt das Recht der Republik Türkei."
+   }
+  },
+  "forum": {
+   "istac": {
+    "tr": "Bu sözleşmeden doğan uyuşmazlıklar İstanbul Tahkim Merkezi (İSTAC) Tahkim Kuralları uyarınca, İstanbul'da, tek hakemle ve İngilizce olarak çözülür.",
+    "en": "Disputes arising from this contract are finally settled under the Arbitration Rules of the Istanbul Arbitration Centre (ISTAC), in Istanbul, by a sole arbitrator, in English.",
+    "de": "Streitigkeiten aus diesem Vertrag werden nach der Schiedsordnung des Istanbul Arbitration Centre (ISTAC) in Istanbul durch einen Einzelschiedsrichter in englischer Sprache endgültig entschieden."
+   },
+   "icc": {
+    "tr": "Bu sözleşmeden doğan uyuşmazlıklar Milletlerarası Ticaret Odası (ICC) Tahkim Kuralları uyarınca, tek hakemle ve İngilizce olarak çözülür.",
+    "en": "Disputes arising from this contract are finally settled under the Rules of Arbitration of the International Chamber of Commerce (ICC) by a sole arbitrator, in English.",
+    "de": "Streitigkeiten aus diesem Vertrag werden nach der Schiedsgerichtsordnung der Internationalen Handelskammer (ICC) durch einen Einzelschiedsrichter in englischer Sprache endgültig entschieden."
+   },
+   "courts_tr": {
+    "tr": "Bu sözleşmeden doğan uyuşmazlıklarda Satıcının merkezinin bulunduğu yer mahkemeleri ve icra daireleri yetkilidir.",
+    "en": "The courts and enforcement offices of the Seller's place of business have jurisdiction over disputes arising from this contract.",
+    "de": "Für Streitigkeiten aus diesem Vertrag sind die Gerichte und Vollstreckungsbehörden am Sitz des Verkäufers zuständig."
+   }
+  }
+ }
+}

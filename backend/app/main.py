@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import get_settings
 from app.core.db import close_db, ensure_indexes, get_db
 from app.services import fx_service, lead_search_service, llm_service
-from app.routers import account, admin, admin_kb, ads, auth, billing, business, cash, company, compliance, dashboard, demo, drafts, finance, health, jobs, leads, logistics, messages, products, public, quotes, storefronts, uploads, verifications
+from app.routers import account, admin, admin_contracts, admin_kb, ads, auth, billing, business, cash, company, compliance, dashboard, demo, drafts, finance, health, jobs, leads, logistics, messages, products, public, quotes, storefronts, uploads, verifications
 
 KNOWN_CODES = {"password_too_long", "invalid_city", "invalid_certification", "photo_required", "gdpr_required", "invalid_email", "product_too_long"}
 
@@ -106,6 +106,7 @@ def create_app() -> FastAPI:
     app.include_router(account.router, prefix="/api")
     app.include_router(admin.router, prefix="/api")
     app.include_router(admin_kb.router, prefix="/api")
+    app.include_router(admin_contracts.router, prefix="/api")
     app.include_router(verifications.router, prefix="/api")
     app.include_router(verifications.admin_router, prefix="/api")
     app.include_router(demo.router, prefix="/api")

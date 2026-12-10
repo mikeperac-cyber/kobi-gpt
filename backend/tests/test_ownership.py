@@ -73,6 +73,7 @@ SWEEP = {
     ("PATCH", "/api/leads/{lead_id}/loyal"): {"loyal": True},
     ("GET", "/api/leads/{lead_id}/messages"): None,
     ("POST", "/api/leads/{lead_id}/draft"): {},
+    ("POST", "/api/leads/{lead_id}/followup"): {},
     ("POST", "/api/leads/{lead_id}/reply"): {"text": "hello"},
     ("POST", "/api/leads/{lead_id}/sample-task"): "sample",
     ("POST", "/api/leads/{lead_id}/pitch"): "pitch",

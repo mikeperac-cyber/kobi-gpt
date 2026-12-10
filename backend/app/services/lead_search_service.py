@@ -10,7 +10,7 @@ import httpx
 
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.text import EMAIL_ANY
+from app.core.text import EMAIL_ANY, normalize_phone
 from app.services.llm_service import LLMError
 
 log = logging.getLogger(__name__)
@@ -75,6 +75,23 @@ def role_emails(text: str, site_domain: str) -> list[str]:
         first = re.sub(r"\d+", "", re.split(r"[.\-_+]", local)[0])
         if first in ROLE_LOCALPARTS and _related(dom, site_domain) and email not in out:
             out.append(email)
+    return out
+
+
+# a number counts only when a phone label stands right before it ("Telefax" and "Fax" never match)
+_PHONE = re.compile(r"(?<![a-z])(?:tel|phone|telefon|téléphone|teléfono|telefono|whatsapp|fon)\b\.?\s*:?\s*"
+                    r"(\+?[\d ()./-]{7,}\d)", re.I)
+
+
+def company_phones(text: str) -> list[str]:
+    out: list[str] = []
+    for m in _PHONE.finditer(text or ""):
+        try:
+            phone = normalize_phone(m.group(1))
+        except ValueError:
+            continue
+        if phone not in out:
+            out.append(phone)
     return out
 
 

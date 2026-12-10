@@ -116,3 +116,19 @@ async def test_post_non_dict_json_raises(key, monkeypatch):
     monkeypatch.setattr(ls, "_client", lambda: C())
     with pytest.raises(ls.SearchError):
         await ls._post("/search", {})
+
+
+def test_company_phones_needs_a_label():
+    assert ls.company_phones("Tel.: +49 (0)40 123 456-0\nTelefax: +49 40 999 99") == ["+49401234560"]
+    assert ls.company_phones("Call 040 123 4567 today") == []  # no label, no phone
+
+
+def test_company_phones_labels_and_normalising():
+    text = "Telefon: 0049 89 1234567\nWhatsApp +90 532 111 22 33\nPhone: +1 (212) 555-0100"
+    assert ls.company_phones(text) == ["+49891234567", "+905321112233", "+12125550100"]
+
+
+def test_company_phones_skips_fax_and_ids():
+    assert ls.company_phones("Fax: +49 40 1234567  Tel: +49 40 7654321") == ["+49407654321"]
+    assert ls.company_phones("Tel: 12345") == []  # under 8 digits
+    assert ls.company_phones("USt-IdNr.: DE123456789") == []

@@ -49,7 +49,8 @@ def build_candidates(results: list[dict], judged: dict[str, Judged], country: st
             "website": f"https://{r['domain']}", "domain": r["domain"], "source_url": r["url"],
             "country": country.upper(), "buyer_type": j.buyer_type if ok else None,
             "fit_reason": j.fit_reason if ok else "", "evidence": j.evidence if ok else "", "verified": ok,
-            "email": next(iter(ls.role_emails(r["text"], r["domain"])), ""), "lead_id": None})
+            "email": next(iter(ls.role_emails(r["text"], r["domain"])), ""),
+            "phone": next(iter(ls.company_phones(r["text"])), ""), "lead_id": None})
     out.sort(key=lambda c: (c["verified"], bool(c["email"])), reverse=True)  # stable: search order otherwise
     return out[:MAX_CANDIDATES]
 
@@ -102,7 +103,8 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
         return done([], "no_results")
 
     async def rcall(t):
-        need = [r for r in results if not ls.role_emails(r["text"], r["domain"])]
+        need = [r for r in results
+                if not ls.role_emails(r["text"], r["domain"]) or not ls.company_phones(r["text"])]
         urls = {r["domain"]: [f"https://{r['domain']}{p}" for p in CONTACT_PATHS] for r in need}
         pages = await ls.extract([u for us in urls.values() for u in us], company_id=cid) if urls else {}
         return [{**r, "text": (r["text"] + "\n" + "\n".join(pages.get(u, "") for u in urls.get(r["domain"], [])))

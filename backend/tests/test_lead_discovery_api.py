@@ -111,3 +111,12 @@ async def test_accept_concurrent_double_click_creates_one_lead(producer, db):
     assert await db.leads.count_documents({"source": "web_search"}) == 1
     lead = await db.leads.find_one({"source": "web_search"})
     assert (await db.jobs.find_one({"_id": ObjectId(jid)}))["result"]["candidates"][0]["lead_id"] == str(lead["_id"])
+
+
+async def test_accept_stores_phone(producer, db):
+    p = await producer("Ali")
+    r = await db.jobs.insert_one({"company_id": p["company"]["id"], "kind": "lead_discovery", "status": "done",
+                                  "steps": [], "result": {"candidates": [_cand(0, "nuss.de", phone="+49401234567")]}})
+    res = await p["client"].post(f"/api/leads/discover/{r.inserted_id}/accept", json={"indexes": [0]})
+    lead = (await p["client"].get(f"/api/leads/{res.json()['created'][0]}")).json()
+    assert lead["phone"] == "+49401234567"

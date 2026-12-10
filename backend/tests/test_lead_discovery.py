@@ -161,3 +161,40 @@ def test_contact_data_in_llm_fields_makes_candidate_unverified():
         c = out[0]
         assert not c["verified"] and c["evidence"] == "" and c["fit_reason"] == "" and "@" not in c["company_name"]
         assert c["company_name"] == "nuss-import.de"
+
+
+def test_candidate_gets_labelled_phone():
+    r = R("a.de", "Kontakt info@a.de Tel: +49 40 1234567. Import von Nüssen")
+    out = build_candidates([r], {r["url"]: J(r["url"])}, "de")
+    assert out[0]["phone"] == "+49401234567"
+
+
+async def test_contact_pages_fetched_when_email_but_no_phone(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    seen = []
+
+    async def fe(urls, *, company_id):
+        seen.extend(urls)
+        return {"https://a.de/kontakt": "Telefon: +49 40 7654321"}
+
+    patch_search(monkeypatch, [R("a.de", "Schreiben Sie an info@a.de")])
+    monkeypatch.setattr(ls, "extract", fe)
+    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    out = await discover(job_id, company, product, BODY, "tr")
+    assert "https://a.de/kontakt" in seen
+    assert out["candidates"][0]["phone"] == "+49407654321" and out["candidates"][0]["email"] == "info@a.de"
+
+
+async def test_no_fetch_when_email_and_phone_present(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    seen = []
+
+    async def fe(urls, *, company_id):
+        seen.extend(urls)
+        return {}
+
+    patch_search(monkeypatch, [R("a.de", "info@a.de Tel: +49 40 1234567")])
+    monkeypatch.setattr(ls, "extract", fe)
+    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    await discover(job_id, company, product, BODY, "tr")
+    assert seen == []

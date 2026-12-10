@@ -174,7 +174,7 @@ async def accept_candidates(job_id: str, body: AcceptIn, company: dict = Depends
                 skipped.append({"index": i, "reason": "duplicate"})
                 continue
             lead = await _make(db, company, "web_search", {
-                "company_name": c["company_name"], "country": c["country"], "contact_name": "", "email": c["email"] or "",
+                "company_name": c["company_name"], "country": c["country"], "contact_name": "", "email": c["email"] or "", "phone": c.get("phone") or "",
                 "website": c["website"], "notes": c["fit_reason"], "buyer_type": c["buyer_type"],
                 "evidence": c["evidence"], "source_url": c["source_url"], "verified": bool(c.get("verified"))}, c["source_url"][:200], now)
         except BaseException:

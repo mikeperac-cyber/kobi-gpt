@@ -250,6 +250,8 @@
       "title": "Buyers",
       "summary_one": "{{count}} lead, {{pending}} awaiting approval",
       "summary_other": "{{count}} leads, {{pending}} awaiting approval",
+      "followups_one": "{{count}} buyer is due a follow-up",
+      "followups_other": "{{count}} buyers are due a follow-up",
       "find": "Find buyers"
     },
     "notif": {
@@ -675,6 +677,15 @@
       "toApprovals": "Go to approval queue",
       "close": "Close draft"
     },
+    "followup": {
+      "badge": "Follow-up due",
+      "title": "Time for a follow-up email",
+      "body": "No reply has been recorded yet to the email you sent on {{date}}.",
+      "checkFirst": "If the buyer has already answered by email, paste the reply below first. Then no follow-up is needed.",
+      "last": "This will be your last follow-up to this buyer.",
+      "prepare": "Prepare follow-up",
+      "draftTitle": "Follow-up email draft"
+    },
     "reply": {
       "title": "Buyer reply assistant",
       "label": "Paste the buyer's reply",
@@ -772,6 +783,7 @@
       "cold": "First-contact message",
       "rfq_answer": "Answer to quote request",
       "reply": "Reply message",
+      "followup": "Follow-up email",
       "quote": "Quote"
     },
     "approve": "Approve & send",
@@ -1732,6 +1744,7 @@
       "compliance_report": "Compliance report",
       "lead_search": "Buyer search",
       "outreach_draft": "Message draft to a buyer",
+      "followup_draft": "Follow-up email draft",
       "reply_analysis": "Reviewing a buyer's reply",
       "lead_pitch": "Pitch for one buyer",
       "business_pulse": "Weekly business summary",

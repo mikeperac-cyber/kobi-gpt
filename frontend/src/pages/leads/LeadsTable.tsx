@@ -91,7 +91,7 @@ export default function LeadsTable() {
                   <td className="px-3 py-1 whitespace-nowrap">{l.country}</td>
                   <td className="px-3 py-1 whitespace-nowrap">{l.source === 'rfq' ? <Badge className="bg-accent! text-white!">{t('leads.hot')}</Badge> : t(`leads.src.${l.source}`)}</td>
                   <td className="px-3 py-1"><ScoreBreakdown score={l.score} breakdown={l.score_breakdown} /></td>
-                  <td className="px-3 py-1 whitespace-nowrap">{t(`leads.status.${l.status}`)}</td>
+                  <td className="px-3 py-1 whitespace-nowrap">{t(`leads.status.${l.status}`)}{l.followup_due && <Badge className="ml-2 bg-amber-100! text-amber-900!">{t('leads.followup.badge')}</Badge>}</td>
                   <td className="px-3 py-1 whitespace-nowrap">{formatDate(l.created_at)}</td>
                 </tr>
               ))}

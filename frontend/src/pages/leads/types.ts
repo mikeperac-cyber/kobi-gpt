@@ -1,3 +1,5 @@
+export type FollowupDue = { step: 1 | 2; since: string; message_id: string }
+
 export interface Lead {
   id: string
   company_name: string
@@ -28,6 +30,7 @@ export interface Lead {
   pitch_pdf_url?: string | null
   pitch_product_id?: string | null
   pitch_fallback?: boolean
+  followup_due?: FollowupDue | null // set while a follow-up email is due (no reply yet)
 }
 
 export interface Analysis {

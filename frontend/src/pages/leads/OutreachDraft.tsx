@@ -62,7 +62,7 @@ export default function OutreachDraft({ lead, message, onChange, onReplace, onCl
   return (
     <Card className="space-y-4">
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t('leads.draft.title')}</h2>
+        <h2 className="text-lg font-semibold">{t(message.kind === 'followup' ? 'leads.followup.draftTitle' : 'leads.draft.title')}</h2>
         <Button variant="ghost" onClick={() => onClose()}>{t('leads.draft.close')}</Button>
       </div>
       <p role="note" className="bg-amber-50 border border-amber-300 rounded-md p-3 font-semibold">{t('leads.draft.notSent')}</p>

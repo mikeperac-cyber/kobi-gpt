@@ -250,6 +250,8 @@
       "title": "Alıcılar",
       "summary_one": "{{count}} alıcı adayı, {{pending}} mesaj onayınızı bekliyor",
       "summary_other": "{{count}} alıcı adayı, {{pending}} mesaj onayınızı bekliyor",
+      "followups_one": "{{count}} alıcıya takip e-postası gönderme zamanı geldi",
+      "followups_other": "{{count}} alıcıya takip e-postası gönderme zamanı geldi",
       "find": "Alıcı bul"
     },
     "notif": {
@@ -675,6 +677,15 @@
       "toApprovals": "Onay bekleyenlere git",
       "close": "Taslağı kapat"
     },
+    "followup": {
+      "badge": "Takip zamanı",
+      "title": "Takip e-postası gönderme zamanı",
+      "body": "{{date}} tarihinde gönderdiğiniz e-postaya henüz bir yanıt kaydedilmedi.",
+      "checkFirst": "Alıcı size e-postayla yanıt verdiyse önce yanıtı aşağıya yapıştırın. O zaman takip e-postasına gerek kalmaz.",
+      "last": "Bu alıcıya göndereceğiniz son takip e-postası bu olacak.",
+      "prepare": "Takip e-postası hazırla",
+      "draftTitle": "Takip e-postası taslağı"
+    },
     "reply": {
       "title": "Alıcının yanıtını değerlendirin",
       "label": "Alıcının yanıtını yapıştırın",
@@ -772,6 +783,7 @@
       "cold": "Tanıtım e-postası",
       "rfq_answer": "Teklif talebi yanıtı",
       "reply": "Yanıt e-postası",
+      "followup": "Takip e-postası",
       "quote": "Teklif"
     },
     "approve": "Onayla ve Gönder",
@@ -1732,6 +1744,7 @@
       "compliance_report": "Uyum raporu",
       "lead_search": "Alıcı arama",
       "outreach_draft": "Tanıtım e-postası taslağı",
+      "followup_draft": "Takip e-postası taslağı",
       "reply_analysis": "Alıcının yanıtını değerlendirme",
       "lead_pitch": "Alıcıya özel tanıtım",
       "business_pulse": "Haftalık iş özeti",

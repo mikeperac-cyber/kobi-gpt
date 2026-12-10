@@ -11,6 +11,7 @@ import { formatDate, formatMoney, parseLocaleNumber } from '../../i18n/format'
 import Field from '../../components/ui/Field'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
+import FollowupCard from './FollowupCard'
 import OutreachDraft from './OutreachDraft'
 import ReplyAssistant from './ReplyAssistant'
 import SampleTask from './SampleTask'
@@ -158,6 +159,10 @@ export default function LeadDetail() {
         {blocked && <p id="dnc-note" className="text-sm text-slate-700">{t('leads.detail.blocked')}</p>}
         {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
       </Card>
+
+      {lead.followup_due && !blocked && !draft && (
+        <FollowupCard lead={id} due={lead.followup_due} onDraft={(m) => { setDraft(m); countsChanged(); void load() }} />
+      )}
 
       <div ref={draftRef}>
         {draft && <OutreachDraft lead={id} message={draft} onChange={(m) => { setDraft(m); void load() }} onReplace={(m) => { setDraft(m); void load() }} onClose={(e) => { setDraft(null); void load().then(() => e && setErr(e)) }} />}

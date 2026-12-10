@@ -466,7 +466,7 @@
     "instructionPh": "E.g. shorter, more technical"
   },
   "compliance": {
-    "title": "Compliance Guard",
+    "title": "Compliance & HS code",
     "intro": "Find your product's customs code, then see the target market's rules and Turkish state incentives. Every item links to an official source.",
     "product": "Product",
     "noProducts": "Add a product first.",
@@ -1172,7 +1172,7 @@
     "reason": "Reason (shown to the producer)"
   },
   "command": {
-    "title": "Command Center",
+    "title": "My business",
     "pulse": {
       "title": "Weekly business pulse",
       "refresh": "Refresh",

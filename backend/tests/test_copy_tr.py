@@ -107,3 +107,9 @@ def test_credit_expiry_matches_terms():
     tr = flat(load("tr"))
     assert "Aylık plan kredileri ay sonunda sona erer. Ek kredilerin süresi dolmaz." in tr["billing.how"]
     assert "hiç bitmez" not in tr["billing.how"] and "süresizdir" in tr["terms.sections.4.body"]
+
+
+def test_errors_do_not_blame_and_say_what_next():
+    errors = load("tr")["errors"]
+    assert errors["bad_photo"] == "Bu fotoğraf bulunamadı. Lütfen yeniden yükleyin."
+    assert not [k for k, v in errors.items() if "size ait değil" in v]

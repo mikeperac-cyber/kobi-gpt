@@ -46,8 +46,8 @@
 | `errors.file_too_large` | Dosya çok büyük (en fazla 2 MB). | Dosya çok büyük. En fazla 2 MB yükleyebilirsiniz. |
 | `errors.import_invalid` | CSV içinde geçersiz satırlar var; hiçbir kayıt yazılmadı. | CSV dosyasında geçersiz satırlar olduğu için hiçbir kayıt eklenmedi. Satırları düzeltip yeniden yükleyin. |
 | `errors.source_note_required` | Bu kişinin nereden geldiğini yazın (kaynak notu). | Bu kişinin bilgisini nereden aldığınızı yazın (kaynak notu). |
-| `errors.lead_blocked` | Bu kişi iletişimi reddetti; durumu değiştirilemez. | Bu kişi iletişim istemiyor. Durumu değiştirilemez. |
-| `errors.do_not_contact` | Bu kişi iletişimi reddetti; mesaj hazırlanamaz veya onaylanamaz. | Bu kişi iletişim istemiyor. Bu kişiye mesaj hazırlanamaz veya onaylanamaz. |
+| `errors.lead_blocked` | Bu kişi iletişimi reddetti; durumu değiştirilemez. | Bu kişi iletişime kapalı olarak işaretli. Durumu değiştirilemez. |
+| `errors.do_not_contact` | Bu kişi iletişimi reddetti; mesaj hazırlanamaz veya onaylanamaz. | Bu kişi iletişime kapalı olarak işaretli. Bu kişiye mesaj hazırlanamaz veya onaylanamaz. |
 | `errors.price_in_message` | Mesajlarda fiyat veya tutar bulunamaz. Lütfen kaldırıp tekrar deneyin. | Mesajda fiyat veya tutar olamaz. Fiyatı kaldırıp tekrar deneyin, fiyatı teklifle gönderin. |
 | `errors.daily_limit` | Günlük 20 ilk iletişim onayı sınırına ulaşıldı. Yarın tekrar deneyin. | Bugün onaylanabilecek 20 tanıtım e-postası sınırına ulaştınız. Yarın tekrar deneyin. |
 | `errors.not_draft` | Bu mesaj artık taslak değil. | Bu mesaj artık taslak değil. Sayfayı yenileyin. |
@@ -124,7 +124,7 @@
 | `leads.scoreEstimated` | Skor tahminidir: kaynak, ürün uyumu, ülke ve e-posta puanlarının toplamı. | Puan tahminidir. Kaynak, ürün uyumu, ülke ve e-posta puanlarının toplamıdır. |
 | `leads.scoreOf` | Skor {{n}}; ayrıntıyı göster | Puan {{n}}, ayrıntıyı göster |
 | `leads.breakdown.title` | Skor ayrıntısı (tahmini) | Puan ayrıntısı (tahmini) |
-| `leads.status.do_not_contact` | İletişim kurma | İletişim istemiyor |
+| `leads.status.do_not_contact` | İletişim kurma | İletişime kapalı |
 | `leads.sourceNoteHint` | KVKK/GDPR gereği bir kişinin verisini nereden aldığınızı kaydetmeniz gerekir; kişi sorarsa kaynağı gösterebilirsiniz. Örnekler: Anuga 2025 fuar kataloğu, Kolay İhracat Platformu alıcı listesi, kartvizit. | KVKK ve GDPR gereği, bir kişinin verisini nereden aldığınızı kaydetmeniz gerekir. Kişi sorarsa kaynağı gösterebilirsiniz. Örnekler: Anuga 2025 fuar kataloğu, Kolay İhracat Platformu alıcı listesi, kartvizit. |
 | `leads.form.title` | Elle lead ekle | Alıcı adayını elle ekle |
 | `leads.form.submit` | Lead ekle | Ekle |
@@ -134,10 +134,10 @@
 | `leads.detail.dealValue` | Anlaşma tutarı | Satış tutarı |
 | `leads.detail.dealHint` | Bu satışın toplam tutarı nedir? Panelde 'kazanılan ihracat' olarak gösterilir; yalnızca siz görürsünüz. | Bu satışın toplam tutarını girin. Tutar panoda 'Gerçekleşen satışlar' altında gösterilir ve yalnızca siz görürsünüz. |
 | `leads.detail.prepare` | İlk teması hazırla | Tanıtım e-postası hazırla |
-| `leads.detail.blocked` | Bu kişi iletişimi reddetti; mesaj hazırlanamaz. | Bu kişi iletişim istemiyor. Mesaj hazırlanamaz. |
-| `leads.detail.markDnc` | İletişim kurma | İletişim istemiyor |
+| `leads.detail.blocked` | Bu kişi iletişimi reddetti; mesaj hazırlanamaz. | Bu kişi iletişime kapalı olarak işaretli. Mesaj hazırlanamaz. |
+| `leads.detail.markDnc` | İletişim kurma | İletişime kapat |
 | `leads.detail.confirmBody` | Bu lead'in durumu '{{status}}' olarak değiştirilecek. Emin misiniz? | Bu alıcı adayının durumu '{{status}}' olarak değiştirilecek. Emin misiniz? |
-| `leads.detail.dncWarn` | 'İletişim kurma' geri alınamaz: bu kişiye bir daha mesaj hazırlanamaz. | 'İletişim istemiyor' işareti geri alınamaz. Bu kişiye bir daha mesaj hazırlanamaz. |
+| `leads.detail.dncWarn` | 'İletişim kurma' geri alınamaz: bu kişiye bir daha mesaj hazırlanamaz. | 'İletişime kapalı' işareti geri alınamaz. Bu kişiye bir daha mesaj hazırlanamaz. |
 | `leads.detail.msgStatus.sent` | Mail uygulamasına aktarıldı | E-posta uygulamanıza aktarıldı |
 | `leads.draft.title` | İlk temas taslağı | Tanıtım e-postası taslağı |
 | `leads.draft.notSent` | Bu taslak henüz gönderilmedi; onay kuyruğundan onaylamanız gerekir. | Bu taslak henüz gönderilmedi. Göndermek için Onay bekleyenler sayfasından onaylayın. |
@@ -151,15 +151,15 @@
 | `leads.reply.noAnalysis` | Yapay zekâ şu an analiz yapamadı; yalnızca güvenlik kontrolleri çalıştı. Yanıtı kendiniz okuyun. | Yapay zekâ şu an yanıtı değerlendiremedi, yalnızca güvenlik kontrolleri yapıldı. Lütfen yanıtı kendiniz okuyun. |
 | `leads.reply.flags.payment_change` | Ödeme bilgisinin (hesap/IBAN) değiştiği söyleniyor. Bu, ihracat dolandırıcılığında çok görülen bir yöntemdir; telefonla doğrulayın. | Alıcı, ödeme bilgilerinin (hesap veya IBAN) değiştiğini söylüyor. Bu, ihracat dolandırıcılığında sık görülen bir yöntemdir. Bildiğiniz bir numarayı arayarak doğrulayın. |
 | `leads.reply.flags.urgency` | Aşırı acele ettiriliyor. Dolandırıcılar düşünmenize zaman bırakmamaya çalışır. | Alıcı sizi aşırı acele ettiriyor. Dolandırıcılar düşünmenize fırsat vermemeye çalışır. |
-| `leads.reply.flags.domain_mismatch` | Yanıttaki e-posta alanı, lead'in kayıtlı e-posta alanından farklı. Kimlik taklidi olabilir. | Yanıt, bu alıcı adayının kayıtlı e-posta alan adından farklı bir adresten geldi. Biri alıcıyı taklit ediyor olabilir. |
+| `leads.reply.flags.domain_mismatch` | Yanıttaki e-posta alanı, lead'in kayıtlı e-posta alanından farklı. Kimlik taklidi olabilir. | Yanıtta, bu alıcı adayının kayıtlı alan adından farklı bir e-posta adresi geçiyor. Biri alıcıyı taklit ediyor olabilir. |
 | `leads.reply.flags.upfront_payment` | Peşin veya tam ön ödeme isteniyor. Bu, dolandırıcılıkta sık görülür; akreditif veya kısmi ödeme tercih edin. | Alıcı ödemenin tamamını peşin istiyor. Bu, dolandırıcılıkta sık görülür. Akreditif veya kısmi ön ödeme önerin. |
 | `leads.reply.suggested` | Önerilen yanıt taslağı hazır; henüz gönderilmedi. | Önerilen yanıt taslağı hazır. Henüz gönderilmedi. |
 | `leads.reply.toApprovals` | Onay kuyruğuna git | Onay bekleyenlere git |
-| `leads.reply.optOut` | Alıcı iletişim istemiyor — lead 'İletişim kurma' olarak işaretlendi. | Alıcı iletişim istemiyor. Kayıt 'İletişim istemiyor' olarak işaretlendi. |
+| `leads.reply.optOut` | Alıcı iletişim istemiyor — lead 'İletişim kurma' olarak işaretlendi. | Alıcı iletişim istemiyor. Kayıt 'İletişime kapalı' olarak işaretlendi. |
 | `leads.reply.optOutKeyword` | Bu karar, yanıttaki açık bir 'iletişim kurmayın' ifadesinden otomatik alındı. | Bu işaret, yanıttaki açık bir 'bizimle iletişime geçmeyin' ifadesi nedeniyle otomatik olarak konuldu. |
 | `leads.finder.legalNote` | Ajan yalnızca firmaların kendi sitelerinde herkese açık yayımladığı kurumsal iletişim adreslerini (ör. info@) alır, kişisel e-postaları kaydetmez. Hiçbir mesaj siz onaylamadan gönderilmez. | Arama yalnızca firmaların kendi sitelerinde herkese açık olarak yayımladığı kurumsal iletişim adreslerini (ör. info@) alır. Kişisel e-posta adresleri kaydedilmez. Hiçbir mesaj siz onaylamadan gönderilmez. |
 | `leads.finder.unverified` | Doğrulanmadı — iletişime geçmeden önce firmanın sitesine göz atın. | Doğrulanmadı. İletişime geçmeden önce firmanın sitesine göz atın. |
-| `leads.finder.steps.qualify.explain` | Her firmanın ürününüze uyup uymadığı sitedeki kanıta göre kontrol edilir. | Her firmanın ürününüzle ilgilenip ilgilenmediği, sitesindeki bilgilere göre değerlendirilir. |
+| `leads.finder.steps.qualify.explain` | Her firmanın ürününüze uyup uymadığı sitedeki kanıta göre kontrol edilir. | Her firmanın ürününüze uyup uymadığı, sitesindeki bilgilere göre kontrol edilir. |
 | `leads.pitch.fallback` | Sunum metni yapay zekâ olmadan, hazır şablonla hazırlandı; göndermeden önce kontrol edin. | Sunum metni yapay zekâ kullanılmadan, hazır şablonla hazırlandı. Göndermeden önce kontrol edin. |
 | `approvals.title` | Onay Bekleyenler | Onay bekleyenler |
 | `approvals.intro` | Hiçbir mesaj veya teklif siz onaylamadan çıkmaz. | Hiçbir mesaj veya teklif siz onaylamadan gönderilmez. |
@@ -181,11 +181,10 @@
 | `quotes.docs.hint` | Belgeler alıcının dilinde hazırlanır. Koli sayısı, ölçüler ve son ağırlıkları paketlemeden sonra siz doldurursunuz; gümrük işlemleri için gümrük müşavirinize kontrol ettirin. | Belgeler alıcının dilinde hazırlanır. Koli sayısını, ölçüleri ve kesin ağırlıkları paketlemeden sonra siz doldurursunuz. Gümrük işlemlerinden önce belgeleri gümrük müşavirinize kontrol ettirin. |
 | `pipeline.title` | Süreç | Satış süreci |
 | `pipeline.stats.leads` | Alıcı | Alıcı adayı |
-| `pipeline.stats.messages_sent` | Aktarılan mesaj | Gönderilen mesaj |
 | `pipeline.stats.quotes_sent` | Giden teklif | Gönderilen teklif |
 | `pipeline.stats.won` | Kazanılan | Gerçekleşen satış |
 | `pipeline.statsNote` | Gerçek kayıtlardan sayılır. | Sayılar kayıtlarınızdan hesaplanır. |
-| `pipeline.col.do_not_contact` | İletişim kurma | İletişim istemiyor |
+| `pipeline.col.do_not_contact` | İletişim kurma | İletişime kapalı |
 | `pipeline.empty` | Boş | Kayıt yok |
 | `demo.guide.fallbacks` | Yedek kullanılan adımlar (son iş) | Hazır şablonla tamamlanan adımlar (son iş) |
 | `demo.guide.steps.dashboard` | Bozkurt panosunu gösterin; yol haritası 1/4. | Bozkurt panosunu gösterin. Yol haritası 1/4. |
@@ -216,16 +215,16 @@
 | `verify.intro` | Vergi levhanızı ve sertifikalarınızı yükleyin. Belgeleriniz ekibimiz tarafından kontrol edilir. Alıcılar belgenin kendisini görmez; vitrininizde yalnızca 'Belgeler kontrol edildi' etiketini ve kontrol edilen sertifikaları görür. Kontrol edilmeyen sertifikalar 'Üretici beyanı' olarak gösterilir. | Vergi levhanızı ve sertifikalarınızı yükleyin, belgelerinizi ekibimiz kontrol eder. Alıcılar belgenin kendisini görmez. Vitrininizde yalnızca 'Belgeler kontrol edildi' etiketi ve kontrol edilen sertifikalar görünür. Kontrol edilmeyen sertifikalar 'Üretici beyanı' olarak gösterilir. |
 | `command.title` | Komuta Merkezi | İşletmem |
 | `command.pulse.steps.narrative.explain` | Yazı yalnızca bu sayılara dayanır; sayılarla desteklenmeyen cümleler atılır. | Özet yalnızca bu sayılara dayanır. Sayılarla desteklenmeyen cümleler çıkarılır. |
-| `command.pulse.metrics.messages_sent_7d` | Giden mesaj (7 gün) | Gönderilen mesaj (7 gün) |
+| `command.pulse.metrics.messages_sent_7d` | Giden mesaj (7 gün) | Aktarılan mesaj (7 gün) |
 | `command.pulse.metrics.won_7d` | Kazanılan (7 gün) | Gerçekleşen satış (7 gün) |
 | `command.crm.title` | Müşteri hunisi | Müşteri aşamaları |
 | `command.crm.stages.lead` | Aday | Alıcı adayı |
-| `command.crm.closed` | Kapanan (kaybedilen veya iletişimi reddeden): {{count}} | Kapanan (kaybedilen veya iletişim istemeyen): {{count}} |
+| `command.crm.closed` | Kapanan (kaybedilen veya iletişimi reddeden): {{count}} | Kapanan (kaybedilen veya iletişime kapalı): {{count}} |
 | `command.crm.won` | Kazanılan toplam (para birimleri çevrilmez) | Gerçekleşen satışların toplamı (para birimleri birbirine çevrilmez) |
 | `command.crm.open` | Süreç sayfasını aç | Satış süreci sayfasını aç |
 | `command.ledger.enter` | Değer girmek için Ürünlerim sayfasına gidin | Değer girmek için Ürünler sayfasına gidin |
 | `command.ledger.note` | Marjlar yalnızca sizin girdiğiniz maliyet ve fiyatlardan hesaplanır; tahmini bir değerdir ve vergi veya lojistik içermez. | Marjlar yalnızca girdiğiniz maliyet ve fiyatlardan hesaplanan tahmini değerlerdir. Vergi ve lojistik giderleri dahil değildir. |
-| `command.profile.intro` | Bu profil, ileride yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olacak. Hiçbir şey siz Kaydet'e basmadan kaydedilmez. | Bu profil, yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olur. Kaydet'e basmadığınız sürece hiçbir değişiklik kaydedilmez. |
+| `command.profile.intro` | Bu profil, ileride yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olacak. Hiçbir şey siz Kaydet'e basmadan kaydedilmez. | Bu profil, ileride yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olacak. Kaydet'e basmadığınız sürece hiçbir değişiklik kaydedilmez. |
 | `command.profile.draft` | AI ile taslak oluştur | Yapay zekâ ile taslak oluştur |
 | `command.profile.draftNote` | Yapay zekâ taslağı — kaydetmeden önce kontrol edin | Yapay zekâ taslağıdır. Kaydetmeden önce kontrol edin. |
 | `command.profile.draftConfirm` | Kaydedilmemiş değişiklikleriniz var. Taslak oluşturulursa bunların yerine geçer. Devam edilsin mi? | Kaydedilmemiş değişiklikleriniz var. Yeni taslak bunların yerine geçecek. Devam edilsin mi? |
@@ -286,9 +285,8 @@
 | `landing.week.steps.3.what` | İlk teklif isteği vitrinden gelir. | Vitrinden ilk teklif talebi gelir. |
 | `landing.week.caption` | Örnek senaryo — gerçek bir firma değildir. Süreler tahminidir. | Örnek senaryodur, gerçek bir firma değildir. Süreler tahminidir. |
 | `landing.trust.items.0.d` | Yapay zekâ taslak hazırlar; gönderen, fiyat veren, imzalayan sizsiniz. | Yapay zekâ yalnızca taslak hazırlar. Gönderen, fiyat veren ve imzalayan sizsiniz. |
-| `landing.trust.items.1.t` | Uydurma kural yok | Kaynaksız bilgi yok |
 | `landing.trust.items.1.d` | Mevzuat bilgisi yalnızca kontrol edilmiş kaynaklardan gelir, tarihiyle. | Mevzuat bilgileri yalnızca kontrol edilmiş resmi kaynaklardan gelir ve son doğrulama tarihiyle gösterilir. |
-| `landing.trust.items.2.t` | Verileriniz sizin | Verileriniz güvende |
+| `landing.trust.items.2.t` | Verileriniz sizin | Verileriniz sizindir |
 | `landing.trust.items.2.d` | Verileriniz KVKK kapsamında korunur; taban fiyatınız alıcıya asla gösterilmez. | Verileriniz KVKK kapsamında korunur. Taban fiyatınız alıcılara hiçbir zaman gösterilmez. |
 | `billing.how` | Her yapay zekâ işlemi kredi kullanır. Kredi yalnızca işlem başarılı olursa düşer; bir adım başarısız olursa krediniz gitmez. Aylık plan kredileri ay sonunda yenilenir, ek krediler hiç bitmez. | Her yapay zekâ işlemi kredi kullanır. Kredi yalnızca işlem başarılı olursa düşer. Aylık plan kredileri ay sonunda sona erer. Ek kredilerin süresi dolmaz. |
 | `billing.getMoreIntro` | Şimdilik ödeme kartla değil, havale/EFT ile yapılıyor. İsteğinizi gönderin, size e-postayla dönelim; ödeme sonrası krediniz hesabınıza eklenir. | Şimdilik ödemeyi kartla değil, havale veya EFT ile alıyoruz. İsteğinizi gönderin, size e-postayla dönelim. Ödemeniz ulaşınca kredi hesabınıza eklenir. |

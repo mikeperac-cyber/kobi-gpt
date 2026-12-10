@@ -113,3 +113,31 @@ def test_errors_do_not_blame_and_say_what_next():
     errors = load("tr")["errors"]
     assert errors["bad_photo"] == "Bu fotoğraf bulunamadı. Lütfen yeniden yükleyin."
     assert not [k for k, v in errors.items() if "size ait değil" in v]
+
+
+def test_style_block_keeps_translations_faithful():
+    from app.services.llm_service import render_prompt
+    out = render_prompt("admin_ping", {})
+    assert "When you translate, stay faithful to the source" in out
+
+
+CLAIMS = {  # wording must not claim more than the code checks or does
+    "leads.reply.flags.domain_mismatch": "Yanıtta, bu alıcı adayının kayıtlı alan adından farklı bir e-posta adresi geçiyor. Biri alıcıyı taklit ediyor olabilir.",
+    "command.profile.intro": "Bu profil, ileride yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olacak. Kaydet'e basmadığınız sürece hiçbir değişiklik kaydedilmez.",
+    "pipeline.stats.messages_sent": "Aktarılan mesaj",
+    "command.pulse.metrics.messages_sent_7d": "Aktarılan mesaj (7 gün)",
+    "landing.trust.items.1.t": "Uydurma kural yok",
+    "landing.trust.items.2.t": "Verileriniz sizindir",
+    "leads.finder.steps.qualify.explain": "Her firmanın ürününüze uyup uymadığı, sitesindeki bilgilere göre kontrol edilir.",
+    "leads.status.do_not_contact": "İletişime kapalı",
+}
+
+
+@pytest.mark.parametrize("key", sorted(CLAIMS))
+def test_claims_match_what_the_code_does(key):
+    assert flat(load("tr"))[key] == CLAIMS[key]
+
+
+def test_no_contact_label_does_not_claim_the_buyer_refused():
+    tr = flat(load("tr"))
+    assert not [k for k, v in tr.items() if "İletişim istemiyor" in v or "iletişimi reddetti" in v]

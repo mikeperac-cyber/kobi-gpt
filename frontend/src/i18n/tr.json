@@ -139,8 +139,8 @@
     "kb_id_exists": "Bu kimlikle bir kayıt zaten var.",
     "import_invalid": "CSV dosyasında geçersiz satırlar olduğu için hiçbir kayıt eklenmedi. Satırları düzeltip yeniden yükleyin.",
     "source_note_required": "Bu kişinin bilgisini nereden aldığınızı yazın (kaynak notu).",
-    "lead_blocked": "Bu kişi iletişim istemiyor. Durumu değiştirilemez.",
-    "do_not_contact": "Bu kişi iletişim istemiyor. Bu kişiye mesaj hazırlanamaz veya onaylanamaz.",
+    "lead_blocked": "Bu kişi iletişime kapalı olarak işaretli. Durumu değiştirilemez.",
+    "do_not_contact": "Bu kişi iletişime kapalı olarak işaretli. Bu kişiye mesaj hazırlanamaz veya onaylanamaz.",
     "price_in_message": "Mesajda fiyat veya tutar olamaz. Fiyatı kaldırıp tekrar deneyin, fiyatı teklifle gönderin.",
     "daily_limit": "Bugün onaylanabilecek 20 tanıtım e-postası sınırına ulaştınız. Yarın tekrar deneyin.",
     "not_draft": "Bu mesaj artık taslak değil. Sayfayı yenileyin.",
@@ -575,7 +575,7 @@
       "quoted": "Teklif verildi",
       "won": "Kazanıldı",
       "lost": "Kaybedildi",
-      "do_not_contact": "İletişim istemiyor"
+      "do_not_contact": "İletişime kapalı"
     },
     "sourceNoteLabel": "Bu kişiyi nereden buldunuz?",
     "sourceNoteHint": "KVKK ve GDPR gereği, bir kişinin verisini nereden aldığınızı kaydetmeniz gerekir. Kişi sorarsa kaynağı gösterebilirsiniz. Örnekler: Anuga 2025 fuar kataloğu, Kolay İhracat Platformu alıcı listesi, kartvizit.",
@@ -630,14 +630,14 @@
       "quantity": "Miktar",
       "prepare": "Tanıtım e-postası hazırla",
       "preparing": "Hazırlanıyor…",
-      "blocked": "Bu kişi iletişim istemiyor. Mesaj hazırlanamaz.",
+      "blocked": "Bu kişi iletişime kapalı olarak işaretli. Mesaj hazırlanamaz.",
       "markWon": "Kazanıldı",
       "markLost": "Kaybedildi",
-      "markDnc": "İletişim istemiyor",
+      "markDnc": "İletişime kapat",
       "confirmTitle": "Durumu değiştir",
       "confirmBody": "Bu alıcı adayının durumu '{{status}}' olarak değiştirilecek. Emin misiniz?",
       "confirm": "Evet, değiştir",
-      "dncWarn": "'İletişim istemiyor' işareti geri alınamaz. Bu kişiye bir daha mesaj hazırlanamaz.",
+      "dncWarn": "'İletişime kapalı' işareti geri alınamaz. Bu kişiye bir daha mesaj hazırlanamaz.",
       "history": "Mesaj geçmişi",
       "noHistory": "Henüz mesaj yok.",
       "inbound": "Gelen yanıt",
@@ -699,13 +699,13 @@
       "flags": {
         "payment_change": "Alıcı, ödeme bilgilerinin (hesap veya IBAN) değiştiğini söylüyor. Bu, ihracat dolandırıcılığında sık görülen bir yöntemdir. Bildiğiniz bir numarayı arayarak doğrulayın.",
         "urgency": "Alıcı sizi aşırı acele ettiriyor. Dolandırıcılar düşünmenize fırsat vermemeye çalışır.",
-        "domain_mismatch": "Yanıt, bu alıcı adayının kayıtlı e-posta alan adından farklı bir adresten geldi. Biri alıcıyı taklit ediyor olabilir.",
+        "domain_mismatch": "Yanıtta, bu alıcı adayının kayıtlı alan adından farklı bir e-posta adresi geçiyor. Biri alıcıyı taklit ediyor olabilir.",
         "upfront_payment": "Alıcı ödemenin tamamını peşin istiyor. Bu, dolandırıcılıkta sık görülür. Akreditif veya kısmi ön ödeme önerin."
       },
       "suggested": "Önerilen yanıt taslağı hazır. Henüz gönderilmedi.",
       "editDraft": "Taslağı düzenle",
       "toApprovals": "Onay bekleyenlere git",
-      "optOut": "Alıcı iletişim istemiyor. Kayıt 'İletişim istemiyor' olarak işaretlendi.",
+      "optOut": "Alıcı iletişim istemiyor. Kayıt 'İletişime kapalı' olarak işaretlendi.",
       "optOutKeyword": "Bu işaret, yanıttaki açık bir 'bizimle iletişime geçmeyin' ifadesi nedeniyle otomatik olarak konuldu."
     },
     "finder": {
@@ -748,7 +748,7 @@
         },
         "qualify": {
           "label": "Alıcılar değerlendiriliyor…",
-          "explain": "Her firmanın ürününüzle ilgilenip ilgilenmediği, sitesindeki bilgilere göre değerlendirilir."
+          "explain": "Her firmanın ürününüze uyup uymadığı, sitesindeki bilgilere göre kontrol edilir."
         }
       }
     },
@@ -845,7 +845,7 @@
     "title": "Satış süreci",
     "stats": {
       "leads": "Alıcı adayı",
-      "messages_sent": "Gönderilen mesaj",
+      "messages_sent": "Aktarılan mesaj",
       "replies": "Gelen yanıt",
       "quotes_sent": "Gönderilen teklif",
       "won": "Gerçekleşen satış"
@@ -859,7 +859,7 @@
       "quoted": "Teklif verildi",
       "won": "Kazanıldı",
       "lost": "Kaybedildi",
-      "do_not_contact": "İletişim istemiyor"
+      "do_not_contact": "İletişime kapalı"
     },
     "empty": "Kayıt yok",
     "loadError": "Süreç yüklenemedi."
@@ -1195,7 +1195,7 @@
         "pending_approvals": "Onay bekleyen taslak",
         "new_leads_7d": "Yeni alıcı (7 gün)",
         "rfqs_7d": "Teklif talebi (7 gün)",
-        "messages_sent_7d": "Gönderilen mesaj (7 gün)",
+        "messages_sent_7d": "Aktarılan mesaj (7 gün)",
         "quotes_open": "Açık teklif",
         "won_7d": "Gerçekleşen satış (7 gün)",
         "products_missing_cost": "Maliyeti girilmemiş ürün",
@@ -1210,7 +1210,7 @@
         "active": "Aktif",
         "loyal": "Sadık"
       },
-      "closed": "Kapanan (kaybedilen veya iletişim istemeyen): {{count}}",
+      "closed": "Kapanan (kaybedilen veya iletişime kapalı): {{count}}",
       "won": "Gerçekleşen satışların toplamı (para birimleri birbirine çevrilmez)",
       "open": "Satış süreci sayfasını aç"
     },
@@ -1230,7 +1230,7 @@
     },
     "profile": {
       "title": "İşletme profili",
-      "intro": "Bu profil, yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olur. Kaydet'e basmadığınız sürece hiçbir değişiklik kaydedilmez.",
+      "intro": "Bu profil, ileride yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olacak. Kaydet'e basmadığınız sürece hiçbir değişiklik kaydedilmez.",
       "draft": "Yapay zekâ ile taslak oluştur",
       "draftNote": "Yapay zekâ taslağıdır. Kaydetmeden önce kontrol edin.",
       "draftConfirm": "Kaydedilmemiş değişiklikleriniz var. Yeni taslak bunların yerine geçecek. Devam edilsin mi?",
@@ -1675,11 +1675,11 @@
           "d": "Yapay zekâ yalnızca taslak hazırlar. Gönderen, fiyat veren ve imzalayan sizsiniz."
         },
         {
-          "t": "Kaynaksız bilgi yok",
+          "t": "Uydurma kural yok",
           "d": "Mevzuat bilgileri yalnızca kontrol edilmiş resmi kaynaklardan gelir ve son doğrulama tarihiyle gösterilir."
         },
         {
-          "t": "Verileriniz güvende",
+          "t": "Verileriniz sizindir",
           "d": "Verileriniz KVKK kapsamında korunur. Taban fiyatınız alıcılara hiçbir zaman gösterilmez."
         }
       ]

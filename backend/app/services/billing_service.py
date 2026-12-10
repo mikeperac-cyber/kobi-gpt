@@ -20,6 +20,7 @@ DEFAULT_PRICES = {
     "storefront": 10, "storefront_section": 1, "gtip": 2, "compliance_report": 5, "lead_search": 5,
     "outreach_draft": 1, "reply_analysis": 1, "lead_pitch": 1, "business_pulse": 2, "profile_draft": 1,
     "product_draft": 1, "form_draft": 1, "ad_copy": 2, "finance_review": 3, "document_draft": 2,
+    "followup_draft": 1,
 }
 # monthly allowance and the list price in EUR (shown, not charged yet)
 DEFAULT_PLANS = {

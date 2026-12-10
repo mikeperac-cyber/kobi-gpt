@@ -6,6 +6,7 @@ from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.models.message import DraftIn, MessageEditIn, RejectIn, ReplyIn
 from app.services import outreach_service as svc
+from app.services.followup_service import draft_followup, due_for
 from app.services.storefront_service import published_url
 
 router = APIRouter()
@@ -34,6 +35,20 @@ async def draft(lead_id: str, body: DraftIn, company: dict = Depends(current_com
     url = await published_url(cid)
     msg = await svc.draft_first_contact(lead, company, await _products(cid), url, body.tone,
                                         user.get("ui_language", "tr"))
+    return to_json(msg)
+
+
+@router.post("/leads/{lead_id}/followup", status_code=201)
+async def followup(lead_id: str, company: dict = Depends(current_company), user: dict = Depends(current_user)):
+    cid = str(company["_id"])
+    lead = await owned("leads", lead_id, cid)
+    if lead["status"] == "do_not_contact":
+        raise svc.err(409, "do_not_contact")
+    due = await due_for(get_db(), lead)
+    if not due:
+        raise svc.err(409, "not_due")
+    msg = await draft_followup(lead, company, await _products(cid), await published_url(cid), due,
+                               user.get("ui_language", "tr"))
     return to_json(msg)
 
 

@@ -22,6 +22,10 @@ class DraftOut(BaseModel):
     body: str
 
 
+class FollowupOut(BaseModel):
+    body: str
+
+
 class TranslationOut(BaseModel):
     text: str
 

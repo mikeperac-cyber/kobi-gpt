@@ -286,3 +286,42 @@ def test_every_prompt_ends_with_the_turkish_style():
     out = render_prompt("admin_ping", {})
     assert out.rstrip().endswith((PROMPTS / "style" / "turkish.md").read_text(encoding="utf-8").rstrip())
     assert "tanıtım e-postası" in out and "alıcı adayı" in out
+
+
+def test_light_model_falls_back_to_main(monkeypatch):
+    from app.services import llm_service
+    monkeypatch.setenv("LLM_MODEL", "big")
+    monkeypatch.setenv("LLM_MODEL_LIGHT", "")
+    get_settings.cache_clear()
+    assert llm_service._model(True) == "big" and llm_service._model(False) == "big"
+
+
+def test_light_model_used_only_when_asked(monkeypatch):
+    from app.services import llm_service
+    monkeypatch.setenv("LLM_MODEL", "big")
+    monkeypatch.setenv("LLM_MODEL_LIGHT", "small")
+    get_settings.cache_clear()
+    assert llm_service._model(True) == "small" and llm_service._model(False) == "big"
+
+
+async def test_generate_json_light_builds_light_provider(db, monkeypatch):
+    from app.services import llm_service
+    built = []
+
+    class Rec:
+        def __init__(self, key, model):
+            built.append(model)
+
+        async def complete(self, prompt, images, timeout, json_mode):
+            return '{"ok": true, "echo": "x"}'
+
+    set_provider(None)
+    monkeypatch.setitem(llm_service._PROVIDERS, "anthropic", Rec)
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setenv("LLM_MODEL", "big")
+    monkeypatch.setenv("LLM_MODEL_LIGHT", "small")
+    get_settings.cache_clear()
+    await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None, light=True)
+    await generate_json("admin_ping", {}, PingOut, run_type="test", company_id=None)
+    assert built == ["small", "big"]

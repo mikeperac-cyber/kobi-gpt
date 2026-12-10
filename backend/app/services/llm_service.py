@@ -178,14 +178,19 @@ def set_provider(p: Provider | None) -> None:
     _provider = p
 
 
-def _get_provider() -> Provider:
+def _model(light: bool) -> str:
+    s = get_settings()
+    return (s.llm_model_light if light else "") or s.llm_model
+
+
+def _get_provider(light: bool = False) -> Provider:
     if _provider is not None:
         return _provider
     s = get_settings()
     cls = _PROVIDERS.get(s.llm_provider)
     if cls is None or not s.llm_key:
         raise LLMNotConfigured(f"no API key configured for provider '{s.llm_provider}'")
-    return cls(s.llm_key, s.llm_model)
+    return cls(s.llm_key, _model(light))
 
 
 def _has_private_price(v) -> bool:
@@ -251,11 +256,12 @@ async def generate_text(name, context, *, run_type, company_id, images=(), timeo
 _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 
-async def generate_json(name, context, schema: type[M], *, run_type, company_id, images=(), timeout=None) -> M:
+async def generate_json(name, context, schema: type[M], *, run_type, company_id, images=(), timeout=None,
+                        light: bool = False) -> M:
     prompt = render_prompt(name, context)
 
     async def work():
-        provider, current = _get_provider(), prompt
+        provider, current = _get_provider(light), prompt
         raw = ""
         for _ in range(3):
             raw = (await provider.complete(current, list(images), _timeout(timeout), True)).strip()

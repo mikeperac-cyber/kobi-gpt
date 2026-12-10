@@ -82,7 +82,7 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
         return (await generate_json(
             "lead_queries", {"product": pfields, "sector": sector or "", "country_code": country,
                              "country_name": body.country_name, "buyer_type": body.buyer_type},
-            QueriesOut, run_type="lead_queries", company_id=cid, timeout=t)).queries
+            QueriesOut, run_type="lead_queries", company_id=cid, timeout=t, light=True)).queries
 
     queries, _ = await agent_steps.run_ai_step(
         job_id, "queries", company, qcall,
@@ -118,7 +118,7 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
         pages = [{"url": r["url"], "title": r["title"], "text": r["text"][:JUDGE_CAP]} for r in results]
         return await generate_json(
             "lead_qualify", {"product": pfields, "buyer_type": body.buyer_type, "ui_language": ui, "pages": pages},
-            QualifyOut, run_type="lead_qualify", company_id=cid, timeout=t)
+            QualifyOut, run_type="lead_qualify", company_id=cid, timeout=t, light=True)
 
     out, _ = await agent_steps.run_ai_step(
         job_id, "qualify", company, jcall, lambda: {},

@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-secret-change-me"
     llm_provider: str = "anthropic"
     llm_model: str = "claude-sonnet-5-5"
+    llm_model_light: str = ""  # cheaper model for simple steps (finder queries and judging); empty = llm_model
     openai_api_key: str = ""
     openai_base_url: str = ""  # any OpenAI-compatible API, e.g. AMD Token Lab; empty = api.openai.com
     gemini_api_key: str = ""

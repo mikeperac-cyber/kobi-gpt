@@ -42,3 +42,46 @@ def test_fallback_is_in_buyer_language():
     out = ad_service.fallback_copy(FACTS)
     v = out.variants[0]
     assert v.cta == "quote" and "Türkiye" in v.body and len(v.headline) <= 40 and "Antep fıstığı" in v.body_tr
+
+
+FONTS = ad_service.FONTS
+VARIANT = V(headline="Geröstete Pistazien aus Gaziantep", body="Direkt vom Hersteller. ISO 22000 zertifiziert, Mindestmenge 100 kg.").model_dump()
+
+
+def _photo() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (400, 300), (200, 120, 40)).save(buf, "PNG")
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("fmt", ["square", "story", "landscape"])
+def test_render_sizes(fmt):
+    png = ad_service.render_ad(VARIANT, fmt, _photo(), "Bozkurt Gıda", "de")
+    assert Image.open(io.BytesIO(png)).size == ad_service.FORMATS[fmt]
+
+
+def test_render_without_photo():
+    assert Image.open(io.BytesIO(ad_service.render_ad(VARIANT, "square", None, "Bozkurt Gıda", "tr"))).format == "PNG"
+
+
+def test_render_ignores_a_broken_photo():
+    assert Image.open(io.BytesIO(ad_service.render_ad(VARIANT, "square", b"not an image", "Bozkurt Gıda", "en"))).format == "PNG"
+
+
+def test_wrap_keeps_words_and_width():
+    font = ImageFont.truetype(str(FONTS / "NotoSans-Bold.ttf"), 64)
+    lines = ad_service.wrap("Geröstete Pistazien aus Gaziantep ĞÜŞİ", font, 900, 3)
+    assert all(font.getlength(line) <= 900 for line in lines) and " ".join(lines).startswith("Geröstete Pistazien")
+
+
+def test_wrap_marks_cut_text():
+    font = ImageFont.truetype(str(FONTS / "NotoSans-Regular.ttf"), 40)
+    lines = ad_service.wrap("kelime " * 80, font, 500, 2)
+    assert len(lines) == 2 and lines[-1].endswith("…") and font.getlength(lines[-1]) <= 500
+
+
+@pytest.mark.parametrize("fmt", ["square", "story", "landscape"])
+def test_long_text_never_runs_into_the_footer(fmt):
+    long = V(headline="Geröstete Pistazien aus Gaziantep ĞÜŞ", body=("Direkt vom Hersteller " * 6).strip()).model_dump()
+    lay = ad_service.layout(long, fmt)
+    assert lay["content_bottom"] <= lay["footer_top"]

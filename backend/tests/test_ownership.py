@@ -56,6 +56,10 @@ _CASH_ITEM = {"kind": "receivable", "counterparty": "X", "amount": 10, "currency
 _CASH_COST = {"name": "Kira", "category": "rent", "amount": 10, "currency": "TRY", "cadence": "monthly",
               "day_of_month": 1, "start_date": "2027-01-01"}
 SWEEP = {
+    ("GET", "/api/ads/{ad_id}"): None,
+    ("PATCH", "/api/ads/{ad_id}"): {"variants": [{"headline": "h", "body": "b", "cta": "quote"}]},
+    ("GET", "/api/ads/{ad_id}/image"): None,
+    ("DELETE", "/api/ads/{ad_id}"): None,
     ("GET", "/api/products/{pid}"): None,
     ("PUT", "/api/products/{pid}"): "product",
     ("DELETE", "/api/products/{pid}"): None,
@@ -133,7 +137,9 @@ async def test_ownership_all_routes(producer, db, fake_llm, tmp_path):
             ("notification_id", "notifications", {"read": False}),
             ("vid", "verifications", {"status": "pending", "kind": "certificate", "name": "ISO 22000"}),
             ("item_id", "money_items", {**_CASH_ITEM, "payments": [{"date": "2026-12-01", "amount": 1}]}),
-            ("cost_id", "recurring_costs", _CASH_COST)):
+            ("cost_id", "recurring_costs", _CASH_COST),
+            ("ad_id", "ads", {"product_id": pid, "language": "de", "audience_note": "",
+                              "variants": [{"headline": "h", "body": "b", "body_tr": "", "cta": "quote", "hashtags": []}]})):
         ids[key] = str((await db[coll].insert_one({"company_id": cid, "created_at": now, **doc})).inserted_id)
     ids["report_id"] = str((await db.readiness_reports.insert_one(
         {"company_id": cid, "product_id": pid, "checklist": [{"rule_id": "r1", "done": False, "side": "TR", "level": "zorunlu", "title_tr": "t", "title_en": "t",

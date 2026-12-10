@@ -19,7 +19,7 @@ log = logging.getLogger(__name__)
 # demo key -> seed company key; looked up by the seeded company name, never by ObjectId
 DEMO_KEYS = {"gaziantep": "bozkurt", "denizli": "pamukkale", "bursa": "uludag"}
 ACTIVITY = ("storefronts", "classifications", "readiness_reports", "messages", "quotes", "tasks", "notifications",
-            "jobs", "lead_imports", "money_items", "recurring_costs")
+            "jobs", "lead_imports", "money_items", "recurring_costs", "ads")
 
 
 def _spec(key: str) -> dict:

@@ -12,6 +12,7 @@ export const MENU: { group: string | null; items: MenuItem[] }[] = [
     { to: '/leads', key: 'menu.leads', count: 'leads' },
     { to: '/approvals', key: 'menu.approvals', count: 'approvals' },
     { to: '/pipeline', key: 'menu.pipeline' },
+    { to: '/ads', key: 'menu.ads' },
   ] },
   { group: 'menu.groupMoney', items: [{ to: '/cash', key: 'menu.cash' }, { to: '/billing', key: 'menu.billing' }] },
 ]

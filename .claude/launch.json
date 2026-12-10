@@ -4,31 +4,97 @@
     {
       "name": "backend",
       "runtimeExecutable": "C:/Users/MIKE/Documents/KOBI-GPT/backend/.venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--port", "8000", "--app-dir", "C:/Users/MIKE/Documents/KOBI-GPT/backend"],
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8000",
+        "--app-dir",
+        "C:/Users/MIKE/Documents/KOBI-GPT/backend"
+      ],
       "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/backend",
-      "env": { "DATABASE_URL": "mongomock://" },
+      "env": {
+        "DATABASE_URL": "mongomock://"
+      },
       "port": 8000
     },
     {
       "name": "backend-neon",
       "runtimeExecutable": "C:/Users/MIKE/Documents/KOBI-GPT/backend/.venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--port", "8000", "--app-dir", "C:/Users/MIKE/Documents/KOBI-GPT/backend"],
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8000",
+        "--app-dir",
+        "C:/Users/MIKE/Documents/KOBI-GPT/backend"
+      ],
       "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/backend",
       "port": 8000
     },
     {
       "name": "frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "C:/Users/MIKE/Documents/KOBI-GPT/frontend"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "C:/Users/MIKE/Documents/KOBI-GPT/frontend"
+      ],
       "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/frontend",
       "port": 5173
     },
     {
       "name": "frontend-preview",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "preview", "--prefix", "C:/Users/MIKE/Documents/KOBI-GPT/frontend"],
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--prefix",
+        "C:/Users/MIKE/Documents/KOBI-GPT/frontend"
+      ],
       "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/frontend",
       "port": 4173
+    },
+    {
+      "name": "backend-offline",
+      "runtimeExecutable": "C:/Users/MIKE/Documents/KOBI-GPT/backend/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8000",
+        "--app-dir",
+        "C:/Users/MIKE/Documents/KOBI-GPT/backend"
+      ],
+      "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/backend",
+      "env": {
+        "DATABASE_URL": "mongomock://",
+        "ANTHROPIC_API_KEY": "",
+        "OPENAI_API_KEY": "",
+        "GEMINI_API_KEY": "",
+        "SEED_PASSWORD": ""
+      },
+      "port": 8000
+    },
+    {
+      "name": "frontend-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "C:/Users/MIKE/Documents/KOBI-GPT/frontend",
+        "--",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "cwd": "C:/Users/MIKE/Documents/KOBI-GPT/frontend",
+      "port": 5180
     }
   ]
 }

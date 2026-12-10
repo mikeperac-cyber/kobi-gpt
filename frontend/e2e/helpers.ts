@@ -2,7 +2,7 @@ import { expect, request as pwRequest, type APIRequestContext, type Page } from 
 
 // Seed test accounts: with DATABASE_URL=mongomock:// and SEED_PASSWORD empty the password is the documented demo default.
 // Same default as playwright.config.ts; override both with E2E_BASE_URL.
-const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:5173'
+const BASE = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? '5173'}`
 export const PASS = process.env.SEED_PASSWORD || 'demo12345'
 
 export async function login(page: Page, email: string) {

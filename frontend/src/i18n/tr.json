@@ -1473,7 +1473,8 @@
     "newCount": "{{count}} yeni",
     "pendingCount": "{{count}} bekliyor",
     "commandCenterLink": "Komuta Merkezi'ne git",
-    "billing": "Plan ve krediler"
+    "billing": "Plan ve krediler",
+    "ads": "Reklam Stüdyosu"
   },
   "landing": {
     "title": "KOBİ-GPT — Ürününüzü dünyaya satın",
@@ -1729,7 +1730,8 @@
       "business_pulse": "Haftalık iş özeti",
       "profile_draft": "İşletme profili taslağı",
       "product_draft": "Fotoğraftan ürün taslağı",
-      "form_draft": "Formu doldurma (yapıştır veya anlat)"
+      "form_draft": "Formu doldurma (yapıştır veya anlat)",
+      "ad_copy": "Reklam metni ve görseli (3 seçenek)"
     }
   },
   "adminBilling": {
@@ -1835,5 +1837,48 @@
         "body": "İade talebinizi firma adınız ve ödeme bilginizle birlikte [İşletmeci iletişim e-postası] adresine gönderin. Onaylanan iadeler 14 gün içinde ödemenin yapıldığı banka hesabına yapılır ve iade edilen krediler hesabınızdan düşülür."
       }
     ]
+  },
+  "ads": {
+    "title": "Reklam Stüdyosu",
+    "intro": "Ürününüz için alıcının dilinde reklam metinleri hazırlanır; görsel sizin ürün fotoğrafınızdan çizilir. Metni düzenleyin, görseli indirin ve LinkedIn, Instagram, Facebook veya Google'da kendiniz yayınlayın.",
+    "product": "Ürün",
+    "country": "Hedef ülke",
+    "prepare": "Reklam hazırla",
+    "variant": "Seçenek {{n}}",
+    "headline": "Başlık",
+    "body": "Metin",
+    "bodyTr": "Türkçesi: {{text}}",
+    "cta": "Düğme yazısı",
+    "hashtags": "Etiketler (virgülle ayırın)",
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "format": "Görsel boyutu",
+    "formats": {
+      "square": "Kare",
+      "story": "Hikâye",
+      "landscape": "Yatay"
+    },
+    "preview": "Seçenek {{n}} reklam görseli",
+    "download": "İndir (PNG)",
+    "youPost": "Reklamı siz yayınlarsınız; KOBİ-GPT hiçbir yerde sizin adınıza paylaşım yapmaz.",
+    "template": "Yapay zekâ şu an yanıt vermedi; hazır şablondan bir seçenek hazırlandı. Krediniz düşmedi.",
+    "audience": "Kime gösterin",
+    "earlier": "Önceki reklamlar",
+    "ctas": {
+      "quote": "Teklif isteyin",
+      "catalog": "Kataloğu görün",
+      "sample": "Numune isteyin",
+      "visit": "Vitrini ziyaret edin"
+    },
+    "steps": {
+      "facts": {
+        "label": "Ürün bilgileri toplanıyor",
+        "explain": "Ürününüz, firmanız ve sertifikalarınız okunuyor. Fiyatınız reklama girmez."
+      },
+      "copy": {
+        "label": "Reklam metinleri yazılıyor",
+        "explain": "Alıcının dilinde 3 seçenek yazılır; bilgilerinizde olmayan sayılar silinir."
+      }
+    }
   }
 }

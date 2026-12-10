@@ -1473,7 +1473,8 @@
     "newCount": "{{count}} new",
     "pendingCount": "{{count}} waiting",
     "commandCenterLink": "Go to Command Center",
-    "billing": "Plan and credits"
+    "billing": "Plan and credits",
+    "ads": "Ads Studio"
   },
   "landing": {
     "title": "KOBİ-GPT — Sell your product to the world",
@@ -1729,7 +1730,8 @@
       "business_pulse": "Weekly business summary",
       "profile_draft": "Business profile draft",
       "product_draft": "Product draft from photos",
-      "form_draft": "Filling in a form (paste or say it)"
+      "form_draft": "Filling in a form (paste or say it)",
+      "ad_copy": "Ad texts and image (3 options)"
     }
   },
   "adminBilling": {
@@ -1835,5 +1837,48 @@
         "body": "Send your refund request with your company name and payment details to [Operator contact email]. Approved refunds are paid within 14 days to the bank account the payment came from, and refunded credits are removed from your account."
       }
     ]
+  },
+  "ads": {
+    "title": "Ads Studio",
+    "intro": "Ad texts are written in the buyer's language for your product; the image is drawn from your own product photo. Edit the text, download the image and post it yourself on LinkedIn, Instagram, Facebook or Google.",
+    "product": "Product",
+    "country": "Target country",
+    "prepare": "Prepare ads",
+    "variant": "Option {{n}}",
+    "headline": "Headline",
+    "body": "Text",
+    "bodyTr": "In Turkish: {{text}}",
+    "cta": "Button text",
+    "hashtags": "Hashtags (separate with commas)",
+    "save": "Save",
+    "saved": "Saved.",
+    "format": "Image size",
+    "formats": {
+      "square": "Square",
+      "story": "Story",
+      "landscape": "Landscape"
+    },
+    "preview": "Option {{n}} ad image",
+    "download": "Download (PNG)",
+    "youPost": "You post the ad yourself; KOBİ-GPT never posts anywhere on your behalf.",
+    "template": "The AI did not respond just now; one option was prepared from a template. No credits were used.",
+    "audience": "Who to show it to",
+    "earlier": "Earlier ads",
+    "ctas": {
+      "quote": "Request a quote",
+      "catalog": "See the catalogue",
+      "sample": "Request a sample",
+      "visit": "Visit our shop"
+    },
+    "steps": {
+      "facts": {
+        "label": "Collecting product details",
+        "explain": "Your product, company and certificates are read. Your price never goes into the ad."
+      },
+      "copy": {
+        "label": "Writing the ad texts",
+        "explain": "3 options are written in the buyer's language; numbers that are not in your details are removed."
+      }
+    }
   }
 }

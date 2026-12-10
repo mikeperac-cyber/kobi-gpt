@@ -24,6 +24,7 @@ const LogisticsRates = lazy(() => import('./pages/admin/LogisticsRates'))
 const AdminStats = lazy(() => import('./pages/admin/AdminStats'))
 const AdminBilling = lazy(() => import('./pages/admin/AdminBilling'))
 const BillingPage = lazy(() => import('./pages/billing/BillingPage'))
+const AdsPage = lazy(() => import('./pages/ads/AdsPage'))
 const AdminVerifications = lazy(() => import('./pages/admin/Verifications'))
 const KbList = lazy(() => import('./pages/admin/KbList'))
 const DemoPage = lazy(() => import('./pages/demo/DemoPage'))
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/pipeline" element={<Pipeline />} />
           <Route path="/billing" element={<BillingPage />} />
+          <Route path="/ads" element={<AdsPage />} />
           <Route element={<AdminRoute />}>
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/admin/kb" element={<KbList />} />

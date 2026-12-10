@@ -37,7 +37,7 @@
     "nameRequired": "Full name is required."
   },
   "nav": {
-    "commandCenter": "Command Center",
+    "commandCenter": "My business",
     "verifications": "Documents",
     "dashboard": "Dashboard",
     "privacy": "Privacy Notice",
@@ -231,7 +231,7 @@
       "first_quote": "First quote"
     },
     "storefront": {
-      "title": "Digital Storefront",
+      "title": "Storefront",
       "none": "Not created",
       "draft": "Draft",
       "published": "Published",
@@ -239,13 +239,13 @@
       "view": "View storefront"
     },
     "compliance": {
-      "title": "Compliance Guard",
+      "title": "Compliance & HS code",
       "none": "Not done",
       "score": "Readiness score {{score}}%",
       "run": "Run compliance check"
     },
     "leads": {
-      "title": "Buyer Agent",
+      "title": "Buyers",
       "summary_one": "{{count}} lead, {{pending}} awaiting approval",
       "summary_other": "{{count}} leads, {{pending}} awaiting approval",
       "find": "Find buyers"
@@ -898,8 +898,8 @@
       },
       "steps": {
         "dashboard": "Show the Bozkurt dashboard; roadmap at 1/4.",
-        "storefront": "Digital Storefront: dictate one sentence, generate, publish; show /s/bozkurt-pistazien in German with the QR code.",
-        "compliance": "Compliance Guard: 2008.19 suggestion, checklist, incentives, readiness score and PDF.",
+        "storefront": "Storefront: dictate one sentence, generate, publish; show /s/bozkurt-pistazien in German with the QR code.",
+        "compliance": "Compliance & HS code: 2008.19 suggestion, checklist, incentives, readiness score and PDF.",
         "rfq": "In a second tab submit an RFQ as the German buyer; hot lead, first-contact text, DAP quote, Approve and Send.",
         "finish": "Back to the dashboard: roadmap at 4/4, counters updated."
       }
@@ -1476,7 +1476,7 @@
     "close": "Close",
     "newCount": "{{count}} new",
     "pendingCount": "{{count}} waiting",
-    "commandCenterLink": "Go to Command Center",
+    "commandCenterLink": "Go to My business",
     "billing": "Plan and credits",
     "ads": "Ads Studio"
   },
@@ -1578,7 +1578,7 @@
       "title": "Three helpers, one goal: your first export",
       "sub": "They work in order, and you control every step.",
       "storefront": {
-        "title": "Digital Storefront",
+        "title": "Storefront",
         "text": "Describe your product once in Turkish; an English sales page is prepared for buyers anywhere in the world. Buyers request a quote from it.",
         "bullets": [
           "English text, with your own photos",
@@ -1598,7 +1598,7 @@
         "confirm": "Confirm with your customs broker"
       },
       "buyers": {
-        "title": "Buyer Agent",
+        "title": "Buyers",
         "text": "Letters and quote drafts are prepared for prospective buyers in the buyer's language; they reach you with a Turkish translation.",
         "bullets": [
           "No message leaves until you say \"Approve & Send\"",
@@ -1658,10 +1658,10 @@
         },
         {
           "when": "Day 5",
-          "what": "Letter drafts to three buyers in the US and Dubai; the owner approves two."
+          "what": "Introduction emails to three potential buyers in the US and Dubai; the owner approves and sends two."
         },
         {
-          "when": "Week 1",
+          "when": "Day 7",
           "what": "The first quote request arrives from the storefront."
         }
       ],

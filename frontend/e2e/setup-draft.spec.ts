@@ -25,7 +25,7 @@ test('setup starts with "tell us"; the AI draft fills the forms for the producer
   await expect(page.getByText('Adım 1 / 4')).toBeVisible()
   await page.getByLabel('İşinizi kendi sözlerinizle anlatın').fill(SAID)
   await page.getByRole('button', { name: 'Formları benim için doldur' }).click()
-  await expect(page.getByText('Doğru anladık mı?', { exact: false })).toBeVisible()
+  await expect(page.getByText('Lütfen kontrol edin, eksik veya yanlış olanları düzeltin.', { exact: false })).toBeVisible()
   await expect(page.getByLabel('Firma adı')).toHaveValue('Yılmaz Tekstil')
   await expect(page.getByLabel('Şehir')).toHaveValue('Denizli')
   await expect(page.getByLabel('Çalışan sayısı')).toHaveValue('18')
@@ -39,7 +39,7 @@ test('setup starts with "tell us"; the AI draft fills the forms for the producer
 test('without the AI the producer is told and fills the forms; skipping works too', async ({ page }) => {
   const email = await register(page)
   await page.getByRole('button', { name: 'Formları benim için doldur' }).click()
-  await expect(page.getByText('Biraz daha anlatın', { exact: false })).toBeVisible() // empty text is caught first
+  await expect(page.getByText('Lütfen en az bir cümle yazın.')).toBeVisible() // empty text is caught first
   await page.getByLabel('İşinizi kendi sözlerinizle anlatın').fill(SAID)
   await page.getByRole('button', { name: 'Formları benim için doldur' }).click() // test backend has no AI key
   await expect(page.getByText('Şu an taslak hazırlayamadık', { exact: false })).toBeVisible()

@@ -37,9 +37,9 @@
     "nameRequired": "Ad soyad gerekli."
   },
   "nav": {
-    "commandCenter": "Komuta Merkezi",
+    "commandCenter": "İşletmem",
     "verifications": "Belgeler",
-    "dashboard": "Panel",
+    "dashboard": "Pano",
     "privacy": "Aydınlatma Metni",
     "account": "Hesabım",
     "skip": "İçeriğe geç",
@@ -47,14 +47,14 @@
     "company": "Firmam",
     "products": "Ürünlerim",
     "storefront": "Vitrin",
-    "compliance": "Mevzuat",
+    "compliance": "Uyum ve GTİP",
     "leads": "Alıcılar",
     "admin": "Yönetim",
-    "approvals": "Onay Bekleyenler",
-    "pipeline": "Süreç",
+    "approvals": "Onay bekleyenler",
+    "pipeline": "Satış süreci",
     "rates": "Lojistik tarifeleri",
-    "stats": "İstatistik",
-    "cash": "Nakit Planı",
+    "stats": "İstatistikler",
+    "cash": "Nakit planı",
     "billing": "Krediler",
     "contractTemplates": "Sözleşme şablonları"
   },
@@ -174,17 +174,17 @@
     "marketNote": "İlk pazarımız Almanya. Diğer ülkeler yakında eklenecek.",
     "tell": {
       "title": "Bize işinizi anlatın",
-      "intro": "Ne üretiyorsunuz, hangi şehirde, kaç kişisiniz, kaç yıldır? Bir iki cümle yeter. Formları biz doldururuz, siz kontrol edersiniz.",
+      "intro": "Ne üretiyorsunuz, hangi şehirdesiniz, kaç kişisiniz, kaç yıldır bu işi yapıyorsunuz? Bir iki cümle yeterli. Formları biz dolduralım, siz kontrol edin.",
       "label": "İşinizi kendi sözlerinizle anlatın",
       "example": "Örnek: Denizli'de 2010'dan beri pamuklu havlu üretiyoruz, 18 kişiyiz, OEKO-TEX belgemiz var.",
       "photos": "Ürün fotoğrafı (isteğe bağlı)",
-      "photosHint": "Fotoğraf eklerseniz ürününüzü de ondan tanırız.",
+      "photosHint": "Fotoğraf eklerseniz ürün bilgilerini fotoğraftan da çıkarırız.",
       "draft": "Formları benim için doldur",
       "working": "Hazırlanıyor…",
       "workingHint": "Anlattıklarınızdan firma ve ürün bilgilerinizi hazırlıyoruz. Birkaç saniye sürebilir.",
       "skip": "Formları kendim dolduracağım",
-      "tooShort": "Biraz daha anlatın: en az bir cümle.",
-      "check": "Bunları anlattıklarınızdan hazırladık. Doğru anladık mı? Kontrol edin, eksik ya da yanlışları düzeltin.",
+      "tooShort": "Lütfen en az bir cümle yazın.",
+      "check": "Bu bilgileri anlattıklarınızdan hazırladık. Lütfen kontrol edin, eksik veya yanlış olanları düzeltin.",
       "failed": "Şu an taslak hazırlayamadık. Lütfen alanları kendiniz doldurun."
     },
     "comingSoon": "Yakında",
@@ -209,14 +209,14 @@
   },
   "dashboard": {
     "roi": {
-      "title": "Kazanılan ihracat",
-      "count": "{{count}} satış kazanıldı",
+      "title": "Gerçekleşen satışlar",
+      "count": "{{count}} satış gerçekleşti",
       "missing": "{{count}} satışın tutarı girilmemiş.",
-      "selfReported": "Tutarları siz girdiniz; doğrulanmamıştır. Para birimleri çevrilmez."
+      "selfReported": "Tutarları siz girdiniz, doğrulanmış değildir. Farklı para birimleri birbirine çevrilmez."
     },
     "title": "İhracat Panosu",
     "retry": "Tekrar dene",
-    "loadError": "Panoya şu anda ulaşılamadı.",
+    "loadError": "Pano şu anda yüklenemedi.",
     "market": {
       "DE": "Almanya"
     },
@@ -227,27 +227,27 @@
       "todo": "yapılacak",
       "profile": "Profil",
       "storefront": "Vitrin",
-      "compliance": "Mevzuat",
+      "compliance": "Uyum ve GTİP",
       "first_quote": "İlk teklif"
     },
     "storefront": {
-      "title": "Dijital Vitrin",
-      "none": "Oluşturulmadı",
+      "title": "Vitrin",
+      "none": "Henüz oluşturulmadı",
       "draft": "Taslak",
       "published": "Yayında",
       "create": "Vitrinimi oluştur",
       "view": "Vitrini görüntüle"
     },
     "compliance": {
-      "title": "Mevzuat Bekçisi",
-      "none": "Yapılmadı",
-      "score": "Hazırlık skoru %{{score}}",
-      "run": "Uygunluk kontrolü yap"
+      "title": "Uyum ve GTİP",
+      "none": "Henüz kontrol edilmedi",
+      "score": "Hazırlık puanı %{{score}}",
+      "run": "Uyum kontrolü yap"
     },
     "leads": {
-      "title": "Alıcı Ajanı",
-      "summary_one": "{{count}} lead, {{pending}} onay bekleyen mesaj",
-      "summary_other": "{{count}} lead, {{pending}} onay bekleyen mesaj",
+      "title": "Alıcılar",
+      "summary_one": "{{count}} alıcı adayı, {{pending}} mesaj onayınızı bekliyor",
+      "summary_other": "{{count}} alıcı adayı, {{pending}} mesaj onayınızı bekliyor",
       "find": "Alıcı bul"
     },
     "notif": {
@@ -268,7 +268,7 @@
       "rfqs": "Teklif talebi",
       "conversion": "Dönüşüm",
       "none": "Henüz ziyaret yok. QR kodu veya vitrin bağlantısını alıcılarla paylaşın.",
-      "how": "Vitrin sayfasının açılma sayısı haftalık sayılır; arama motoru botları ve sizin kendi ziyaretleriniz sayılmaz. Çerez kullanılmaz, ziyaretçi bilgisi saklanmaz. Dönüşüm = teklif talebi ÷ ziyaret.",
+      "how": "Vitrin sayfanızın kaç kez açıldığı haftalık olarak sayılır. Arama motoru botları ve sizin kendi ziyaretleriniz sayılmaz. Çerez kullanılmaz, ziyaretçi bilgisi saklanmaz. Dönüşüm = teklif talebi ÷ ziyaret.",
       "pct": "%{{v}}"
     }
   },
@@ -890,17 +890,17 @@
       "prev": "Önceki",
       "next": "Sonraki",
       "stepOf": "Adım {{n}}/{{total}}",
-      "fallbacks": "Yedek kullanılan adımlar (son iş)",
+      "fallbacks": "Hazır şablonla tamamlanan adımlar (son iş)",
       "source": {
         "cache": "önbellekten",
         "template": "şablon",
         "llm": "canlı"
       },
       "steps": {
-        "dashboard": "Bozkurt panosunu gösterin; yol haritası 1/4.",
-        "storefront": "Dijital Vitrin: mikrofonla bir cümle söyleyin, üretin, yayınlayın; /s/bozkurt-pistazien sayfasını Almanca ve QR ile gösterin.",
-        "compliance": "Mevzuat Bekçisi: 2008.19 önerisi, kontrol listesi, teşvikler, hazırlık puanı ve PDF.",
-        "rfq": "İkinci sekmede Alman alıcı olarak teklif isteği gönderin; sıcak müşteri, ilk temas metni, DAP teklifi, Onayla ve Gönder.",
+        "dashboard": "Bozkurt panosunu gösterin. Yol haritası 1/4.",
+        "storefront": "Vitrin: Mikrofonla bir cümle söyleyin, vitrini oluşturup yayınlayın. /s/bozkurt-pistazien sayfasını Almanca ve QR koduyla gösterin.",
+        "compliance": "Uyum ve GTİP: 2008.19 önerisi, kontrol listesi, devlet destekleri, hazırlık puanı ve PDF.",
+        "rfq": "İkinci sekmede Alman alıcı olarak teklif talebi gönderin. Sıcak alıcı adayını, tanıtım metnini, DAP teklifini ve Onayla ve Gönder adımını gösterin.",
         "finish": "Panoya dönün: yol haritası 4/4, sayaçlar güncel."
       }
     }
@@ -927,7 +927,7 @@
     "steps": {
       "analysis": {
         "label": "Fotoğraflardan ürün özellikleri çıkarılıyor…",
-        "explain": "Ürün bilgileriniz ve fotoğraflarınız incelenir; vitrinde yalnızca bunlarda geçen bilgiler kullanılır."
+        "explain": "Ürün bilgileriniz ve fotoğraflarınız incelenir. Vitrinde yalnızca bunlarda geçen bilgiler kullanılır."
       },
       "adaptation": {
         "label": "Alman alıcı beklentilerine göre metin uyarlanıyor…",
@@ -962,9 +962,9 @@
       "waiting": "bekliyor",
       "running": "çalışıyor",
       "done": "tamamlandı",
-      "fallback": "yedek kullanıldı"
+      "fallback": "hazır şablon kullanıldı"
     },
-    "failed": "Bu adım şu an tamamlanamadı. Hiçbir şey kaybolmadı; tekrar deneyebilirsiniz.",
+    "failed": "Bu adım şu an tamamlanamadı. Bilgileriniz duruyor, tekrar deneyebilirsiniz.",
     "retry": "Tekrar dene"
   },
   "photos": {
@@ -1471,24 +1471,24 @@
     "approvals": "Onaylar",
     "pipeline": "Satış süreci",
     "cash": "Nakit planı",
-    "more": "Daha",
+    "more": "Diğer",
     "openMenu": "Menüyü aç",
     "close": "Kapat",
     "newCount": "{{count}} yeni",
     "pendingCount": "{{count}} bekliyor",
-    "commandCenterLink": "Komuta Merkezi'ne git",
+    "commandCenterLink": "İşletmem sayfasına git",
     "billing": "Plan ve krediler",
     "ads": "Reklam Stüdyosu"
   },
   "landing": {
-    "title": "KOBİ-GPT — Ürününüzü dünyaya satın",
+    "title": "KOBİ-GPT | Ürününüzü dünyaya satın",
     "nav": {
       "login": "Giriş yap",
       "start": "Ücretsiz başlayın"
     },
     "hero": {
       "title": "Ürününüzü dünyaya satın. Hazırlığı biz yapalım.",
-      "body": "Ürününüzü Türkçe anlatın. KOBİ-GPT İngilizce vitrininizi, gümrük kodu önerinizi ve alıcıya mektuplarınızı hazırlar.",
+      "body": "Ürününüzü Türkçe anlatın. KOBİ-GPT İngilizce vitrininizi, GTİP önerinizi ve alıcılara gidecek e-postaları hazırlar.",
       "bodyStrong": "Siz onaylamadan hiçbir şey gitmez.",
       "reach": "Avrupa, Amerika, Orta Doğu, Asya ve Afrika'daki alıcılara ulaşın.",
       "cta": "Ücretsiz hesap açın",
@@ -1540,7 +1540,7 @@
       "play": "Oynat"
     },
     "products": {
-      "lead": "Her ürün için:",
+      "lead": "Örnek sektörler:",
       "items": [
         "Gıda",
         "Tekstil ve havlu",
@@ -1549,16 +1549,16 @@
         "Seramik",
         "Makine parçaları",
         "Kozmetik",
-        "ve daha fazlası"
+        "ve diğerleri"
       ]
     },
     "questions": {
-      "title": "Aklınızdaki dört soru",
-      "sub": "İhracata başlayan her üretici bunları sorar. Her birinin cevabı uygulamada hazır.",
+      "title": "İhracata başlarken akla gelen dört soru",
+      "sub": "Her üretici ihracata başlarken bu soruları sorar. Cevapları KOBİ-GPT'de hazır.",
       "items": [
         {
           "q": "Yabancı alıcı beni nasıl bulur?",
-          "a": "Kendi dilinde bir vitrin"
+          "a": "Alıcının kendi dilinde bir vitrin"
         },
         {
           "q": "Gümrük kodum ne?",
@@ -1570,27 +1570,27 @@
         },
         {
           "q": "Devlet desteği var mı?",
-          "a": "Size uyan destekler, kaynağıyla"
+          "a": "Size uyan destekler, resmi kaynaklarıyla"
         }
       ]
     },
     "helpers": {
-      "title": "Üç yardımcı, tek amaç: ilk ihracatınız",
-      "sub": "Sırayla ilerler; her adımı siz kontrol edersiniz.",
+      "title": "İlk ihracatınız için üç yardımcı",
+      "sub": "Adım adım ilerlersiniz. Her adımı siz kontrol edersiniz.",
       "storefront": {
-        "title": "Dijital Vitrin",
-        "text": "Ürününüzü bir kez Türkçe anlatın; dünyanın her yerindeki alıcılar için İngilizce bir satış sayfası hazırlanır. Alıcılar oradan teklif ister.",
+        "title": "Vitrin",
+        "text": "Ürününüzü bir kez Türkçe anlatın. Dünyanın her yerindeki alıcılar için İngilizce bir satış sayfası hazırlanır. Alıcılar fiyat teklifini bu sayfadan ister.",
         "bullets": [
           "İngilizce metin, sizin fotoğraflarınızla",
           "Tek tıkla yayınlayın, istediğiniz zaman düzenleyin"
         ]
       },
       "gtip": {
-        "title": "GTİP ve Destekler",
-        "text": "Ürününüzün gümrük kodu (GTİP) önerisi ve size uyan Türk devlet ihracat destekleri — her bilgi resmi kaynağıyla.",
+        "title": "GTİP ve devlet destekleri",
+        "text": "Ürününüz için gümrük kodu (GTİP) önerisi alırsınız, size uyan devlet ihracat destekleri listelenir. Her bilginin resmi kaynağı gösterilir.",
         "bullets": [
           "Gerekçe ve güven seviyesiyle",
-          "GTİP bir öneridir — gümrük müşavirinizle teyit edin"
+          "GTİP bir öneridir. Gümrük müşavirinizle teyit edin."
         ],
         "label": "ÖRNEK EKRAN · GTİP ÖNERİSİ · GÜVEN: ORTA",
         "code": "7318.15 — çelik cıvata",
@@ -1598,10 +1598,10 @@
         "confirm": "Müşavirinizle teyit edin"
       },
       "buyers": {
-        "title": "Alıcı Ajanı",
-        "text": "Alıcı adayları için alıcının dilinde mektup ve teklif taslakları hazırlanır; Türkçe çevirisiyle size gelir.",
+        "title": "Alıcılar",
+        "text": "Alıcı adaylarına kendi dillerinde e-posta ve fiyat teklifi taslakları hazırlanır. Her taslak Türkçe çevirisiyle onayınıza gelir.",
         "bullets": [
-          "\"Onayla ve Gönder\" demeden hiçbir mesaj gitmez",
+          "\"Onayla ve Gönder\"e basmadan hiçbir mesaj gönderilmez",
           "Fiyat ve teslim şartlarını siz belirlersiniz"
         ],
         "label": "ÖRNEK EKRAN · ONAY BEKLİYOR · {{country}}",
@@ -1609,8 +1609,8 @@
       }
     },
     "markets": {
-      "title": "Dünyaya açılan diller ve pazarlar",
-      "sub": "{{n}} ülkeyi hedef pazar olarak seçebilirsiniz. Vitrin dilleri büyüyor.",
+      "title": "Vitrin dilleri ve hedef pazarlar",
+      "sub": "{{n}} ülkeyi hedef pazar olarak seçebilirsiniz. Yeni vitrin dilleri yakında eklenecek.",
       "langs": "Vitrin dilleri",
       "soon": "yakında",
       "targets": "Hedef pazarlar",
@@ -1624,12 +1624,12 @@
       }
     },
     "tools": {
-      "title": "Yolda işinizi kolaylaştıranlar",
-      "sub": "İhracat başladığında da yanınızda.",
+      "title": "Satış başladığında işinize yarayacak araçlar",
+      "sub": "Teklif, takip ve nakit yönetimi için.",
       "items": [
         {
           "t": "Teklif PDF'i",
-          "d": "Incoterm, tahmini navlun, geçerlilik tarihiyle"
+          "d": "Incoterm, tahmini navlun ve geçerlilik tarihiyle"
         },
         {
           "t": "Satış süreci",
@@ -1637,11 +1637,11 @@
         },
         {
           "t": "Nakit planı",
-          "d": "Alacak, borç ve TCMB kuruyla TL karşılığı"
+          "d": "Alacak ve borçlarınız, TCMB kuruyla TL karşılığı"
         },
         {
           "t": "Bildirimler",
-          "d": "Yeni teklif isteği gelince haber verir"
+          "d": "Yeni bir teklif talebi gelince haber verir"
         }
       ]
     },
@@ -1650,37 +1650,37 @@
       "steps": [
         {
           "when": "1. gün",
-          "what": "Atölye ürününü anlatır; İngilizce vitrin hazır."
+          "what": "Atölye ürününü Türkçe anlatır. İngilizce vitrini aynı gün hazır olur."
         },
         {
           "when": "2. gün",
-          "what": "GTİP önerisi ve uygun devlet destekleri çıkar."
+          "what": "GTİP önerisi gelir, atölyeye uyan devlet destekleri listelenir."
         },
         {
           "when": "5. gün",
-          "what": "ABD ve Dubai'deki üç alıcıya mektup taslağı; sahibi ikisini onaylar."
+          "what": "ABD ve Dubai'deki üç alıcı adayına tanıtım e-postası hazırlanır. Firma sahibi ikisini onaylayıp gönderir."
         },
         {
-          "when": "1. hafta",
-          "what": "İlk teklif isteği vitrinden gelir."
+          "when": "7. gün",
+          "what": "Vitrinden ilk teklif talebi gelir."
         }
       ],
-      "caption": "Örnek senaryo — gerçek bir firma değildir. Süreler tahminidir."
+      "caption": "Örnek senaryodur, gerçek bir firma değildir. Süreler tahminidir."
     },
     "trust": {
       "title": "Neden güvenebilirsiniz",
       "items": [
         {
           "t": "Son söz sizde",
-          "d": "Yapay zekâ taslak hazırlar; gönderen, fiyat veren, imzalayan sizsiniz."
+          "d": "Yapay zekâ yalnızca taslak hazırlar. Gönderen, fiyat veren ve imzalayan sizsiniz."
         },
         {
-          "t": "Uydurma kural yok",
-          "d": "Mevzuat bilgisi yalnızca kontrol edilmiş kaynaklardan gelir, tarihiyle."
+          "t": "Kaynaksız bilgi yok",
+          "d": "Mevzuat bilgileri yalnızca kontrol edilmiş resmi kaynaklardan gelir ve son doğrulama tarihiyle gösterilir."
         },
         {
-          "t": "Verileriniz sizin",
-          "d": "Verileriniz KVKK kapsamında korunur; taban fiyatınız alıcıya asla gösterilmez."
+          "t": "Verileriniz güvende",
+          "d": "Verileriniz KVKK kapsamında korunur. Taban fiyatınız alıcılara hiçbir zaman gösterilmez."
         }
       ]
     }
@@ -1760,7 +1760,7 @@
   },
   "legal": {
     "updated": "Son güncelleme: {{date}}",
-    "placeholderNote": "Bu metinler taslaktır: köşeli parantezli alanlar platform işletmecisi tarafından doldurulacak ve metinler yayından önce bir hukukçu tarafından gözden geçirilecektir.",
+    "placeholderNote": "Bu metinler taslaktır. Köşeli parantez içindeki alanları platform işletmecisi dolduracak, metinler yayından önce bir hukukçu tarafından gözden geçirilecektir.",
     "privacyLink": "Kişisel verileriniz için Aydınlatma Metni'ne bakın.",
     "terms": "Kullanım Koşulları",
     "refund": "İade Politikası",

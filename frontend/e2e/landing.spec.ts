@@ -8,13 +8,13 @@ test('signed-out visitors at / see the front page and can start sign-up', async 
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Ürününüzü dünyaya satın. Hazırlığı biz yapalım.' })).toBeVisible()
   expect(await page.locator('main').evaluate((el) => !!el.closest('.producer'))).toBe(true)
-  await expect(page).toHaveTitle('KOBİ-GPT — Ürününüzü dünyaya satın')
+  await expect(page).toHaveTitle('KOBİ-GPT | Ürününüzü dünyaya satın')
   await page.getByRole('link', { name: 'Ücretsiz hesap açın' }).first().click()
   await expect(page).toHaveURL(/\/register$/)
   await page.goto('/')
   await page.getByRole('link', { name: 'Giriş yap' }).first().click() // top bar; the footer has one too
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page).not.toHaveTitle('KOBİ-GPT — Ürününüzü dünyaya satın')
+  await expect(page).not.toHaveTitle('KOBİ-GPT | Ürününüzü dünyaya satın')
 })
 
 test('signed-in users at / get the dashboard and never see the front page', async ({ page }) => {
@@ -117,8 +117,8 @@ test('the page answers the four questions and links each to its helper', async (
   for (const [name, href] of targets) await expect(page.getByRole('link', { name })).toHaveAttribute('href', href)
   await page.getByRole('link', { name: /Gümrük kodum ne\?/ }).click()
   await expect(page.locator('#helper-gtip')).toBeInViewport()
-  await expect(page.getByText('GTİP bir öneridir — gümrük müşavirinizle teyit edin')).toBeVisible()
-  for (const h of ['Aklınızdaki dört soru', 'Üç yardımcı, tek amaç: ilk ihracatınız', 'Dünyaya açılan diller ve pazarlar', 'Yolda işinizi kolaylaştıranlar', 'Neden güvenebilirsiniz'])
+  await expect(page.getByText('GTİP bir öneridir. Gümrük müşavirinizle teyit edin.')).toBeVisible()
+  for (const h of ['İhracata başlarken akla gelen dört soru', 'İlk ihracatınız için üç yardımcı', 'Vitrin dilleri ve hedef pazarlar', 'Satış başladığında işinize yarayacak araçlar', 'Neden güvenebilirsiniz'])
     await expect(page.getByRole('heading', { level: 2, name: h })).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 })
@@ -137,7 +137,8 @@ test('languages: English and German available, four more marked as coming', asyn
 
 test('every sample is labelled and the example week says it is an example', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText('Örnek senaryo — gerçek bir firma değildir. Süreler tahminidir.')).toBeVisible()
+  await expect(page.getByText('Örnek senaryodur, gerçek bir firma değildir. Süreler tahminidir.')).toBeVisible()
+  await expect(page.getByText("ABD ve Dubai'deki üç alıcı adayına tanıtım e-postası hazırlanır. Firma sahibi ikisini onaylayıp gönderir.")).toBeVisible()
   expect(await page.getByText(/ÖRNEK EKRAN/).count()).toBeGreaterThanOrEqual(4) // 1 visible carousel card + 3 helper samples
 })
 
@@ -146,7 +147,7 @@ test('English page has no Turkish copy left and no missing keys', async ({ page 
   await expect(page.getByRole('heading', { level: 2, name: 'Neden güvenebilirsiniz' })).toBeVisible()
   await page.getByRole('button', { name: 'EN' }).click()
   const text = await page.locator('body').innerText()
-  for (const tr of ['Ücretsiz', 'Aklınızdaki', 'yakında', 'Örnek senaryo', 'Neden güvenebilirsiniz']) expect(text).not.toContain(tr)
+  for (const tr of ['Ücretsiz', 'akla gelen', 'yakında', 'Örnek senaryo', 'Neden güvenebilirsiniz']) expect(text).not.toContain(tr)
   expect(text).not.toMatch(/landing\.\w+/) // no raw i18n keys
   await page.getByRole('button', { name: 'TR' }).click()
 })

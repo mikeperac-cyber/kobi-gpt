@@ -148,20 +148,20 @@ test('sign-out button stays inside the viewport at 1280x720, also for admins', a
   expect(await fits()).toBe(true)
 })
 
-test('phone: bottom bar with five slots and a working Daha sheet', async ({ page }) => {
+test('phone: bottom bar with five slots and a working Diğer sheet', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await loginFast(page, 'bozkurt@demo.local')
   const bar = page.getByRole('navigation', { name: 'Ana menü' })
   for (const n of ['Ana sayfa', 'Ürünler', 'Alıcılar', 'Onaylar']) await expect(bar.getByRole('link', { name: new RegExp(`^${n}`) })).toBeVisible()
   await expect(bar.getByRole('link', { name: /^Ana sayfa/ })).toHaveAttribute('aria-current', 'page')
-  await bar.getByRole('button', { name: 'Daha' }).click()
+  await bar.getByRole('button', { name: 'Diğer' }).click()
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByRole('link', { name: /^Nakit planı/ })).toBeVisible()
   await expect(sheet.getByRole('link', { name: 'Hesabım' })).toBeVisible()
   await expect(sheet.getByRole('button', { name: 'Çıkış' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
-  await expect(bar.getByRole('button', { name: 'Daha' })).toBeFocused()
+  await expect(bar.getByRole('button', { name: 'Diğer' })).toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
@@ -199,7 +199,7 @@ test('desktop: no bottom bar and one main menu', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await loginFast(page, 'bozkurt@demo.local')
   await expect(page.getByRole('navigation', { name: 'Ana menü' })).toHaveCount(1)
-  await expect(page.getByRole('button', { name: 'Daha' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Diğer' })).toBeHidden()
 })
 
 test('phone: the page behind the open sheet is inert and does not scroll', async ({ page }) => {
@@ -223,7 +223,7 @@ test('phone: the page behind the open sheet is inert and does not scroll', async
 test('phone: widening the screen closes the sheet and frees the page', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await loginFast(page, 'bozkurt@demo.local')
-  await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('button', { name: 'Daha' }).click()
+  await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('button', { name: 'Diğer' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.setViewportSize({ width: 1024, height: 768 })
   await expect(page.getByRole('dialog')).toHaveCount(0)

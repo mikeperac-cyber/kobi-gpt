@@ -72,5 +72,5 @@ test('a failed ad job says so', async ({ page }) => {
   await page.route('**/api/jobs/j2', (route) => route.fulfill({ json: { _id: 'j2', status: 'error', steps: [] } }))
   await page.goto('/ads')
   await page.getByRole('button', { name: 'Reklam hazırla' }).click()
-  await expect(page.getByText('Bu adım şu an tamamlanamadı. Hiçbir şey kaybolmadı; tekrar deneyebilirsiniz.')).toBeVisible()
+  await expect(page.getByText('Bu adım şu an tamamlanamadı. Bilgileriniz duruyor, tekrar deneyebilirsiniz.')).toBeVisible()
 })

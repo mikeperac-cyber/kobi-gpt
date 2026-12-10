@@ -55,7 +55,8 @@
     "rates": "Logistics rates",
     "stats": "Stats",
     "cash": "Cash plan",
-    "billing": "Credits"
+    "billing": "Credits",
+    "contractTemplates": "Contract templates"
   },
   "privacy": {
     "title": "Privacy Notice (KVKK)",
@@ -153,7 +154,9 @@
     "quote_not_approved": "This document is only available for quotes you approved and sent.",
     "no_credits": "You do not have enough credits. You can request more on the 'Plan and credits' page.",
     "request_open": "You already have an open request. We will reply by email.",
-    "review_running": "A review is already running; wait for it to finish."
+    "review_running": "A review is already running; wait for it to finish.",
+    "checks_failed": "The document's checks did not pass. Fix the red lines.",
+    "contract_final": "A final document cannot be changed. Prepare a new draft."
   },
   "onboarding": {
     "title": "Introduce your company",
@@ -1733,7 +1736,8 @@
       "product_draft": "Product draft from photos",
       "form_draft": "Filling in a form (paste or say it)",
       "ad_copy": "Ad texts and image (3 options)",
-      "finance_review": "Finance advisor review"
+      "finance_review": "Finance advisor review",
+      "document_draft": "Reading contract notes"
     }
   },
   "adminBilling": {
@@ -1928,5 +1932,150 @@
     },
     "allClear": "Nothing needs your attention right now.",
     "stale": "This review is more than a week old; run it again for the current picture."
+  },
+  "contracts": {
+    "title": "Contracts",
+    "intro": "Prepare a confidentiality or sales contract draft with this buyer. The text comes from a fixed template; the fields come from your records.",
+    "none": "No contracts yet.",
+    "prepareNda": "Prepare an NDA",
+    "prepareSales": "Prepare a sales contract",
+    "noQuote": "A sales contract needs an approved, sent quote first.",
+    "quote": "Quote",
+    "notes": "Your notes (optional)",
+    "notesHint": "Write your special terms and we place them in the right fields — e.g. 30% advance, delivery in 6 weeks, FOB Mersin",
+    "notesCost": "If you write notes, the AI reads them for 2 credits; preparing without notes is free.",
+    "prepare": "Prepare",
+    "cancel": "Cancel",
+    "kinds": {
+      "sales_contract": "Sales contract",
+      "nda": "Non-disclosure agreement"
+    },
+    "status": {
+      "draft": "Draft",
+      "final": "Final"
+    },
+    "steps": {
+      "fields": {
+        "label": "Filling fields from your records",
+        "explain": "Company, buyer and quote details are read. Your floor price is never used."
+      },
+      "terms": {
+        "label": "Reading your notes",
+        "explain": "The AI only picks your terms from fixed lists; numbers that are not in your notes are removed."
+      },
+      "checks": {
+        "label": "Running the checks",
+        "explain": "Required fields, total, dates and names are checked."
+      }
+    },
+    "back": "Back to the buyer",
+    "save": "Save",
+    "saved": "Saved.",
+    "pdfDraft": "Download PDF (draft)",
+    "pdf": "Download PDF",
+    "pdfHint": "The PDF can be downloaded once every check passes and your changes are saved.",
+    "final": "Mark as final",
+    "finalConfirm": "A document marked final can never be changed again.",
+    "finalYes": "Yes, mark as final",
+    "finalDone": "This document is final and cannot be changed.",
+    "unreviewed": "This template has not yet been reviewed by a lawyer.",
+    "fixedLine": "KOBİ-GPT takes the contract text from a fixed template; the AI only places your notes into the fields. Show it to a lawyer before signing.",
+    "checksTitle": "Checks",
+    "fieldsTitle": "Fields",
+    "notesRead": "Your notes that were read",
+    "fields": {
+      "contract_date": "Contract date",
+      "seller_name": "Seller (your company)",
+      "seller_city": "Seller's city",
+      "buyer_name": "Buyer company",
+      "buyer_country": "Buyer's country",
+      "product_name": "Product",
+      "hs_code": "HS code (customs code)",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unit_price": "Unit price",
+      "currency": "Currency",
+      "total": "Total",
+      "incoterm": "Delivery term (Incoterm)",
+      "incoterm_place": "Delivery place (port or city)",
+      "payment_terms": "Payment terms",
+      "delivery_weeks": "Delivery time (weeks)",
+      "governing_law": "Governing law",
+      "forum": "Dispute resolution",
+      "purpose": "Purpose (left empty, a general purpose is used)",
+      "term_years": "Term (years)"
+    },
+    "choices": {
+      "payment_terms": {
+        "cash_advance": "All in advance",
+        "advance_30_70": "30% advance, 70% against documents",
+        "lc": "Letter of credit",
+        "cad": "Cash against documents"
+      },
+      "governing_law": {
+        "tr": "Turkish law",
+        "cisg_tr": "CISG + Turkish law"
+      },
+      "forum": {
+        "istac": "Istanbul Arbitration Centre (ISTAC)",
+        "icc": "ICC arbitration",
+        "courts_tr": "The seller's local courts"
+      }
+    },
+    "checks": {
+      "required": {
+        "ok": "All required fields are filled.",
+        "fail": "Missing field: {{field}}"
+      },
+      "seller_matches": {
+        "ok": "The seller name matches your company record.",
+        "fail": "The seller name must match your company record."
+      },
+      "buyer_matches": {
+        "ok": "The buyer name matches the buyer record.",
+        "fail": "The buyer name must match the buyer record."
+      },
+      "governing_law_known": {
+        "ok": "Governing law is chosen from the list.",
+        "fail": "Choose the governing law from the list."
+      },
+      "forum_known": {
+        "ok": "Dispute resolution is chosen from the list.",
+        "fail": "Choose the dispute resolution from the list."
+      },
+      "total_matches": {
+        "ok": "Total = quantity × unit price (to the cent).",
+        "fail": "The total does not equal quantity × unit price."
+      },
+      "quote_valid": {
+        "ok": "The quote is still valid.",
+        "fail": "The quote has expired. Make a new quote."
+      },
+      "incoterm_known": {
+        "ok": "The delivery term is chosen from the list.",
+        "fail": "Choose the delivery term from the list."
+      },
+      "payment_terms_known": {
+        "ok": "The payment terms are chosen from the list.",
+        "fail": "Choose the payment terms from the list."
+      },
+      "delivery_range": {
+        "ok": "Delivery time is 1–52 weeks.",
+        "fail": "Delivery time must be between 1 and 52 weeks."
+      },
+      "term_range": {
+        "ok": "The term is 1–10 years.",
+        "fail": "The term must be between 1 and 10 years."
+      }
+    },
+    "admin": {
+      "title": "Contract templates",
+      "intro": "Mark a template once a lawyer has read and approved it. Every PDF from an unreviewed template carries a warning.",
+      "reviewed": "Reviewed",
+      "unreviewed": "Not reviewed",
+      "note": "Note",
+      "approve": "Lawyer approved",
+      "unapprove": "Remove approval"
+    }
   }
 }

@@ -18,6 +18,7 @@ import ScoreBreakdown from './ScoreBreakdown'
 import CreateReceivable from '../cash/CreateReceivable'
 import type { Lead, Message } from './types'
 import type { Quote } from '../quotes/types'
+import ContractsCard from '../contracts/ContractsCard'
 import { countsChanged } from '../../components/frame/useMenuCounts'
 
 export default function LeadDetail() {
@@ -185,6 +186,8 @@ export default function LeadDetail() {
           </ul>
         </Card>
       )}
+
+      {id && <ContractsCard lead={id} quotes={sent} />}
 
       <Card className="space-y-3">
         <h2 className="text-lg font-semibold">{t('leads.detail.history')}</h2>

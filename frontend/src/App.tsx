@@ -21,6 +21,8 @@ const CommandCenter = lazy(() => import('./pages/command/CommandCenter'))
 const CashPage = lazy(() => import('./pages/cash/CashPage'))
 const Pipeline = lazy(() => import('./pages/pipeline/Pipeline'))
 const LogisticsRates = lazy(() => import('./pages/admin/LogisticsRates'))
+const ContractTemplates = lazy(() => import('./pages/admin/ContractTemplates'))
+const ContractEditor = lazy(() => import('./pages/contracts/ContractEditor'))
 const AdminStats = lazy(() => import('./pages/admin/AdminStats'))
 const AdminBilling = lazy(() => import('./pages/admin/AdminBilling'))
 const BillingPage = lazy(() => import('./pages/billing/BillingPage'))
@@ -55,6 +57,7 @@ export default function App() {
           <Route path="/leads" element={<LeadsPage />} />
           <Route path="/leads/:id" element={<LeadDetail />} />
           <Route path="/leads/:id/quote" element={<QuoteBuilder />} />
+          <Route path="/contracts/:id" element={<ContractEditor />} />
           <Route path="/approvals" element={<ApprovalQueue />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/pipeline" element={<Pipeline />} />
@@ -67,6 +70,7 @@ export default function App() {
             <Route path="/admin/billing" element={<AdminBilling />} />
             <Route path="/admin/verifications" element={<AdminVerifications />} />
             <Route path="/admin/logistics-rates" element={<LogisticsRates />} />
+            <Route path="/admin/contract-templates" element={<ContractTemplates />} />
           </Route>
         </Route>
       </Route>

@@ -23,4 +23,5 @@ export const ADMIN_LINKS: [to: string, key: string][] = [
   ['/admin/billing', 'nav.billing'],
   ['/admin/verifications', 'nav.verifications'],
   ['/admin/logistics-rates', 'nav.rates'],
+  ['/admin/contract-templates', 'nav.contractTemplates'],
 ]

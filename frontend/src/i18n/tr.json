@@ -55,7 +55,8 @@
     "rates": "Lojistik tarifeleri",
     "stats": "İstatistik",
     "cash": "Nakit Planı",
-    "billing": "Krediler"
+    "billing": "Krediler",
+    "contractTemplates": "Sözleşme şablonları"
   },
   "privacy": {
     "title": "Aydınlatma Metni (KVKK)",
@@ -153,7 +154,9 @@
     "quote_not_approved": "Bu belge yalnızca onaylanıp gönderilmiş teklifler için hazırlanır.",
     "no_credits": "Krediniz yetmiyor. 'Plan ve krediler' sayfasından kredi isteyebilirsiniz.",
     "request_open": "Zaten bekleyen bir isteğiniz var. Size e-postayla döneceğiz.",
-    "review_running": "Bir inceleme zaten sürüyor; bitmesini bekleyin."
+    "review_running": "Bir inceleme zaten sürüyor; bitmesini bekleyin.",
+    "checks_failed": "Belgedeki kontroller geçmedi. Kırmızı satırları düzeltin.",
+    "contract_final": "Son hali verilmiş belge değiştirilemez. Yeni bir taslak hazırlayın."
   },
   "onboarding": {
     "title": "Firmanızı tanıtın",
@@ -1733,7 +1736,8 @@
       "product_draft": "Fotoğraftan ürün taslağı",
       "form_draft": "Formu doldurma (yapıştır veya anlat)",
       "ad_copy": "Reklam metni ve görseli (3 seçenek)",
-      "finance_review": "Finans danışmanı incelemesi"
+      "finance_review": "Finans danışmanı incelemesi",
+      "document_draft": "Sözleşme notlarının okunması"
     }
   },
   "adminBilling": {
@@ -1928,5 +1932,150 @@
     },
     "allClear": "Şu an dikkat gerektiren bir bulgu yok.",
     "stale": "Bu inceleme bir haftadan eski; güncel durum için yeniden inceleyin."
+  },
+  "contracts": {
+    "title": "Sözleşmeler",
+    "intro": "Bu alıcıyla gizlilik veya satış sözleşmesi taslağı hazırlayın. Metin sabit şablondan gelir; alanlar kayıtlarınızdan dolar.",
+    "none": "Henüz sözleşme yok.",
+    "prepareNda": "Gizlilik sözleşmesi hazırla",
+    "prepareSales": "Satış sözleşmesi hazırla",
+    "noQuote": "Satış sözleşmesi için önce onaylanıp gönderilmiş bir teklif gerekir.",
+    "quote": "Teklif",
+    "notes": "Notlarınız (isteğe bağlı)",
+    "notesHint": "Özel şartlarınızı yazın, biz uygun alanlara yerleştirelim — ör. %30 peşin, 6 haftada teslim, FOB Mersin",
+    "notesCost": "Not yazarsanız yapay zekâ okur ve 2 kredi düşer; notsuz hazırlık ücretsizdir.",
+    "prepare": "Hazırla",
+    "cancel": "Vazgeç",
+    "kinds": {
+      "sales_contract": "Satış sözleşmesi",
+      "nda": "Gizlilik sözleşmesi"
+    },
+    "status": {
+      "draft": "Taslak",
+      "final": "Son hali"
+    },
+    "steps": {
+      "fields": {
+        "label": "Alanlar kayıtlarınızdan dolduruluyor",
+        "explain": "Firma, alıcı ve teklif bilgileri alınır. Taban fiyatınız kullanılmaz."
+      },
+      "terms": {
+        "label": "Notlarınız okunuyor",
+        "explain": "Yapay zekâ yalnızca notlarınızdaki şartları listeden seçer; notlarda olmayan sayılar silinir."
+      },
+      "checks": {
+        "label": "Kontroller yapılıyor",
+        "explain": "Zorunlu alanlar, toplam bedel, tarihler ve adlar kontrol edilir."
+      }
+    },
+    "back": "Alıcıya dön",
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "pdfDraft": "PDF indir (taslak)",
+    "pdf": "PDF indir",
+    "pdfHint": "Kontrollerin hepsi geçince ve değişiklikleri kaydedince PDF indirilebilir.",
+    "final": "Son hali olarak işaretle",
+    "finalConfirm": "Son hali verilen belge bir daha değiştirilemez.",
+    "finalYes": "Evet, son hali yap",
+    "finalDone": "Bu belgenin son hali verildi; değiştirilemez.",
+    "unreviewed": "Şablon henüz hukukçu tarafından onaylanmadı.",
+    "fixedLine": "KOBİ-GPT sözleşme metnini sabit şablondan alır; yapay zekâ yalnızca notlarınızı alanlara yerleştirir. İmzalamadan önce bir hukukçuya gösterin.",
+    "checksTitle": "Kontroller",
+    "fieldsTitle": "Alanlar",
+    "notesRead": "Okunan notlarınız",
+    "fields": {
+      "contract_date": "Sözleşme tarihi",
+      "seller_name": "Satıcı (firmanız)",
+      "seller_city": "Satıcının şehri",
+      "buyer_name": "Alıcı firma",
+      "buyer_country": "Alıcının ülkesi",
+      "product_name": "Ürün",
+      "hs_code": "GTİP (gümrük kodu)",
+      "quantity": "Miktar",
+      "unit": "Birim",
+      "unit_price": "Birim fiyat",
+      "currency": "Para birimi",
+      "total": "Toplam bedel",
+      "incoterm": "Teslim şekli (Incoterm)",
+      "incoterm_place": "Teslim yeri (liman veya şehir)",
+      "payment_terms": "Ödeme şekli",
+      "delivery_weeks": "Teslim süresi (hafta)",
+      "governing_law": "Uygulanacak hukuk",
+      "forum": "Uyuşmazlık çözümü",
+      "purpose": "Amaç (boş bırakılırsa genel bir amaç yazılır)",
+      "term_years": "Süre (yıl)"
+    },
+    "choices": {
+      "payment_terms": {
+        "cash_advance": "Tamamı peşin",
+        "advance_30_70": "%30 peşin, %70 belgeler karşılığı",
+        "lc": "Akreditif",
+        "cad": "Vesaik mukabili"
+      },
+      "governing_law": {
+        "tr": "Türk hukuku",
+        "cisg_tr": "CISG + Türk hukuku"
+      },
+      "forum": {
+        "istac": "İstanbul Tahkim Merkezi (İSTAC)",
+        "icc": "ICC tahkimi",
+        "courts_tr": "Satıcının yerel mahkemeleri"
+      }
+    },
+    "checks": {
+      "required": {
+        "ok": "Zorunlu alanların hepsi dolu.",
+        "fail": "Eksik alan: {{field}}"
+      },
+      "seller_matches": {
+        "ok": "Satıcı adı firma kaydınızla aynı.",
+        "fail": "Satıcı adı firma kaydınızdaki adla aynı olmalı."
+      },
+      "buyer_matches": {
+        "ok": "Alıcı adı alıcı kaydıyla aynı.",
+        "fail": "Alıcı adı alıcı kaydındaki adla aynı olmalı."
+      },
+      "governing_law_known": {
+        "ok": "Uygulanacak hukuk listeden seçildi.",
+        "fail": "Uygulanacak hukuku listeden seçin."
+      },
+      "forum_known": {
+        "ok": "Uyuşmazlık çözümü listeden seçildi.",
+        "fail": "Uyuşmazlık çözümünü listeden seçin."
+      },
+      "total_matches": {
+        "ok": "Toplam bedel = miktar × birim fiyat (kuruşu kuruşuna).",
+        "fail": "Toplam bedel, miktar × birim fiyat ile aynı değil."
+      },
+      "quote_valid": {
+        "ok": "Teklifin geçerlilik tarihi geçmedi.",
+        "fail": "Teklifin süresi doldu. Yeni bir teklif hazırlayın."
+      },
+      "incoterm_known": {
+        "ok": "Teslim şekli listeden seçildi.",
+        "fail": "Teslim şeklini listeden seçin."
+      },
+      "payment_terms_known": {
+        "ok": "Ödeme şekli listeden seçildi.",
+        "fail": "Ödeme şeklini listeden seçin."
+      },
+      "delivery_range": {
+        "ok": "Teslim süresi 1–52 hafta arasında.",
+        "fail": "Teslim süresi 1 ile 52 hafta arasında olmalı."
+      },
+      "term_range": {
+        "ok": "Süre 1–10 yıl arasında.",
+        "fail": "Süre 1 ile 10 yıl arasında olmalı."
+      }
+    },
+    "admin": {
+      "title": "Sözleşme şablonları",
+      "intro": "Bir hukukçu şablonu okuyup onayladığında işaretleyin. Onaysız şablonla hazırlanan her PDF'te uyarı yazar.",
+      "reviewed": "Onaylı",
+      "unreviewed": "Onaysız",
+      "note": "Not",
+      "approve": "Hukukçu onayladı",
+      "unapprove": "Onayı kaldır"
+    }
   }
 }

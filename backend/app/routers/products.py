@@ -36,7 +36,7 @@ async def draft_from_photos(body: DraftIn, user: dict = Depends(current_user), c
     """AI suggestion for a new product from its photos; an empty draft when the model fails (never an error)."""
     await require_owned(get_db(), body.photos, company["owner_id"])
     photos = body.photos[:3]  # bound cost and latency, like the storefront analysis
-    images = [b for b in (get_storage().read(u) for u in photos) if b]
+    images = [b for u in photos if (b := await get_storage().read(u))]
     if not images:
         raise HTTPException(422, {"code": "bad_photo", "message_key": "errors.bad_photo", "fields": ["photos"]})
     ui, cid = user.get("ui_language", "tr"), str(company["_id"])

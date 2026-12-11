@@ -22,7 +22,7 @@ async def onboarding_draft(body: OnboardingDraftIn, user: dict = Depends(current
     """First setup: the producer's own words (and optional photos) -> a company + product draft they then check.
     An empty draft when the model fails (never an error): the producer simply fills the forms."""
     await require_owned(get_db(), body.photos, str(user["_id"]))
-    images = [b for b in (get_storage().read(u) for u in body.photos) if b]
+    images = [b for u in body.photos if (b := await get_storage().read(u))]
     ctx = {"ui_language": user.get("ui_language", "tr"), "text": body.text.strip()}
 
     async def call(t):

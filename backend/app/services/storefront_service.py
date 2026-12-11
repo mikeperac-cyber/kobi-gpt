@@ -230,10 +230,10 @@ def _ctx(company: dict, products: list[dict], ui_language: str, **extra) -> dict
             "ui_language": ui_language, **extra}
 
 
-def _photos(products: list[dict], limit: int = 3) -> list[bytes]:
+async def _photos(products: list[dict], limit: int = 3) -> list[bytes]:
     out, store = [], get_storage()
     for url in [u for p in products for u in p.get("photos") or []][:limit]:
-        data = store.read(url)
+        data = await store.read(url)
         if data:
             out.append(data)
     return out
@@ -251,7 +251,7 @@ async def generate_site_config(job_id: str, company: dict, products: list[dict],
 
     async def llm(name, schema, t, **extra):
         return await generate_json(name, {**base, **extra}, schema, run_type="storefront", company_id=cid,
-                                   timeout=t, images=_photos(products) if name == "sf_product_analysis" else ())
+                                   timeout=t, images=await _photos(products) if name == "sf_product_analysis" else ())
 
     async def analysis_call(t):
         return await llm("sf_product_analysis", ProductAnalysis, t)

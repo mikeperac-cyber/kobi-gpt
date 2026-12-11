@@ -31,7 +31,7 @@ async def test_pitch_pdf_created(producer, fake_llm, db):
     fake_llm.responses = [GOOD]
     r = await pitch(p, lid)
     assert r.status_code == 200 and not r.json()["fallback"]
-    assert ss.get_storage().read(r.json()["pitch_pdf_url"]).startswith(b"%PDF")
+    assert (await ss.get_storage().read(r.json()["pitch_pdf_url"])).startswith(b"%PDF")
     from bson import ObjectId
     lead = await db.leads.find_one({"_id": ObjectId(lid)})
     assert lead["pitch_pdf_url"] == r.json()["pitch_pdf_url"] and lead["pitch_product_id"] == p["product"]["id"]

@@ -63,7 +63,7 @@ async def suggest_gtip(product: dict, company: dict, processing: str | None, ui_
 
     async def call(t):
         out = await generate_json("gtip_suggest", ctx, GtipOut, run_type="gtip", company_id=cid, timeout=t,
-                                  images=_photos([product]))
+                                  images=await _photos([product]))
         seen: list[GtipCandidate] = []
         for c in out.candidates:
             code = normalize_hs6(c.code)

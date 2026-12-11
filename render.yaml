@@ -5,9 +5,8 @@ services:
     name: kobi-gpt-api
     runtime: docker
     region: frankfurt
-    # shortcut: free plan sleeps when idle (~1 min cold start) and has no disk, so uploads in /srv/uploads
-    # are lost on every redeploy; for paying customers switch to `plan: starter` and add
-    # `disk: {name: uploads, mountPath: /srv/uploads, sizeGB: 1}`
+    # shortcut: free plan sleeps when idle (~1 min cold start) and has no disk: set the four R2_ values below
+    # so photos and PDFs live in Cloudflare R2 and survive redeploys (without them they are lost on each one)
     plan: free
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
@@ -37,6 +36,14 @@ services:
       - key: OPENAI_BASE_URL # optional: an OpenAI-compatible API address; empty = api.openai.com
         sync: false
       - key: TAVILY_API_KEY # optional: lead-finder web search
+        sync: false
+      - key: R2_ACCOUNT_ID # Cloudflare R2 for uploads: all four set = R2, else the container's own (temporary) disk
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
         sync: false
       - key: CRON_SECRET # optional: same value as the GitHub repo secret; turns on the Monday buyer search
         sync: false

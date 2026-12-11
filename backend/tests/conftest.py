@@ -38,7 +38,7 @@ def _fresh_settings(monkeypatch):
     # the AI settings of a developer's .env (real keys, Token Lab address) must not either: tests see CI's defaults
     for k, v in {"LLM_PROVIDER": "anthropic", "LLM_MODEL": "claude-sonnet-5-5", "LLM_MODEL_LIGHT": "",
                  "LLM_FALLBACK": "", "OPENAI_BASE_URL": "", "OPENAI_API_KEY": "", "GEMINI_API_KEY": "",
-                 "ANTHROPIC_API_KEY": ""}.items():
+                 "ANTHROPIC_API_KEY": "", "R2_BUCKET": ""}.items():
         monkeypatch.setenv(k, v)
     from app.core.config import get_settings
 

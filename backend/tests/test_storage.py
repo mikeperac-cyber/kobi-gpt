@@ -86,25 +86,76 @@ async def test_upload_endpoint_ok_and_errors(client, tmp_path):
 
 
 async def test_generated_pdfs_not_served_but_photos_are(client):
-    import shutil
-    from app.main import UPLOADS
-    made = []
-    try:
-        for rel in ("quotes/zz-test/x.pdf", "reports/zz-test/x.pdf", "documents/zz-test/x.pdf", "products/zz-test/x.webp"):
-            f = UPLOADS / rel
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_bytes(b"data")
-            made.append(f.parent)
-        for url in ("/uploads/quotes/zz-test/x.pdf", "/uploads/reports/zz-test/x.pdf",
-                    "/uploads/./quotes/zz-test/x.pdf", "/uploads/products/../quotes/zz-test/x.pdf",
-                    "/uploads/QUOTES/zz-test/x.pdf", "/uploads/quotes./zz-test/x.pdf",
-                    "/uploads/quotes%20/zz-test/x.pdf", "/uploads/quotes::$INDEX_ALLOCATION/zz-test/x.pdf",
-                    "/uploads/documents/zz-test/x.pdf"):
-            assert (await client.get(url)).status_code == 404, url
-        assert (await client.get("/uploads/products/zz-test/x.webp")).status_code == 200
-    finally:
-        for d in made:
-            shutil.rmtree(d, ignore_errors=True)
+    st = ss.get_storage()
+    name = {}
+    for d in ("quotes", "reports", "documents"):
+        name[d] = (await st.save_file(b"%PDF-x", f"{d}/zz", ".pdf")).rsplit("/", 1)[1]
+    photo = await st.save(ss.validate_and_process_image(_img("PNG")), "products")
+    q = name["quotes"]
+    for url in (f"/uploads/quotes/zz/{q}", f"/uploads/reports/zz/{name['reports']}",
+                f"/uploads/documents/zz/{name['documents']}",
+                f"/uploads/./quotes/zz/{q}", f"/uploads/products/../quotes/zz/{q}",
+                f"/uploads/QUOTES/zz/{q}", f"/uploads/quotes./zz/{q}",
+                f"/uploads/quotes%20/zz/{q}", f"/uploads/quotes::$INDEX_ALLOCATION/zz/{q}",
+                "/uploads/products/nope.webp"):
+        assert (await client.get(url)).status_code == 404, url
+    r = await client.get(photo)
+    assert r.status_code == 200 and r.headers["content-type"] == "image/webp" and r.content.startswith(b"RIFF")
+
+
+class FakeS3:
+    """Stands in for the boto3 client: the calls R2Storage makes, kept in a dict."""
+    def __init__(self):
+        self.objects, self.puts = {}, []
+
+    def put_object(self, Bucket, Key, Body, ContentType):
+        self.puts.append((Bucket, Key, ContentType))
+        self.objects[Key] = Body
+
+    def get_object(self, Bucket, Key):
+        from botocore.exceptions import ClientError
+        if Key not in self.objects:
+            raise ClientError({"Error": {"Code": "NoSuchKey"}}, "GetObject")
+        return {"Body": io.BytesIO(self.objects[Key])}
+
+    def delete_object(self, Bucket, Key):
+        self.objects.pop(Key, None)
+
+
+async def test_r2_save_read_delete():
+    s3 = FakeS3()
+    st = ss.R2Storage(s3, "kobi")
+    url = await st.save(b"RIFFimg", "products")
+    pdf = await st.save_file(b"%PDF-x", "quotes/c1", ".pdf")
+    assert url.startswith("/uploads/products/") and url.endswith(".webp")
+    assert s3.puts == [("kobi", url.removeprefix("/uploads/"), "image/webp"),
+                       ("kobi", pdf.removeprefix("/uploads/"), "application/pdf")]
+    assert await st.read(url) == b"RIFFimg"
+    await st.delete(url)
+    assert await st.read(url) is None
+
+
+async def test_r2_refuses_odd_urls():
+    s3 = FakeS3()
+    s3.objects["secret.txt"] = b"x"
+    st = ss.R2Storage(s3, "kobi")
+    for bad in ("/uploads/../secret.txt", "/uploads/secret.txt", "https://evil/x.webp", "/uploads/products/x.webp"):
+        assert await st.read(bad) is None, bad
+        with pytest.raises(ValueError):
+            await st.delete(bad)
+    assert "secret.txt" in s3.objects
+
+
+def test_r2_used_when_configured(monkeypatch):
+    from app.core.config import get_settings
+    ss.set_root(None)
+    for k, v in {"R2_ACCOUNT_ID": "acc", "R2_ACCESS_KEY_ID": "id", "R2_SECRET_ACCESS_KEY": "sk", "R2_BUCKET": "kobi"}.items():
+        monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+    assert isinstance(ss.get_storage(), ss.R2Storage)
+    monkeypatch.setenv("R2_BUCKET", "")
+    get_settings.cache_clear()
+    assert isinstance(ss.get_storage(), ss.LocalStorage)
 
 
 

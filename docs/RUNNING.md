@@ -40,6 +40,7 @@ Copy-Item .env.example .env
 | `OPENAI_BASE_URL` | Optional. With `LLM_PROVIDER=openai`, the address of any OpenAI-compatible API (e.g. AMD Token Lab). Default `https://api.openai.com/v1`. |
 | `LLM_MODEL` | Model name for that provider (default `claude-sonnet-5-5`). |
 | `LLM_FALLBACK` | Optional. Backup models tried in order when the main one fails (refused or expired key, rate limit, outage, unknown model), comma-separated: a bare name uses the same provider and key, `provider:model` another one (e.g. `Gemma-4-31B-IT, gemini:gemini-2.5-flash`). Entries whose provider has no key are skipped. A timeout does not move on: the step's own fallback text takes over. All `openai` entries share `OPENAI_BASE_URL`. |
+| `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` | Optional. Cloudflare R2 for uploaded photos and PDFs, so they survive redeploys (section "Uploads on Cloudflare R2"). All four empty = the local `uploads\` folder. |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` | Key for the chosen provider. Leave all empty to run on fallbacks and the demo cache only. Never commit it. |
 | `LLM_TIMEOUT_SECONDS` | Timeout for a normal LLM call (default 45). |
 | `DEMO_LLM_TIMEOUT_SECONDS` | Timeout for demo companies before the cached output is used (default 25). |
@@ -157,7 +158,7 @@ Password: real database = the `SEED_PASSWORD` you seeded with. `mongomock://` = 
 - Over the monthly limit, Neon pauses the compute until next month. Your data is kept.
 - No live LLM call has been verified (no key was available). All checks ran on the fallbacks and with a fake LLM in tests.
 - Sending is a `mailto:` hand-off to the producer's own mail client; the app never sends mail itself.
-- Uploaded files go to local `uploads\` (behind `storage_service`, swappable for S3).
+- Uploaded files go to local `uploads\`, or to Cloudflare R2 when the four `R2_` settings are set (`storage_service`). The backend serves both at `/uploads/...`; quote, report and document PDFs only through their logged-in endpoints.
 - PDFs were checked for text and fonts, not looked at visually; microphone dictation, a real phone and a screen reader were not tested.
 - GTİP codes, compliance rules and incentives come only from the curated seed data and need expert confirmation (gümrük müşaviri, İhracatçı Birliği).
 
@@ -176,7 +177,7 @@ The backend cannot run as Vercel serverless functions: AI jobs keep running afte
 1. **Database:** create a Neon Postgres project (see section 3) and copy its pooled connection string.
 2. **Backend:** deploy `backend/Dockerfile` (build context `backend/`) on Render, Railway, Fly.io or Cloud Run.
    - **Render (set up):** Dashboard → New → Blueprint → this repo. `render.yaml` creates `kobi-gpt-api` in Frankfurt (free plan: sleeps when idle, no disk so uploads vanish on redeploy; see the comment in `render.yaml` to upgrade. `JWT_SECRET` is generated) and asks for `DATABASE_URL`, `FRONTEND_ORIGIN` and `ANTHROPIC_API_KEY`. `frontend/vercel.json` already points at `https://kobi-gpt-api.onrender.com`; if Render gives the service another address, replace it there.
-   - Attach a persistent disk at `/srv/uploads`, or photos and PDFs vanish on redeploy.
+   - Set the four `R2_` settings (below), or photos and PDFs vanish on redeploy.
    - Env vars: `DATABASE_URL`, `JWT_SECRET` (long random; weak secrets are refused on https origins), `FRONTEND_ORIGIN=https://<app>.vercel.app`, `LLM_PROVIDER` + its API key (e.g. `ANTHROPIC_API_KEY`), `SEED_PASSWORD`, `ADMIN_EMAIL`, and `DEMO_WHATSAPP_PHONE` (your own phone: the storefront's WhatsApp button for demo companies dials it; empty = no button, because the seeded demo numbers are invented).
    - Seed once from the host's shell: `python -m app.seed`.
 3. **Frontend:** in `frontend/vercel.json` replace both `YOUR-BACKEND-HOST` with the backend's host name, commit, then import the GitHub repo in Vercel with **Root Directory = `frontend`**. Build settings come from `vercel.json`.
@@ -184,6 +185,17 @@ The backend cannot run as Vercel serverless functions: AI jobs keep running afte
 5. **Link previews:** WhatsApp/LinkedIn/Telegram bots are routed to `/api/public/storefronts/<slug>/share` (rule at the top of `frontend/vercel.json`); test with `curl -A WhatsApp https://<app>/s/<slug>` — the HTML must contain `og:title`.
 
 Free tiers that sleep when idle add ~30 s to the first request: warm the backend up before a live demo.
+
+### Uploads on Cloudflare R2
+
+Render's free plan has no disk: without R2 every deploy deletes uploaded photos and PDFs. R2's free tier (10 GB) is enough for a long time.
+
+1. Cloudflare dashboard → R2 → Create bucket, e.g. `kobi-gpt-uploads`, location Europe. Leave public access off: the backend reads the files and serves them itself.
+2. R2 → Manage API tokens → Create API token → permission "Object Read & Write", limited to that bucket. Copy the Access Key ID and Secret Access Key (shown once) and the Account ID. Never commit them or paste them into a chat.
+3. Render → `kobi-gpt-api` → Environment → add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` → Save and deploy.
+4. Check: upload a product photo, redeploy, and the photo still shows.
+
+Files uploaded before R2 was switched on are not moved; upload those photos again.
 
 ### Weekly buyer search (GitHub timer)
 

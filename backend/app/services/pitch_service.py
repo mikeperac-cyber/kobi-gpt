@@ -41,7 +41,10 @@ async def make_pitch(lead: dict, company: dict, product: dict, storefront_url: s
         agent_steps.cache_key("pitch", lang, str(product["_id"]), (lead.get("email") or lead.get("company_name") or "").lower()), action="lead_pitch")
     used_fb = bool(pitch.pop("_rejected", False)) or used_fb
     storage = get_storage()
-    photo = next((b for b in (storage.read(u) for u in product.get("photos") or []) if b), None)
+    photo = None
+    for u in product.get("photos") or []:
+        if photo := await storage.read(u):
+            break
     data = pitch_pdf(pitch, {**pub_company, "contact": company.get("contact")}, {"name": product["name_tr"], **pub_product},
                      photo, storefront_url, lang, lead.get("company_name", ""))
     url = await storage.save_file(data, f"pitches/{cid}", ".pdf")

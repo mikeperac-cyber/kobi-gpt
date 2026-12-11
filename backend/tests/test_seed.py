@@ -172,7 +172,7 @@ async def test_seed_uses_owner_photos(db, seeded_env, monkeypatch, tmp_path):
     _owner_photo(photos)
     await seed(db)
     prod = await db.products.find_one({"seed_key": "bozkurt:0"})
-    first, second = (storage_service.get_storage().read(u) for u in prod["photos"][:2])
+    first, second = [await storage_service.get_storage().read(u) for u in prod["photos"][:2]]
     assert Image.open(io.BytesIO(first)).size == (400, 300)  # the owner's photo
     assert Image.open(io.BytesIO(second)).size == (1200, 900)  # no file for this label: placeholder
 
@@ -190,5 +190,5 @@ async def test_bad_owner_photo_falls_back_to_placeholder(db, seeded_env, monkeyp
     (photos / "bozkurt" / f"{slugify_tr('Kabuklu Antep Fıstığı')}.jpg").write_bytes(b"not really a jpeg (HEIC?)")
     await seed(db)  # must not crash the app's startup
     prod = await db.products.find_one({"seed_key": "bozkurt:0"})
-    img = storage_service.get_storage().read(prod["photos"][0])
+    img = await storage_service.get_storage().read(prod["photos"][0])
     assert Image.open(io.BytesIO(img)).size == (1200, 900)  # placeholder

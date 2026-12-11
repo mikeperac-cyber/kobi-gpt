@@ -93,7 +93,7 @@ async def review_queue(status: str = "pending"):
 @admin_router.get("/{vid}/file")
 async def document_file(vid: str):
     doc = await _get(vid)
-    data = get_storage().read(doc["file_url"])
+    data = await get_storage().read(doc["file_url"])
     if data is None:
         raise _err(404, "not_found")
     media = "application/pdf" if doc["file_url"].endswith(".pdf") else "image/webp"

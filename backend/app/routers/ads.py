@@ -90,7 +90,7 @@ async def ad_image(ad_id: str, variant: int = 0, format: Literal["square", "stor
         raise HTTPException(404, {"code": "not_found", "message_key": "errors.not_found"})
     product = await get_db().products.find_one({"_id": ObjectId(ad["product_id"]), "company_id": cid})
     photos = (product or {}).get("photos") or []
-    photo = get_storage().read(photos[0]) if photos else None
+    photo = await get_storage().read(photos[0]) if photos else None
     # ~100 ms of CPU: off the event loop so job polling and other users are not held up
     png = await run_in_threadpool(render_ad, ad["variants"][variant], format, photo, company.get("name", ""), ad.get("language", "en"))
     return Response(png, media_type="image/png", headers={"Content-Disposition": f'attachment; filename="ad-{format}.png"'})

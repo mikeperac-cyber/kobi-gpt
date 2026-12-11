@@ -271,5 +271,5 @@ async def test_reset_uses_owner_photos(db, seeded, monkeypatch, tmp_path):
     await db.products.delete_one({"seed_key": "bozkurt:0"})  # deleted: reset regenerates its photos
     await reset_demo_company(db, "gaziantep")
     prod = await db.products.find_one({"seed_key": "bozkurt:0"})
-    img = storage_service.get_storage().read(prod["photos"][0])
+    img = await storage_service.get_storage().read(prod["photos"][0])
     assert Image.open(io.BytesIO(img)).size == (400, 300)

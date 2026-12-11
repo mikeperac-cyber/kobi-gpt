@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     seed_password: str = ""
     demo_whatsapp_phone: str = ""  # presenter's own phone; seeded demo numbers are invented
     admin_email: str = ""
+    r2_account_id: str = ""  # Cloudflare R2 (uploads survive redeploys); all four set = R2, else the local uploads folder
+    r2_access_key_id: str = ""
+    r2_secret_access_key: str = ""
+    r2_bucket: str = ""
     cron_secret: str = ""  # shared with the GitHub Actions weekly timer; empty = /api/internal routes hidden
 
     @field_validator("database_url")

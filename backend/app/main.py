@@ -1,18 +1,17 @@
 import logging
-import os
 from urllib.parse import urlparse
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.db import close_db, ensure_indexes, get_db
 from app.services import fx_service, lead_search_service, llm_service
+from app.services.storage_service import CONTENT_TYPES, get_storage, upload_key
 from app.routers import account, admin, admin_contracts, admin_kb, ads, auth, billing, business, cash, company, compliance, contracts, dashboard, demo, drafts, finance, health, jobs, internal, leads, logistics, messages, products, public, quotes, saved_searches, storefronts, uploads, verifications
 
 KNOWN_CODES = {"password_too_long", "invalid_city", "invalid_certification", "photo_required", "gdpr_required", "invalid_email", "product_too_long"}
@@ -29,23 +28,20 @@ async def validation_handler(_req: Request, exc: RequestValidationError):
                                                               "fields": fields}})
 
 
-UPLOADS = Path(__file__).resolve().parents[2] / "uploads"
 PRIVATE_DIRS = ("quotes", "reports", "documents")  # generated PDFs: only the authenticated PDF endpoints return them
 
 
-class PublicUploads(StaticFiles):
-    """/uploads minus generated documents. shortcut: path filter, not signed URLs; upgrade with S3 + signed URLs."""
-
-    def lookup_path(self, path: str):
-        full, stat = super().lookup_path(path)
-        if full:
-            # compare resolved paths: Windows ignores trailing dots/spaces, stream suffixes and case in names
-            real = os.path.normcase(os.path.realpath(full))
-            for d in PRIVATE_DIRS:
-                private = os.path.normcase(os.path.realpath(UPLOADS / d))
-                if os.path.commonpath([real, private]) == private:
-                    return "", None
-        return full, stat
+async def public_upload(path: str):
+    """Photos and pitch PDFs from storage (local folder or R2), never the private PDFs above."""
+    url = f"/uploads/{path}"
+    data = None
+    if upload_key(url) and path.split("/", 1)[0].lower() not in PRIVATE_DIRS:
+        data = await get_storage().read(url)
+    if data is None:
+        return Response(status_code=404)
+    # uuid names never change content: browsers and the CDN may keep them
+    return Response(data, media_type=CONTENT_TYPES[Path(path).suffix],
+                    headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @asynccontextmanager
@@ -129,8 +125,7 @@ def create_app() -> FastAPI:
     app.include_router(business.router, prefix="/api")
     app.include_router(cash.router, prefix="/api")
     app.add_exception_handler(RequestValidationError, validation_handler)
-    UPLOADS.mkdir(exist_ok=True)
-    app.mount("/uploads", PublicUploads(directory=UPLOADS), name="uploads")
+    app.add_api_route("/uploads/{path:path}", public_upload, methods=["GET"], include_in_schema=False)
     return app
 
 

@@ -253,3 +253,53 @@ async def test_put_refuses_a_page_language_that_is_not_a_market_language(produce
                               json={"site_config": {**data, "local_lang": lang}, "slug": "leer", "template": "natural"})
     assert r.status_code == 422
     assert (await db.storefronts.find_one({"slug": "leer"}))["site_config"].get("local_lang") != lang
+
+
+# ---- the live page changes only when the producer publishes ------------------------------------------
+
+async def _live_headline(client) -> str:
+    return (await client.get("/api/public/storefronts/bozkurt-test")).json()["site_config"]["local"]["hero"]["headline"]
+
+
+async def test_edits_stay_a_draft_until_republished(producer, db, client):
+    p, c = await _published(producer, db)
+    await c.post("/api/storefronts/mine/publish")
+    before = await _live_headline(client)
+    mine = (await c.get("/api/storefronts/mine")).json()
+    assert mine["has_unpublished"] is False
+    cfg = mine["site_config"]
+    cfg["local"]["hero"]["headline"] = "Neue Überschrift"
+    assert (await c.put("/api/storefronts/mine", json={"site_config": cfg, "slug": "bozkurt-test",
+                                                       "template": cfg["template"]})).status_code == 200
+    assert await _live_headline(client) == before  # buyers still see the published text
+    share = (await client.get("/api/public/storefronts/bozkurt-test/share")).text
+    assert "Neue Überschrift" not in share
+    assert (await c.get("/api/storefronts/mine")).json()["has_unpublished"] is True
+    await c.post("/api/storefronts/mine/publish")
+    assert await _live_headline(client) == "Neue Überschrift"
+    assert (await c.get("/api/storefronts/mine")).json()["has_unpublished"] is False
+
+
+async def test_regenerating_a_published_page_does_not_change_it(producer, db, client):
+    from app.models.storefront import SiteConfig
+    from app.services.storefront_service import fallback_site_config, save_generated
+    p, c = await _published(producer, db)
+    await c.post("/api/storefronts/mine/publish")
+    live = lambda: client.get("/api/public/storefronts/bozkurt-test")  # noqa: E731
+    before = (await live()).json()["site_config"]
+    company = await db.companies.find_one({})
+    new = fallback_site_config(company, [{"id": "p1", "name_tr": "Fıstık"}], "b2b", "tr", local_lang="fr")
+    await save_generated(db, company, SiteConfig.model_validate(new.model_dump()), "FR")  # English-only page now
+    assert (await live()).json()["site_config"] == before and before["local_lang"] == "de"
+
+
+async def test_a_page_published_before_drafts_existed_still_shows(producer, db, client):
+    p, c = await _published(producer, db)
+    await db.storefronts.update_one({"slug": "bozkurt-test"}, {"$set": {"status": "published"}})  # no frozen copy
+    before = await _live_headline(client)
+    mine = (await c.get("/api/storefronts/mine")).json()  # the editor opens it: its current text is frozen
+    assert mine["has_unpublished"] is False
+    cfg = mine["site_config"]
+    cfg["local"]["hero"]["headline"] = "Neue Überschrift"
+    await c.put("/api/storefronts/mine", json={"site_config": cfg, "slug": "bozkurt-test", "template": cfg["template"]})
+    assert await _live_headline(client) == before

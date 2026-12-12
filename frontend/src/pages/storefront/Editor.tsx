@@ -29,6 +29,8 @@ export default function Editor({ initial, onPublished, onRestart }: {
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const [unchanged, setUnchanged] = useState<string | null>(null) // `${tab}-${section}` whose regen fell back
+  const live = initial.status === 'published' // buyers keep the published copy until the next publish
+  const [pending, setPending] = useState(!!initial.has_unpublished)
 
   const content = cfg[tab] ?? cfg.en // the local tab only exists when there is local text
   const setContent = (c: LocalizedContent) => { setUnchanged(null); setCfg((x) => ({ ...x, [tab]: c })) }
@@ -44,7 +46,8 @@ export default function Editor({ initial, onPublished, onRestart }: {
       const r = await api<Storefront>('/api/storefronts/mine', { method: 'PUT', json: body() })
       setCfg((c) => ({ ...c, missing: r.site_config.missing, blockers: r.site_config.blockers }))
       setSlug(r.slug)
-      setMsg(t('storefront.saved'))
+      setPending(live)
+      setMsg(t(live ? 'storefront.savedNotLive' : 'storefront.saved'))
       return r
     } catch (x) {
       setErr(t(x instanceof ApiError ? x.messageKey : 'errors.network'))
@@ -143,9 +146,10 @@ export default function Editor({ initial, onPublished, onRestart }: {
           )}
           {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
           {msg && <p role="status" className="text-sm text-slate-700">{msg}</p>}
+          {live && pending && !msg && <p role="status" className="text-sm text-yellow-800">{t('storefront.unpublishedChanges')}</p>}
           <div className="flex flex-wrap gap-3">
             <Button variant="secondary" disabled={busy !== ''} onClick={() => void save()}>{busy === 'save' ? t('storefront.saving') : t('storefront.save')}</Button>
-            <Button disabled={busy !== ''} onClick={() => void publish()}>{busy === 'publish' ? t('storefront.publishing') : t('storefront.publish')}</Button>
+            <Button disabled={busy !== ''} onClick={() => void publish()}>{busy === 'publish' ? t('storefront.publishing') : t(live ? 'storefront.republish' : 'storefront.publish')}</Button>
           </div>
         </div>
         <div>

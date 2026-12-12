@@ -72,6 +72,11 @@ async def _published(slug: str) -> dict:
     return doc
 
 
+def _live(doc: dict) -> dict:
+    """The text buyers see: the copy frozen at publish (pages published before drafts existed have none)."""
+    return doc.get("live_config") or doc["site_config"]
+
+
 async def _company(doc: dict) -> dict:
     return await get_db().companies.find_one({"_id": ObjectId(doc["company_id"])}) or {}
 
@@ -88,7 +93,7 @@ async def _is_owner(request: Request, co: dict) -> bool:
 @router.get("/storefronts/{slug}")
 async def get_storefront(slug: str, request: Request):
     doc = await _published(slug)
-    co, cfg = await _company(doc), doc["site_config"]
+    co, cfg = await _company(doc), _live(doc)
     sc = SiteConfig.model_validate(cfg)  # reads old German-only pages as local/de too
     if not analytics_service.is_bot(request.headers.get("user-agent")) and not await _is_owner(request, co):
         await analytics_service.record_view(get_db(), str(doc["_id"]))
@@ -114,7 +119,7 @@ async def share_page(slug: str, lang: str | None = None):
     """Link-preview page for chat apps and crawlers (they do not run the React app); humans are sent on.
     Defaults to the page's market language; ?lang=en for English."""
     doc = await _published(slug)
-    sc = SiteConfig.model_validate(doc["site_config"])
+    sc = SiteConfig.model_validate(_live(doc))
     slot = sc.local if lang != "en" and sc.local else sc.en
     lang = sc.local_lang if slot is sc.local else "en"
     co, c = await _company(doc), slot.model_dump(mode="json")

@@ -51,12 +51,17 @@ async def generate(body: IntakeIn, user: dict = Depends(current_user), company: 
 @router.get("/mine")
 async def get_mine(company: dict = Depends(current_company)):
     doc = await _mine(company)
+    if doc.get("status") == "published" and "live_config" not in doc:  # published before drafts existed: freeze it now
+        doc["live_config"] = doc["site_config"]
+        await get_db().storefronts.update_one({"_id": doc["_id"]}, {"$set": {"live_config": doc["live_config"]}})
     cfg = SiteConfig.model_validate(doc["site_config"])
     sf.refresh_checks(cfg)  # stored docs from before the checklist have no blockers
     market = await company_market(get_db(), str(company["_id"]))
     # the page stays as it is until regenerated; the editor asks for that when the market moved
-    return to_json({**doc, "site_config": cfg.model_dump(), "market": market,
-                    "needs_regen": bool(market) and doc.get("country") != market})
+    unpublished = doc.get("status") == "published" and doc["live_config"] != doc["site_config"]
+    return to_json({**{k: v for k, v in doc.items() if k != "live_config"}, "site_config": cfg.model_dump(),
+                    "market": market, "needs_regen": bool(market) and doc.get("country") != market,
+                    "has_unpublished": unpublished})
 
 
 @router.get("/mine/analytics")
@@ -106,6 +111,8 @@ async def _set_status(company: dict, status: str, stamp: str) -> dict:
     doc = await _mine(company)
     now = datetime.now(timezone.utc)
     patch = {"status": status, stamp: now}
+    if status == "published":  # buyers see this copy; later edits and regenerations stay a draft until republished
+        patch["live_config"] = doc["site_config"]
     await get_db().storefronts.update_one({"_id": doc["_id"]}, {"$set": patch})
     if status == "published" and not doc.get("first_published_at"):  # set once, survives republish
         await get_db().storefronts.update_one({"_id": doc["_id"]}, {"$set": {"first_published_at": now}})

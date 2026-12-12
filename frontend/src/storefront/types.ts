@@ -36,4 +36,5 @@ export type Storefront = {
   country?: string // the market this page was made for
   market?: string | null // the company's market now
   needs_regen?: boolean // the market changed since: the page stays as it is until regenerated
+  has_unpublished?: boolean // published, with saved changes buyers do not see until it is published again
 }

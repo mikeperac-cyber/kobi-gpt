@@ -241,3 +241,15 @@ async def test_rfq_with_unusable_phone_still_arrives_without_phone(producer, db,
     for bad in ("n/a", "12", "040 1234567"):
         assert (await client.post("/api/public/storefronts/bozkurt-test/rfq", json=rfq(phone=bad))).status_code == 201
     assert {lead.get("phone") async for lead in db.leads.find({})} == {""}
+
+
+@pytest.mark.parametrize("lang", ['"><script>alert(1)</script>', "xx", "DE"])
+async def test_put_refuses_a_page_language_that_is_not_a_market_language(producer, db, lang):
+    p = await producer("Ali")
+    data = publishable_site_config()
+    await db.storefronts.insert_one({"company_id": p["company"]["id"], "country": "DE", "slug": "leer",
+                                     "status": "draft", "template": "natural", "site_config": data})
+    r = await p["client"].put("/api/storefronts/mine",
+                              json={"site_config": {**data, "local_lang": lang}, "slug": "leer", "template": "natural"})
+    assert r.status_code == 422
+    assert (await db.storefronts.find_one({"slug": "leer"}))["site_config"].get("local_lang") != lang

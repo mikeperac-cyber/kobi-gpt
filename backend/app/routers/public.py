@@ -136,7 +136,7 @@ async def share_page(slug: str, lang: str | None = None):
     if img:
         meta.append(("property", "og:image", origin + img))
     ld = json.dumps(org, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")  # no "</script>" inside the block
-    page = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{e(title)}</title>'
+    page = (f'<!doctype html><html lang="{e(lang)}"><head><meta charset="utf-8"><title>{e(title)}</title>'
             + "".join(f'<meta {a}="{k}" content="{e(v)}">' for a, k, v in meta)
             + f'<link rel="canonical" href="{e(url)}">'
             + f'<script type="application/ld+json">{ld}</script>'

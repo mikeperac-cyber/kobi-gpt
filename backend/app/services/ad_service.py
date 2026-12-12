@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from app.models.ad import AdCopyOut, AdVariant
-from app.core.markets import market_language, text_language
+from app.core.markets import drawn_language, text_language
 from app.services.outreach_service import has_amount
 
 FORMATS = {"square": (1080, 1080), "story": (1080, 1920), "landscape": (1200, 628)}
@@ -36,7 +36,7 @@ def ad_facts(company: dict, product: dict, country: str) -> dict:
             "employee_count": company.get("employee_count"), "product_name": product.get("name_tr", ""),
             "product_description": product.get("description_tr", ""), "material": product.get("material_or_ingredients", ""),
             "unit": product.get("unit", ""), "moq": _plain(moq) if moq else None,
-            "buyer_language": market_language(country), "country": (country or "").upper()}
+            "buyer_language": drawn_language(country), "country": (country or "").upper()}
 
 
 def _tags(tags: list[str]) -> list[str]:

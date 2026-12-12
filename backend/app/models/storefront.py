@@ -1,7 +1,8 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.core.markets import MARKETS
 from app.models.auth import UiLanguage
 
 INCOTERMS = ("EXW", "FCA", "FOB", "CIF", "DAP")
@@ -94,6 +95,13 @@ class SiteConfig(BaseModel):
     def _legacy_de(cls, v):  # storefronts made before target markets stored German as "de"; never rewritten
         if isinstance(v, dict) and "de" in v and "local" not in v:
             v = {**{k: x for k, x in v.items() if k != "de"}, "local": v["de"], "local_lang": "de"}
+        return v
+
+    @field_validator("local_lang")
+    @classmethod
+    def _market_language(cls, v):  # it goes into the page's <html lang> and date formatting
+        if v is not None and v not in MARKETS.values():
+            raise ValueError("not a market language")
         return v
 
     def slots(self) -> list[tuple[str, str, LocalizedContent]]:

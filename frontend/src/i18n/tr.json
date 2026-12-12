@@ -405,7 +405,7 @@
     "marketMovedCta": "{{new}} için yeniden oluştur",
     "tabEn": "İngilizce",
     "tabReview": "Kontrol ({{lang}}, salt okunur)",
-    "reviewNote": "Bu sekme, Almanca metnin Türkçe özetidir. Yalnızca kontrol etmeniz içindir.",
+    "reviewNote": "Bu sekme, alıcı dilindeki metnin Türkçe özetidir. Yalnızca kontrol etmeniz içindir.",
     "mustEnter": "Bu bilgiyi sizin girmeniz gerekiyor",
     "regen": "Bu bölümü yeniden yaz",
     "regenShorter": "daha kısa",
@@ -968,11 +968,11 @@
         "explain": "Ürün bilgileriniz ve fotoğraflarınız incelenir. Vitrinde yalnızca bunlarda geçen bilgiler kullanılır."
       },
       "adaptation": {
-        "label": "Alman alıcı beklentilerine göre metin uyarlanıyor…",
-        "explain": "Metnin tonu ve vurguları Alman toptancıların beklentisine göre ayarlanır."
+        "label": "Metin hedef pazarınızdaki alıcılara göre uyarlanıyor…",
+        "explain": "Metnin tonu ve vurguları hedef pazarınızdaki toptancıların beklentisine göre ayarlanır."
       },
       "content": {
-        "label": "Almanca ve İngilizce vitrin metinleri yazılıyor…",
+        "label": "Alıcının dilinde ve İngilizce vitrin metinleri yazılıyor…",
         "explain": "Başlık, hakkımızda, ürün ve ihracat bilgisi bölümleri hazırlanır."
       },
       "theme": {

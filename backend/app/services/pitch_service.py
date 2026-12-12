@@ -2,7 +2,7 @@ from app.core.db import get_db
 from app.core.serialize import public_product
 from app.services import agent_steps
 from app.services.llm_service import generate_json
-from app.core.markets import market_language, text_language
+from app.core.markets import drawn_language, text_language
 from app.services.outreach_service import contains_floor, floors_of, has_amount
 from app.services.pdf_service import STRINGS, pitch_pdf
 from app.services.storage_service import get_storage
@@ -18,7 +18,7 @@ def fallback_pitch(lead: dict, company: dict, product: dict, lang: str) -> dict:
 
 
 async def make_pitch(lead: dict, company: dict, product: dict, storefront_url: str | None, ui: str) -> dict:
-    cid, lang = str(company["_id"]), market_language(lead.get("country"))
+    cid, lang = str(company["_id"]), drawn_language(lead.get("country"))
     pub = public_product(product)
     pub_product = {k: pub.get(k) for k in ("name_tr", "description_tr", "material_or_ingredients", "unit", "moq")}
     pub_company = {k: company.get(k) for k in ("name", "city", "founded_year", "certifications")}

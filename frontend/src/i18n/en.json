@@ -405,7 +405,7 @@
     "marketMovedCta": "Regenerate for {{new}}",
     "tabEn": "English",
     "tabReview": "Review ({{lang}}, read-only)",
-    "reviewNote": "This tab is a summary of the German text in your own language; it is read-only.",
+    "reviewNote": "This tab is a summary of the buyer-language text in your own language; it is read-only.",
     "mustEnter": "You must enter this information",
     "regen": "Rewrite this section",
     "regenShorter": "shorter",
@@ -968,11 +968,11 @@
         "explain": "Your product details and photos are reviewed; the storefront only uses facts found in them."
       },
       "adaptation": {
-        "label": "Adapting the text to German buyer expectations…",
-        "explain": "Tone and emphasis are tuned to what German wholesalers expect."
+        "label": "Adapting the text to buyers in your target market…",
+        "explain": "Tone and emphasis are tuned to what wholesalers in your target market expect."
       },
       "content": {
-        "label": "Writing German and English storefront copy…",
+        "label": "Writing the storefront copy in the buyer's language and English…",
         "explain": "Headline, about, product and export-info sections are drafted."
       },
       "theme": {

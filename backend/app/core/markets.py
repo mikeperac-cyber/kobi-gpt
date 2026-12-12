@@ -3,6 +3,7 @@
 A company has one market or none. There is no default: with no market set, market-dependent features refuse
 to run (require_market). This language is for buyers (storefront, outreach, quotes, ads, trade documents) only;
 the app's own UI language is the producer's choice and never follows the market."""
+from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import HTTPException
@@ -25,6 +26,17 @@ MARKETS: dict[str, str] = {
 def market_language(code: str | None) -> str:
     """The buyer-facing language for a market; English when the market is unknown or unset."""
     return MARKETS.get((code or "").upper(), "en")
+
+
+# shortcut: the bundled Noto Sans has no Arabic, Hebrew, Georgian or CJK letters, so PDFs and ad images for
+# those markets are English; add those Noto fonts (Arabic and Hebrew also need right-to-left shaping) to lift it.
+_NO_FONT = {"ar", "he", "ka", "zh", "ja", "ko"}
+
+
+def drawn_language(code: str | None) -> str:
+    """The market language for text we draw into a PDF or an image; English where our font has no letters."""
+    lang = market_language(code)
+    return "en" if lang in _NO_FONT else lang
 
 
 def _known(code: str) -> str:
@@ -58,8 +70,8 @@ async def set_market(db, cid: str, code: str | None) -> None:
         await db.markets.delete_many({"company_id": cid})
         return
     langs = list(dict.fromkeys([market_language(code), "en"]))  # US -> ["en"]
-    await db.markets.update_one({"company_id": cid},
-                                {"$set": {"country_code": code, "languages": langs, "status": "active"}}, upsert=True)
+    await db.markets.update_one({"company_id": cid}, {"$set": {  # chosen_at: clear_markets spares rows the producer chose
+        "country_code": code, "languages": langs, "status": "active", "chosen_at": datetime.now(timezone.utc)}}, upsert=True)
 
 
 def text_language(lang: str, available) -> str:

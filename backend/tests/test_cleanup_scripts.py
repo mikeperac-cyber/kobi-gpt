@@ -83,3 +83,13 @@ async def test_clear_markets(db):
     assert await clear_markets(db, yes=True) == {"markets": 2, "deleted": 2}
     assert await db.markets.count_documents({}) == 0 and await db.storefronts.count_documents({}) == 2
     assert await clear_markets(db, yes=True) == {"markets": 0, "deleted": 0}
+
+
+async def test_clear_markets_keeps_a_market_chosen_after_the_deploy(db):
+    from app.core.markets import set_market
+    await _company(db, "old", demo=False)  # an old Germany row, written before the deploy
+    new = str((await db.companies.insert_one({"name": "new"})).inserted_id)
+    await set_market(db, new, "FR")  # a producer chose France after the deploy, before the script ran
+    assert await clear_markets(db, yes=False) == {"markets": 1, "deleted": 0}
+    assert await clear_markets(db, yes=True) == {"markets": 1, "deleted": 1}
+    assert [m["country_code"] for m in await db.markets.find({}).to_list(None)] == ["FR"]

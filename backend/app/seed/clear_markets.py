@@ -1,7 +1,8 @@
-"""One-time: clear every company's target market (no default market). Storefronts are kept.
+"""One-time: clear the old Germany markets (no default market). Storefronts are kept. Markets a producer
+chose in the app (they carry chosen_at) are kept, so running it after the deploy loses nobody's choice.
 
     python -m app.seed.clear_markets          # dry run: prints the count, deletes nothing
-    python -m app.seed.clear_markets --yes    # deletes every markets row
+    python -m app.seed.clear_markets --yes    # deletes the old rows
 Run after the deploy that removes the Germany fallbacks. Safe to run twice."""
 import argparse
 import asyncio
@@ -11,8 +12,9 @@ from app.core.db import close_db, get_db
 
 
 async def clear_markets(db, *, yes: bool) -> dict:
-    n = await db.markets.count_documents({})
-    deleted = (await db.markets.delete_many({})).deleted_count if yes and n else 0
+    old = {"chosen_at": {"$exists": False}}
+    n = await db.markets.count_documents(old)
+    deleted = (await db.markets.delete_many(old)).deleted_count if yes and n else 0
     return {"markets": n, "deleted": deleted}
 
 

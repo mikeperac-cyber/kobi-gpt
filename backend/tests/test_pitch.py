@@ -95,3 +95,11 @@ def test_pitch_pdf_tall_photo_does_not_overflow():
     out = pitch_pdf({"headline": "H", "points": ["a"], "why_you": ""}, {"name": "X"}, {"name": "P"},
                     photo=buf.getvalue(), storefront_url="https://x.example.com", lang="en")
     assert out.startswith(b"%PDF")
+
+
+@pytest.mark.parametrize("country,lang", [("JP", "en"), ("AE", "en"), ("FR", "fr")])
+async def test_pitch_is_written_in_a_language_the_pdf_font_can_draw(producer, fake_llm, country, lang):
+    p = await producer("Ali")
+    fake_llm.responses = [GOOD]
+    await pitch(p, await mk_lead(p, country=country))
+    assert any(f"buyer_language: {lang}\n" in s for s in fake_llm.prompts)

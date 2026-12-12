@@ -27,3 +27,8 @@ def test_no_demo_company_code_left():
     assert _hits(APP, ("*.py",), names, skip=ONE_TIME_SCRIPTS) == []
     assert _hits(FRONTEND, ("*.ts", "*.tsx"), names) == []
     assert not (APP / "routers" / "demo.py").exists() and not (FRONTEND / "pages" / "demo").exists()
+
+
+def test_ui_text_does_not_promise_german():
+    # "Almanya"/"Germany" as a named example is fine; "Almanca"/"German" as the page's language is not
+    assert _hits(FRONTEND / "i18n", ("*.json",), r"\bAlman(ca)?\b|\bGerman\b") == []

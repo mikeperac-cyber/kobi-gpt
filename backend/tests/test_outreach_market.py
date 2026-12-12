@@ -107,3 +107,8 @@ async def test_outreach_quotes_and_ads_refuse_without_a_market(producer, method,
         payload = {k: v.replace("{product}", p["product"]["id"]) if isinstance(v, str) else v for k, v in payload.items()}
     r = await getattr(p["client"], method)(path.replace("{lead}", lid), json=payload)
     assert r.status_code == 409 and r.json()["detail"]["code"] == "market_unset", (path, r.text)
+
+
+@pytest.mark.parametrize("country,lang", [("JP", "en"), ("IL", "en"), ("GE", "en"), ("RU", "ru"), ("FR", "fr")])
+def test_ad_image_text_is_in_a_language_the_font_can_draw(country, lang):
+    assert ad_facts({"name": "Bozkurt"}, {"name_tr": "Fıstık"}, country)["buyer_language"] == lang

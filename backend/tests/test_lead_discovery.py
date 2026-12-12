@@ -14,7 +14,8 @@ BODY = DiscoverIn(product_id="p", country="DE", country_name="Germany", buyer_ty
 
 
 def J(url, **kw):
-    d = dict(url=url, company_name="Nuss GmbH", is_buyer=True, buyer_type="importer", fit_reason="imports nuts",
+    name = f"Nuss {re.sub(r'\W|https', '', url)} GmbH"  # one firm per site: same-firm cards are merged
+    d = dict(url=url, company_name=name, is_buyer=True, buyer_type="importer", fit_reason="imports nuts",
              evidence="Import von Nüssen")
     return Judged(**{**d, **kw})
 
@@ -88,6 +89,27 @@ def test_build_candidates_shows_only_confirmed_buyers():
     assert b["verified"] and b["company_name"] == "Buyer GmbH" and b["email"] == "info@buyer.de"
     assert b["website"] == "https://buyer.de" and b["country"] == "DE" and b["lead_id"] is None
 
+
+
+def test_two_sites_of_one_firm_show_as_one_card():
+    results = [R("hans-textil-shop.de", "Import von Nüssen. Tel +49 9673 785 3060"),
+               R("hoteltextilshop.de", "Import von Nüssen"),
+               R("other.de", "Import von Nüssen. Tel +49 9673 785 3060"),
+               R("fourth.de", "Import von Nüssen"),
+               R("fifth.de", "Import von Nüssen")]
+    names = ["JMages Textil GmbH / Hans-Textil-Shop", "Hoteltextilshop / JMages Textil GmbH",  # same legal name
+             "Other Handel KG", "Fourth GmbH", "Fifth"]  # other.de shares hans-textil's phone: same firm
+    judged = {r["url"]: J(r["url"], company_name=n, fit=4 if i == 0 else 3)
+              for i, (r, n) in enumerate(zip(results, names))}
+    out = build_candidates(results, judged, "de")
+    assert [c["domain"] for c in out] == ["hans-textil-shop.de", "fourth.de", "fifth.de"]  # the best card is kept
+
+
+def test_shared_words_without_a_legal_name_do_not_merge():
+    results = [R("a.de", "Import von Nüssen"), R("b.de", "Import von Nüssen")]
+    judged = {results[0]["url"]: J(results[0]["url"], company_name="Textil Import"),
+              results[1]["url"]: J(results[1]["url"], company_name="Textil Import / GmbH")}
+    assert len(build_candidates(results, judged, "de")) == 2
 
 async def test_injected_email_and_claim_ignored(db, fake_llm, monkeypatch):
     job_id, company, product = await setup(db)

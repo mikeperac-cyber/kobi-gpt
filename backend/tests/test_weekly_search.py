@@ -23,7 +23,7 @@ def secret(monkeypatch):
 
 @pytest.fixture
 def web(monkeypatch):
-    """Search returns the domains in web.domains; every page shows a labelled phone and imports nuts."""
+    """Search returns the domains in web.domains; every page shows its own labelled phone and imports nuts."""
     class Web:
         domains = ["a.de", "b.de"]
         calls = 0
@@ -32,7 +32,7 @@ def web(monkeypatch):
     async def fs(queries, *, company_id, max_results=10):
         w.calls += 1
         return [{"url": f"https://{d}/", "domain": d, "title": d, "snippet": "",
-                 "text": f"Import von Nüssen. info@{d} Tel: +49 40 1234567"} for d in w.domains]
+                 "text": f"Import von Nüssen. info@{d} Tel: +49 40 123456{7 + i}"} for i, d in enumerate(w.domains)]
 
     async def fe(urls, *, company_id):
         return {}

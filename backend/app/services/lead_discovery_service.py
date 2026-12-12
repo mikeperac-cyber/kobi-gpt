@@ -58,7 +58,27 @@ def build_candidates(results: list[dict], judged: dict[str, Judged], country: st
             "email": next(iter(ls.role_emails(r["text"], r["domain"])), ""),
             "phone": next(iter(ls.company_phones(r["text"])), ""), "lead_id": None})
     out.sort(key=lambda c: (c["fit"] or 0, bool(c["email"]), bool(c["phone"])), reverse=True)  # stable otherwise
-    return out[:MAX_CANDIDATES]
+    kept, seen = [], set()
+    for c in out:  # one firm often runs several shops (hans-textil-shop.de, hoteltextilshop.de): keep its best card
+        keys = _firm_keys(c)
+        if not keys & seen:
+            kept.append(c)
+        seen |= keys
+    return kept[:MAX_CANDIDATES]
+
+
+LEGAL_FORMS = frozenset(
+    "gmbh ag kg ug ohg ek ltd limited llc inc corp bv nv sarl sas srl spa sa sl plc oy ab aps".split())
+
+
+def _firm_keys(c: dict) -> set[str]:
+    """What identifies a firm across its websites: a legal name ("JMages Textil GmbH"), its phone or its email."""
+    keys = {k for k in (re.sub(r"\D", "", c["phone"]), c["email"].lower()) if k}
+    for part in re.split(r"[/|(),]| [-–—] ", c["company_name"]):
+        words = re.sub(r"[^\w\s]", "", part.lower()).split()
+        if len(words) >= 2 and words[-1] in LEGAL_FORMS:
+            keys.add(" ".join(words))
+    return keys
 
 
 async def _known_domains(company_id: str) -> set[str]:

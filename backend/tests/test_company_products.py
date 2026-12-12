@@ -31,12 +31,6 @@ async def test_onboarding_requires_login_and_a_photo(client):
     assert (await client.post("/api/onboarding", json=p)).status_code == 422
 
 
-async def test_only_de_market_allowed(client):
-    await _logged_in(client)
-    r = await client.post("/api/onboarding", json=onboarding_payload(market={"country_code": "FR"}))
-    assert r.status_code == 422
-
-
 async def test_city_must_be_province(client):
     await _logged_in(client)
     p = onboarding_payload()

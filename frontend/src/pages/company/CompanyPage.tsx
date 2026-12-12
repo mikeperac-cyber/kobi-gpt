@@ -5,6 +5,7 @@ import CompanyFields, { companyFromDoc, companyPayload, serverErrs, translateErr
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Skeleton from '../../components/ui/Skeleton'
+import MarketSection from './MarketSection'
 import VerificationSection from './VerificationSection'
 
 export default function CompanyPage() {
@@ -58,6 +59,7 @@ export default function CompanyPage() {
       )}
       {!draft && top && <p role="alert" className="text-brand font-semibold">{t(top)}</p>}
     </Card>
+    <MarketSection />
     {certs && <VerificationSection certifications={certs} />}
     </>
   )

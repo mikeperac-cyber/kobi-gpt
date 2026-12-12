@@ -2,6 +2,7 @@ import json
 import re
 from pathlib import Path
 
+from app.core.markets import company_market
 from app.core.text import tr_fold
 
 LEVEL_WEIGHTS = {"zorunlu": 3, "koşullu": 2, "önerilen": 1}
@@ -37,7 +38,7 @@ def product_keywords(products: list[dict], sector: str | None = None) -> set[str
     return out
 
 
-def lead_score(lead: dict, products: list[dict], target_country: str, sector: str | None = None) -> dict:
+def lead_score(lead: dict, products: list[dict], target_country: str | None, sector: str | None = None) -> dict:
     """Score a lead 0-100 from four parts, returned as {total, breakdown}:
 
     - source: rfq 40, csv_import 20, manual 15, web_search 10 (unverified web find), demo 0 (demo leads are scored on content only)
@@ -53,7 +54,7 @@ def lead_score(lead: dict, products: list[dict], target_country: str, sector: st
     b = {
         "source": SOURCE_POINTS.get(lead.get("source"), 0),
         "product_match": min(30, 10 * len(tokens(text) & product_keywords(products, sector))),
-        "country": 15 if (lead.get("country") or "").upper() == target_country.upper() else 0,
+        "country": 15 if target_country and (lead.get("country") or "").upper() == target_country.upper() else 0,
         "email": 15 if (lead.get("email") or "").strip() else 0,
     }
     return {"total": sum(b.values()), "breakdown": b}
@@ -63,5 +64,4 @@ async def score_for_company(db, company: dict, lead: dict) -> dict:
     """lead_score with the company's products and target market loaded from the db."""
     cid = str(company["_id"])
     products = await db.products.find({"company_id": cid}).to_list(500)
-    market = await db.markets.find_one({"company_id": cid}) or {}
-    return lead_score(lead, products, market.get("country_code") or "DE", company.get("sector"))
+    return lead_score(lead, products, await company_market(db, cid), company.get("sector"))  # no market: no country points

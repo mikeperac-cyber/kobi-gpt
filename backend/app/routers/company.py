@@ -46,10 +46,8 @@ async def onboarding(body: OnboardingIn, user: dict = Depends(current_user)):
     cid = str(company["_id"])
     product = {**body.product.model_dump(), "company_id": cid, "hs_code_confirmed": None, "created_at": now}
     product["_id"] = (await db.products.insert_one(product)).inserted_id
-    await db.markets.insert_one({"company_id": cid, "country_code": body.market.country_code,
-                                 "languages": ["de", "en"], "status": "active"})
-    return {"company": to_json(company), "product": owner_product(product),
-            "market": {"country_code": body.market.country_code}}
+    await set_market(db, cid, body.market.country_code)  # None: no market row, picked later
+    return {"company": to_json(company), "product": owner_product(product), "market": {"country_code": body.market.country_code}}
 
 
 @router.get("/market")

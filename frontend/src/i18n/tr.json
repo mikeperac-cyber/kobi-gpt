@@ -190,7 +190,8 @@
     "productIntro": "İhracata bir ürünle başlayalım. Diğer ürünleri sonra ekleyebilirsiniz.",
     "marketTitle": "Hedef pazar",
     "marketIntro": "Önce hangi ülkeye satış yapmak istiyorsunuz?",
-    "marketNote": "İlk pazarımız Almanya. Diğer ülkeler yakında eklenecek.",
+    "marketNote": "Hedef pazarınızı istediğiniz zaman değiştirebilirsiniz. Seçene kadar alıcı bulma, vitrin, teklif, reklam ve uyum kontrolü beklemede kalır.",
+    "marketLater": "Sonra seçeceğim",
     "tell": {
       "title": "Bize işinizi anlatın",
       "intro": "Ne üretiyorsunuz, hangi şehirdesiniz, kaç kişisiniz, kaç yıldır bu işi yapıyorsunuz? Bir iki cümle yeterli. Formları biz dolduralım, siz kontrol edin.",
@@ -205,15 +206,6 @@
       "tooShort": "Lütfen en az bir cümle yazın.",
       "check": "Bu bilgileri anlattıklarınızdan hazırladık. Lütfen kontrol edin, eksik veya yanlış olanları düzeltin.",
       "failed": "Şu an taslak hazırlayamadık. Lütfen alanları kendiniz doldurun."
-    },
-    "comingSoon": "Yakında",
-    "markets": {
-      "DE": "Almanya",
-      "NL": "Hollanda",
-      "FR": "Fransa",
-      "US": "ABD",
-      "AE": "BAE",
-      "IQ": "Irak"
     }
   },
   "pasteDraft": {
@@ -236,9 +228,6 @@
     "title": "İhracat Panosu",
     "retry": "Tekrar dene",
     "loadError": "Pano şu anda yüklenemedi.",
-    "market": {
-      "DE": "Almanya"
-    },
     "roadmap": {
       "title": "Yol haritası",
       "progress": "{{done}}/4 adım tamamlandı",

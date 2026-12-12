@@ -29,7 +29,7 @@ async def dashboard(company: dict = Depends(current_company)):
     sent_quote = await db.quotes.count_documents({**own, "status": {"$in": list(OUTGOING)}})
     notes = await db.notifications.find(own).sort("created_at", -1).limit(20).to_list(20)
     return {
-        "company": {"name": company["name"], "country_code": (market or {}).get("country_code", "DE")},
+        "company": {"name": company["name"], "country_code": (market or {}).get("country_code")},
         "storefront": {"status": sf["status"] if sf else "none", "slug": sf.get("slug") if sf else None},
         "compliance": {"score": report.get("score") if report else None},
         "leads": {"count": lead_count, "pending_approvals": pending, "followups_due": len(await due_map(db, cid)),

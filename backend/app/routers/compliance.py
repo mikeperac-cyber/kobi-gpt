@@ -4,6 +4,7 @@ from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.core.db import get_db
+from app.core.markets import require_market
 from app.services import billing_service
 from app.services.upload_registry import record_upload
 from app.core.security import current_company, current_user, owned
@@ -69,11 +70,11 @@ async def confirm(body: GtipConfirmIn, company: dict = Depends(current_company))
 @router.post("/check")
 async def check(body: CheckIn, user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
+    country = await require_market(db, cid)  # rules are per market: never assume one
     product = await owned("products", body.product_id, cid)
     if not product.get("hs_code_confirmed"):
         raise HTTPException(409, {"code": "gtip_not_confirmed", "message_key": "errors.gtip_not_confirmed"})
-    market = await db.markets.find_one({"company_id": cid}) or {}
-    country, ui = (market.get("country_code") or "DE").upper(), user.get("ui_language", "tr")
+    ui = user.get("ui_language", "tr")
     await billing_service.require(company, "compliance_report")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, cid, "compliance", ["rules", "incentives", "next_steps"])
 

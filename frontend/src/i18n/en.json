@@ -190,7 +190,8 @@
     "productIntro": "Let's start exporting with one product. You can add more later.",
     "marketTitle": "Target market",
     "marketIntro": "Which country do you want to sell to first?",
-    "marketNote": "Our first market is Germany. Other countries are coming soon.",
+    "marketNote": "You can change your target market at any time. Until you choose one, buyer search, storefront, quotes, ads and compliance checks wait.",
+    "marketLater": "I will choose later",
     "tell": {
       "title": "Tell us about your business",
       "intro": "What do you make, in which city, how many people, for how long? A sentence or two is enough. We fill in the forms, you check them.",
@@ -205,15 +206,6 @@
       "tooShort": "Tell us a little more: at least one sentence.",
       "check": "We prepared these from what you told us. Did we get it right? Check them and fix anything missing or wrong.",
       "failed": "We could not prepare a draft right now. Please fill in the fields yourself."
-    },
-    "comingSoon": "Coming soon",
-    "markets": {
-      "DE": "Germany",
-      "NL": "Netherlands",
-      "FR": "France",
-      "US": "USA",
-      "AE": "UAE",
-      "IQ": "Iraq"
     }
   },
   "pasteDraft": {
@@ -236,9 +228,6 @@
     "title": "Export Dashboard",
     "retry": "Try again",
     "loadError": "The dashboard could not be loaded right now.",
-    "market": {
-      "DE": "Germany"
-    },
     "roadmap": {
       "title": "Roadmap",
       "progress": "{{done}}/4 steps done",

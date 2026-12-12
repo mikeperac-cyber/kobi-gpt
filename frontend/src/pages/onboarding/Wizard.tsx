@@ -22,6 +22,7 @@ export default function Wizard() {
   const [step, setStep] = useState(0)
   const [company, setCompany] = useState<CompanyDraft>(() => ({ ...emptyCompany, email: user?.email ?? '' }))
   const [product, setProduct] = useState<ProductDraft>(emptyProduct)
+  const [market, setMarket] = useState('') // '' = Sonra seçeceğim
   const [tell, setTell] = useState('')
   const [tellPhotos, setTellPhotos] = useState<string[]>([])
   const [drafted, setDrafted] = useState<'yes' | 'failed' | ''>('')
@@ -66,7 +67,7 @@ export default function Wizard() {
     setBusy(true)
     setTop('')
     try {
-      await api('/api/onboarding', { method: 'POST', json: { company: c.payload, product: p.payload, market: { country_code: 'DE' } } })
+      await api('/api/onboarding', { method: 'POST', json: { company: c.payload, product: p.payload, market: { country_code: market || null } } })
       await refresh()
       nav('/', { replace: true })
     } catch (x) {
@@ -97,7 +98,7 @@ export default function Wizard() {
         onSkip={() => { setProduct((p) => ({ ...p, photos: p.photos.length ? p.photos : tellPhotos })); go(1) }} />}
       {step === 1 && <StepCompany value={company} onChange={(v) => { setCompany(v); setCErrs({}) }} errs={cErrs} />}
       {step === 2 && <StepProduct value={product} onChange={(v) => { setProduct(v); setPErrs({}) }} errs={pErrs} />}
-      {step === 3 && <StepMarket />}
+      {step === 3 && <StepMarket value={market} onChange={setMarket} />}
       {top && <p role="alert" className="text-brand font-semibold mt-4">{t(top)}</p>}
       {step > 0 && <div className="flex gap-3 mt-6">
         {step > 0 && <Button type="button" variant="secondary" disabled={busy} onClick={() => go(step - 1)}>{t('onboarding.back')}</Button>}

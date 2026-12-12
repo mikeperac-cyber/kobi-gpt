@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import { useOnRfq } from '../../hooks/useRfqAlerts'
 import Button from '../../components/ui/Button'
 import Flag from '../../components/Flag'
+import MarketGate from '../../components/MarketGate'
 import Card from '../../components/ui/Card'
 import Skeleton from '../../components/ui/Skeleton'
 import ModuleCard from './ModuleCard'
@@ -17,7 +18,7 @@ import Roadmap, { type RoadmapState } from './Roadmap'
 import CashWarning from '../cash/CashWarning'
 
 type Data = {
-  company: { name: string; country_code: string }
+  company: { name: string; country_code: string | null } // null: no target market yet
   storefront: { status: 'none' | 'draft' | 'published'; slug: string | null }
   compliance: { score: number | null }
   leads: { count: number; pending_approvals: number; followups_due: number; new_buyers?: { count: number } }
@@ -60,10 +61,11 @@ export default function Dashboard() {
       <header>
         <h1 className="text-2xl font-semibold">{t('dashboard.title')}</h1>
         <p className="text-slate-700">
-          {data.company.name} <Flag country={data.company.country_code} />
+          {data.company.name} {data.company.country_code && <Flag country={data.company.country_code} />}
         </p>
         <Link to="/command-center" className="inline-flex min-h-11 items-center underline text-deep font-semibold">{t('menu.commandCenterLink')}</Link>
       </header>
+      {!data.company.country_code && <MarketGate>{(m) => <p className="text-slate-700"><Flag country={m} /></p>}</MarketGate>}
       <CashWarning />
       <Roadmap roadmap={data.roadmap} />
       <div className="grid gap-4 sm:grid-cols-3">

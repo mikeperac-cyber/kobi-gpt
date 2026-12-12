@@ -47,15 +47,16 @@ def profile_context(company: dict, products: list[dict], ui_language: str) -> di
             "ui_language": ui_language}
 
 
-def fallback_profile(company: dict, products: list[dict], country_code: str, ui_language: str) -> dict:
+def fallback_profile(company: dict, products: list[dict], country_code: str | None, ui_language: str) -> dict:
     tr = ui_language == "tr"
     props = [f"{c} sertifikalı üretim" if tr else f"{c} certified production" for c in company.get("certifications") or []]
     if company.get("founded_year"):
         y = company["founded_year"]
         props.append(f"{y} yılından beri üretim" if tr else f"Producing since {y}")
     return {"brand_voice": "Samimi, güvenilir ve net bir dil." if tr else "A warm, reliable and clear tone.",
-            "icp": [{"name": f"{country_code} ithalatçıları" if tr else f"{country_code} importers",
-                     "countries": [country_code], "buyer_type": "importer", "needs": ""}],
+            "icp": [{"name": ((f"{country_code} ithalatçıları" if tr else f"{country_code} importers") if country_code
+                              else ("İthalatçılar" if tr else "Importers")),
+                     "countries": [country_code] if country_code else [], "buyer_type": "importer", "needs": ""}],
             "value_propositions": props[:5], "competitive_advantages": []}
 
 

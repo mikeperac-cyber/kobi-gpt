@@ -21,18 +21,14 @@ class ProductIn(BaseModel):
     photos: list[str] = Field(default_factory=list, max_length=6)
 
 
-class MarketIn(BaseModel):
-    country_code: Literal["DE"]
-
-
 class MarketSet(BaseModel):
-    country_code: CountryCode | None  # None clears the market
+    country_code: CountryCode | None = None  # None clears the market (onboarding: "Sonra seçeceğim")
 
 
 class OnboardingIn(BaseModel):
     company: CompanyIn
     product: ProductIn
-    market: MarketIn
+    market: MarketSet = MarketSet()  # optional: the producer may pick it later
 
     @field_validator("product")
     @classmethod

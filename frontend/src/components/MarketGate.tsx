@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../api/client'
-import { EXPORT_COUNTRIES, countryName } from '../data/countries'
+import { countriesByName, countryName } from '../data/countries'
 import Button from './ui/Button'
 import Card from './ui/Card'
 import Field from './ui/Field'
@@ -30,7 +30,7 @@ export default function MarketGate({ children, onCancel }: { children(market: st
   if (market) return <>{children(market)}</>
   if (market === undefined) return err ? <p role="alert" className="text-brand font-semibold">{err}</p> : <p className="text-slate-600">{t('common.loading')}</p>
   const lang = i18n.language
-  const options = [...EXPORT_COUNTRIES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang))
+  const options = countriesByName(lang)
   return (
     <Card className="space-y-4">
       <h2 className="text-lg font-semibold">{t('market.gate.title')}</h2>

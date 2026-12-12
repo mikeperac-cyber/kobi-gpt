@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 
 from app.core.clock import tr_today
 from app.core.db import get_db
+from app.core.markets import company_market
 from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user
 from app.core.serialize import to_json
@@ -71,7 +72,7 @@ async def draft_profile(user: dict = Depends(current_user), company: dict = Depe
 
     async def run():
         products = await db.products.find({"company_id": cid}).to_list(20)
-        country = ((await db.markets.find_one({"company_id": cid})) or {}).get("country_code") or "DE"
+        country = await company_market(db, cid)
 
         async def call(t):
             return await generate_json("business_profile_draft", profile_context(company, products, ui), ProfileDraftOut,

@@ -9,3 +9,8 @@ export const EXPORT_COUNTRIES = [
 export function countryName(code: string, lang: string): string {
   try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code } catch { return code }
 }
+
+/** EXPORT_COUNTRIES sorted by their name in `lang`, for country pickers. */
+export function countriesByName(lang: string): string[] {
+  return [...EXPORT_COUNTRIES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang))
+}

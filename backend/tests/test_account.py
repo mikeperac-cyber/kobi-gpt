@@ -186,3 +186,18 @@ async def test_delete_removes_superseded_and_abandoned_uploads(producer, db, tmp
     assert not any(_file(tmp_path, u).exists() for u in extra)
     assert all(_file(tmp_path, u).exists() for u in theirs)
     assert await db.uploads.count_documents({"user_id": a["user"]["id"]}) == 0
+
+
+async def test_delete_removes_searches_pulses_and_storefront_stats(producer, db):
+    """These used to survive account deletion: they were missing from the account's own list."""
+    a, b = await producer("Aaa"), await producer("Bbb")
+    for who in (a, b):
+        cid = who["company"]["id"]
+        sid = str((await db.storefronts.insert_one({"company_id": cid, "slug": f"s-{cid}"})).inserted_id)
+        await db.saved_searches.insert_one({"company_id": cid, "product": "x"})
+        await db.business_pulses.insert_one({"company_id": cid, "week": "2026-W50"})
+        await db.storefront_stats.insert_one({"storefront_id": sid, "week": "2026-W50", "views": 1})
+    r = await a["client"].request("DELETE", "/api/account", json={"confirm": "DELETE", "password": "password123"})
+    assert r.status_code == 204
+    for coll in ("saved_searches", "business_pulses", "storefront_stats"):
+        assert await db[coll].count_documents({}) == 1, coll  # only the other company's row is left

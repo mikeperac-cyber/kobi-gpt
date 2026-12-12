@@ -101,8 +101,8 @@ async def test_out_of_credits_refused_before_job(producer, fake_llm, db):
 async def test_delete_account_removes_ads(producer, fake_llm, db):
     p = await producer("Ali")
     await _make(p, fake_llm)
-    from app.routers.account import DELETE
-    assert "ads" in DELETE
+    from app.services.company_data import COMPANY_COLLECTIONS
+    assert "ads" in COMPANY_COLLECTIONS
 
 
 async def test_image_is_drawn_off_the_event_loop(producer, fake_llm, monkeypatch):

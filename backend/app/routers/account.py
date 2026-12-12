@@ -1,5 +1,4 @@
 import json
-import logging
 import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -9,16 +8,13 @@ from app.core.db import get_db
 from app.routers.auth import clear_cookie
 from app.core.security import current_user, verify_password
 from app.core.serialize import to_json
-from app.services.storage_service import get_storage
+from app.services.company_data import wipe_company, wipe_user
 
 router = APIRouter(prefix="/account")
 # Exported = the user's own data. Internal collections (jobs, agent_runs, demo_cache, lead_imports) are not.
 EXPORT = ("products", "markets", "storefronts", "classifications", "leads", "messages", "quotes", "tasks",
           "notifications", "verifications", "money_items", "recurring_costs", "credit_ledger", "credit_requests", "ads", "finance_reviews", "contracts")
-# Deleted = everything company-scoped, internal collections included.
-DELETE = EXPORT + ("readiness_reports", "jobs", "agent_runs", "demo_cache", "lead_imports", "cash_imports")
 WORDS = {"tr": "SİL", "en": "DELETE"}
-log = logging.getLogger(__name__)
 
 
 def _norm(s: str) -> str:
@@ -64,24 +60,9 @@ async def delete_account(body: DeleteIn, response: Response, user: dict = Depend
     company = await _company(user)
     if user.get("is_admin") or (company and company.get("is_demo_company")):
         raise _err(409, "cannot_delete_demo")
-    uid = str(user["_id"])
     if company:
-        cid = str(company["_id"])
-        products = await db.products.find({"company_id": cid}).to_list(None)
-        for coll in DELETE:
-            await db[coll].delete_many({"company_id": cid})
-        await db.readiness_reports.delete_many({"product_id": {"$in": [str(p["_id"]) for p in products]}})
-        await db.companies.delete_one({"_id": company["_id"]})
-    # every file recorded for this user (incl. old PDFs, replaced photos); a doc's URL string proves nothing
-    mine = {r["url"] async for r in db.uploads.find({"user_id": uid})}
-    await db.users.delete_one({"_id": user["_id"]})
-    storage = get_storage()
-    for url in mine:
-        try:
-            await storage.delete(url)
-        except (ValueError, OSError):
-            log.warning("could not delete upload %s", url, exc_info=True)
-    await db.uploads.delete_many({"user_id": uid})
+        await wipe_company(db, company)
+    await wipe_user(db, user)
     clear_cookie(response)
     response.status_code = 204
     return response

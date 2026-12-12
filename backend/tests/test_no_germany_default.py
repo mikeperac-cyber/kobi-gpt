@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APP, FRONTEND = ROOT / "backend" / "app", ROOT / "frontend" / "src"
+APP, FRONTEND, E2E = ROOT / "backend" / "app", ROOT / "frontend" / "src", ROOT / "frontend" / "e2e"
 ONE_TIME_SCRIPTS = {"delete_demo.py", "clear_markets.py"}  # they must name what they delete
 
 
@@ -26,6 +26,7 @@ def test_no_demo_company_code_left():
     names = r"is_demo|demo_service|list_demo_companies|DemoGuide|DemoBadge|demo_whatsapp|demo_llm_timeout"
     assert _hits(APP, ("*.py",), names, skip=ONE_TIME_SCRIPTS) == []
     assert _hits(FRONTEND, ("*.ts", "*.tsx"), names) == []
+    assert _hits(E2E, ("*.ts",), r"resetDemo|demo\.local|/api/demo/|demo12345") == []  # the end-to-end tests too
     assert not (APP / "routers" / "demo.py").exists() and not (FRONTEND / "pages" / "demo").exists()
 
 

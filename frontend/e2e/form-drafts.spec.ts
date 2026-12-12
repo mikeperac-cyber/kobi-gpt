@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { loginFast, resetDemo } from './helpers'
+import { freshProducer, loginFast } from './helpers'
 
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 // The test backend has no AI key: the draft answers are faked here. Nothing is saved until the producer saves.
 test('a pasted business card fills the new-buyer form, the producer still saves it', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/drafts/lead', (route) => route.fulfill({ json: { source: 'llm', draft: {
     company_name: 'Müller Feinkost GmbH', country: 'AT', contact_name: 'Hans Weber', email: 'hans@mueller.at', website: null, notes: 'Fuar' } } }))
   await page.goto('/leads')
@@ -19,7 +20,7 @@ test('a pasted business card fills the new-buyer form, the producer still saves 
 })
 
 test('a spoken or typed payment sentence fills the cash form; without the AI the producer is told', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.goto('/cash')
   await page.getByRole('button', { name: '+ Ekle' }).first().click()
   const box = page.getByLabel('Yapıştırın veya anlatın, formu biz dolduralım')

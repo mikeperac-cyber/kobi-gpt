@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { loginFast } from './helpers'
+import { freshProducer, loginFast } from './helpers'
+
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 const FINDINGS = [
   { code: 'short_cash', severity: 'high', numbers: { month: '2027-01', amount_try: -12345.67 }, link: '/cash' },
@@ -18,7 +21,7 @@ const REVIEW = {
 const FOOTER = 'Bu bir yatırım tavsiyesi değildir. Vergi, kredi ve finansman kararları için mali müşavirinize danışın.'
 
 test('the finance advisor explains findings with numbers, badges and the footer', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/finance/advice', (route) => route.request().method() === 'POST'
     ? route.fulfill({ json: { job_id: 'j1' } }) : route.fulfill({ json: { review: null, stale: true } }))
   await page.route('**/api/jobs/j1', (route) => route.fulfill({ json: { _id: 'j1', status: 'done', result: { review: REVIEW }, steps: [] } }))
@@ -37,7 +40,7 @@ test('the finance advisor explains findings with numbers, badges and the footer'
 })
 
 test('the finance advisor asks for cash data first when there is nothing to review', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/finance/advice', (route) => route.request().method() === 'POST'
     ? route.fulfill({ json: { job_id: 'j2' } }) : route.fulfill({ json: { review: null, stale: true } }))
   await page.route('**/api/jobs/j2', (route) => route.fulfill({ json: { _id: 'j2', status: 'done', result: { review: null, empty: true, has_data: false }, steps: [] } }))
@@ -48,7 +51,7 @@ test('the finance advisor asks for cash data first when there is nothing to revi
 })
 
 test('a healthy cash plan is told all is clear, not to add data', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/finance/advice', (route) => route.request().method() === 'POST'
     ? route.fulfill({ json: { job_id: 'j3' } }) : route.fulfill({ json: { review: null, stale: true } }))
   await page.route('**/api/jobs/j3', (route) => route.fulfill({ json: { _id: 'j3', status: 'done', result: { review: null, empty: true, has_data: true }, steps: [] } }))

@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { loginFast, resetDemo } from './helpers'
+import { freshProducer, loginFast } from './helpers'
 
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 // The test backend has no email service, so the real approve would open a mail app: the approve answer is faked
 // as "sent by the app" (what the backend returns with EMAIL_PROVIDER=resend). Nothing leaves the machine.
 test('when the app sends the email itself, approving says where it went and opens no mail app', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const leads = await (await page.request.get('/api/leads')).json()
   const lead = leads.find((l: { email?: string }) => l.email)
   expect((await page.request.post(`/api/leads/${lead.id}/draft`, { data: { tone: [] } })).ok()).toBeTruthy()
@@ -24,7 +25,7 @@ test('when the app sends the email itself, approving says where it went and open
 })
 
 test('without an email service the screen still explains the mail-app hand-off', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.goto('/approvals')
   await expect(page.getByText('Onayladığınızda e-posta uygulamanız açılır', { exact: false })).toBeVisible()
 })

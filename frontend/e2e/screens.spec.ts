@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { loginAs, loginFast, resetDemo } from './helpers'
+import { freshProducer, loginAs, loginFast } from './helpers'
 
 // On-demand screenshot sweep of every page in the trade-house look: SCREENS=1 npx playwright test e2e/screens.spec.ts
 // Shots land in test-results/screens/ (gitignored). One sign-in per account, never per route (login rate limit).
@@ -21,10 +21,11 @@ async function sweep(page: Page, routes: string[]) {
   }
 }
 
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 test('producer pages', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await sweep(page, ['/', '/command-center', '/cash', '/company', '/products', '/storefront', '/compliance', '/leads', '/approvals', '/pipeline', '/account'])
 })
 

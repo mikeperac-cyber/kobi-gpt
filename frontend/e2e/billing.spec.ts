@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { loginAs, loginFast, resetDemo } from './helpers'
+import { freshProducer, loginAs, loginFast } from './helpers'
 
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 const PRICES = { storefront: 10, gtip: 2, form_draft: 1, outreach_draft: 1 }
 const PLANS = { trial: { credits: 0, eur: 0 }, start: { credits: 200, eur: 40 }, pro: { credits: 600, eur: 90 }, house: { credits: 0, eur: 0 } }
 
-// The demo company is unlimited; a paying company's numbers are faked here (the rules are tested in backend/tests/test_billing.py).
+// A paying company's numbers are faked here (the rules are tested in backend/tests/test_billing.py).
 test('a producer sees their credits, prices and history, and can request a plan', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   let billing = { plan: 'trial', period: '2026-12', plan_credits: 0, extra_credits: 59, balance: 59, unlimited: false,
     prices: PRICES, plans: PLANS, pack: { credits: 100, eur: 20 }, open_request: null as null | { want: string; created_at: string },
     history: [{ delta: -1, kind: 'usage', action: 'form_draft', note: '', created_at: '2026-12-10T09:00:00' },
@@ -32,7 +33,7 @@ test('a producer sees their credits, prices and history, and can request a plan'
 })
 
 test('running out of credits says where to get more', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/drafts/lead', (route) => route.fulfill({ status: 402,
     json: { detail: { code: 'no_credits', message_key: 'errors.no_credits' } } }))
   await page.goto('/leads')

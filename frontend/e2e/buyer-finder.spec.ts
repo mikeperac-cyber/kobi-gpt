@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { loginFast, resetDemo } from './helpers'
+import { freshProducer, loginFast } from './helpers'
 
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 const steps = ['queries', 'search', 'read_sites', 'qualify'].map((key) => ({ key, status: 'done', elapsed_ms: 10 }))
 const cand = (name: string, domain: string, extra: object) => ({
@@ -21,14 +22,14 @@ const JOB = {
 
 async function stub(page: Page, plan: string) {
   await page.route('**/api/jobs/job1', (r) => r.fulfill({ json: JOB }))
-  await page.route('**/api/billing', (r) => r.fulfill({ json: { plan, demo: false, balance: 100, unlimited: false } }))
+  await page.route('**/api/billing', (r) => r.fulfill({ json: { plan, balance: 100, unlimited: false } }))
   await page.route('**/api/saved-searches', (r) => r.request().method() === 'POST'
     ? r.fulfill({ status: 201, json: { id: 's1', active: true } })
     : r.fulfill({ json: [] }))
 }
 
 test('finder results show fit, phone, find more and the weekly switch', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await stub(page, 'start')
   await page.goto('/leads?find=job1')
   const first = page.locator('li', { hasText: 'Nuss Import GmbH' })
@@ -47,7 +48,7 @@ test('finder results show fit, phone, find more and the weekly switch', async ({
 })
 
 test('on trial the weekly switch is locked with a link to the plans', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await stub(page, 'trial')
   await page.goto('/leads?find=job1')
   await expect(page.getByRole('checkbox', { name: 'Her hafta yeniden ara' })).toBeDisabled()

@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { loginAs, loginFast } from './helpers'
+import { freshProducer, loginAs, loginFast } from './helpers'
+
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 const FIELDS = { contract_date: '2026-12-10', seller_name: 'Bozkurt Antep Fıstığı', seller_city: 'Gaziantep', buyer_name: 'Müller GmbH',
   buyer_country: 'DE', purpose: '', term_years: 40, governing_law: 'tr', forum: 'istac' }
@@ -10,7 +13,7 @@ const BAD = { id: 'c1', lead_id: 'L', quote_id: null, kind: 'nda', status: 'draf
 const GOOD = { ...BAD, fields: { ...FIELDS, term_years: 2 }, checks: BAD.checks.map((c) => ({ ...c, ok: true })) }
 
 test('the producer prepares an NDA, fixes a failing check and can download it', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const leads = await (await page.request.get('/api/leads')).json() as { id: string }[]
   let patched: Record<string, unknown> | null = null
   await page.route(/\/api\/contracts(\?.*)?$/, (route) => route.request().method() === 'POST'

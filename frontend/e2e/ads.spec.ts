@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { loginFast } from './helpers'
+import { freshProducer, loginFast } from './helpers'
+
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 const V = (headline: string) => ({ headline, body: 'Direkt vom Hersteller.', body_tr: 'Doğrudan üreticiden.', cta: 'quote', hashtags: ['Pistazien'] })
 const AD = { id: 'a1', product_id: 'p', country: 'DE', language: 'de', source: 'llm', created_at: '2026-12-10T10:00:00',
@@ -8,7 +11,7 @@ const AD = { id: 'a1', product_id: 'p', country: 'DE', language: 'de', source: '
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
 
 test('the producer prepares ads, edits one and switches the image format', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   let patched: unknown = null
   await page.route('**/api/ads', (route) => route.request().method() === 'POST'
     ? route.fulfill({ json: { job_id: 'j1' } }) : route.fulfill({ json: [] }))
@@ -40,7 +43,7 @@ test('the producer prepares ads, edits one and switches the image format', async
 })
 
 test('a saved edit survives switching between ads', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const OLD = { ...AD, id: 'a0', created_at: '2026-12-01T10:00:00', variants: [V('Altes Angebot')] }
   let saved = AD
   await page.route('**/api/ads', (route) => route.request().method() === 'POST'
@@ -66,7 +69,7 @@ test('a saved edit survives switching between ads', async ({ page }) => {
 })
 
 test('a failed ad job says so', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/ads', (route) => route.request().method() === 'POST'
     ? route.fulfill({ json: { job_id: 'j2' } }) : route.fulfill({ json: [] }))
   await page.route('**/api/jobs/j2', (route) => route.fulfill({ json: { _id: 'j2', status: 'error', steps: [] } }))

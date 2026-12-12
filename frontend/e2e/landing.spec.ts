@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { loginFast, resetDemo } from './helpers'
+import { freshProducer, loginFast } from './helpers'
 
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 test('signed-out visitors at / see the front page and can start sign-up', async ({ page }) => {
   await page.goto('/')
@@ -18,7 +19,7 @@ test('signed-out visitors at / see the front page and can start sign-up', async 
 })
 
 test('signed-in users at / get the dashboard and never see the front page', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   let release!: () => void
   const held = new Promise<void>((r) => { release = r })
   await page.route('**/api/auth/me', async (route) => { await held; await route.continue() })
@@ -46,7 +47,7 @@ test('signed-out deep links still go to login', async ({ page }) => {
 
 test('after sign-out, / shows the front page again', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.getByRole('button', { name: 'Çıkış' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/')

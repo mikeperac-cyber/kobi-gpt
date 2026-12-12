@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { loginFast, resetDemo } from './helpers'
+import { freshProducer, loginFast } from './helpers'
 
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 const msg = (id: string, company: string, lead: object) => ({
   id, lead_id: `l-${id}`, direction: 'outbound', kind: 'outreach', language: 'de', subject: 'Angebot', body: 'Guten Tag, hier unser Angebot.',
@@ -10,7 +11,7 @@ const msg = (id: string, company: string, lead: object) => ({
 
 // Stubbed queue and approve answer: nothing leaves the machine, and the wa.me tab is answered locally.
 test('a buyer who wrote gets a WhatsApp button; a cold lead only gets email and the reason', async ({ page, context }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/approvals', (r) => r.fulfill({ json: { messages: [
     msg('2', 'Warm GmbH', { phone: '+49401234567', whatsapp_ok: true }),
     msg('1', 'Cold GmbH', { phone: '+49301234567', whatsapp_ok: false }),
@@ -37,7 +38,7 @@ test('a buyer who wrote gets a WhatsApp button; a cold lead only gets email and 
 })
 
 test('a phone added on the lead page is saved in the international form', async ({ page }) => {
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const lead = (await (await page.request.get('/api/leads')).json())[0]
   await page.goto(`/leads/${lead.id}`)
   await page.getByRole('button', { name: lead.phone ? 'Değiştir' : 'Ekle' }).click()
@@ -48,7 +49,7 @@ test('a phone added on the lead page is saved in the international form', async 
 
 test('when the browser blocks the WhatsApp tab, the approved text stays one tap away', async ({ page }) => {
   await page.addInitScript(() => { window.open = () => null }) // what iOS Safari does after a slow approve
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.route('**/api/approvals', (r) => r.fulfill({ json: { messages: [msg('2', 'Warm GmbH', { phone: '+49401234567', whatsapp_ok: true })], quotes: [] } }))
   await page.route('**/api/messages/*/approve', (r) => r.fulfill({ json: { status: 'sent', delivery_channel: 'whatsapp', body: 'Guten Tag, hier unser Angebot.' } }))
   await page.goto('/approvals')

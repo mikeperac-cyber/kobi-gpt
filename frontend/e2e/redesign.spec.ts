@@ -1,16 +1,17 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { login, loginAs, loginFast, resetDemo } from './helpers'
+import { freshProducer, login, loginAs, loginFast } from './helpers'
 
 // clean seed state, so the editor test always starts from the 'Vitrini oluştur' screen
-test.beforeEach(async () => { await resetDemo() })
+let me = ''
+test.beforeEach(async () => { me = await freshProducer() })
 
 // custom-property values come back as written; the build may lowercase hex, so compare lowercased
 const css = (sel: string, prop: string) => (page: import('@playwright/test').Page) =>
   page.locator(sel).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim().toLowerCase(), prop)
 
 test('producer app is cream with serif headings', async ({ page }) => {
-  await login(page, 'bozkurt@demo.local')
+  await login(page, me)
   expect(await css('.producer', 'background-color')(page)).toBe('rgb(251, 248, 243)')
   expect(await css('main h1, main h2', 'font-family')(page)).toContain('noto serif')
   expect(await css('.producer', '--color-slate-600')(page)).toBe('#55706f')
@@ -28,7 +29,7 @@ test('buyer storefront pages keep the stock look', async ({ page }) => {
 })
 
 test('storefront preview in the editor keeps the buyer look', async ({ page }) => {
-  await login(page, 'bozkurt@demo.local')
+  await login(page, me)
   await page.goto('/storefront')
   await page.getByRole('button', { name: 'Vitrini oluştur' }).click()
   await expect(page.getByText('Vitrininizi düzenleyin')).toBeVisible({ timeout: 45_000 })
@@ -53,7 +54,7 @@ test('shared parts use the trade-house styles', async ({ page }) => {
   expect(await btn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(180, 83, 9)')
   const input = page.getByLabel('E-posta')
   expect(await input.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgb(133, 123, 108)')
-  await login(page, 'bozkurt@demo.local')
+  await login(page, me)
   await page.goto('/company')
   const sel = page.locator('main select').first()
   expect(await sel.evaluate((el) => getComputedStyle(el).appearance)).toBe('none')
@@ -61,7 +62,7 @@ test('shared parts use the trade-house styles', async ({ page }) => {
 
 test('side menu groups the pages and marks the current one', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const nav = page.getByRole('navigation', { name: 'Ana menü' })
   for (const name of ['Ana sayfa', 'Firmam', 'Ürünler', 'Uyum ve GTİP', 'Vitrin', 'Alıcılar', 'Onaylar', 'Satış süreci', 'Nakit planı'])
     await expect(nav.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible()
@@ -76,7 +77,7 @@ test('side menu groups the pages and marks the current one', async ({ page }) =>
 
 test('menu links show a light focus outline on teal', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const link = page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Firmam/ })
   await link.focus()
   expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(255, 255, 255)')
@@ -84,7 +85,7 @@ test('menu links show a light focus outline on teal', async ({ page }) => {
 
 test('approvals counter follows a draft and its rejection without navigating', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const link = page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: /^Onaylar/ })
   await expect(link).toHaveText('Onaylar') // the reset seed has nothing waiting
   // a draft made through the API (template fallback, no LLM key); reject, never approve: nothing may leave the machine
@@ -111,7 +112,7 @@ test('sign-in and setup screens have no side menu; admin reaches admin links', a
 
 test('long English labels fit the side menu', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.getByRole('button', { name: 'EN' }).click()
   const nav = page.getByRole('navigation', { name: 'Main menu' })
   await expect(nav.getByRole('link', { name: /^Compliance & HS code/ })).toBeVisible()
@@ -121,7 +122,7 @@ test('long English labels fit the side menu', async ({ page }) => {
 
 test('skip link is visible and not covered by the side menu when focused', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const skip = page.getByRole('link', { name: 'İçeriğe geç' })
   await skip.focus()
   await expect(skip).toBeVisible()
@@ -134,7 +135,7 @@ test('skip link is visible and not covered by the side menu when focused', async
 
 test('sign-out button stays inside the viewport at 1280x720, also for admins', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const out = page.locator('aside').getByRole('button', { name: 'Çıkış' })
   const fits = () => out.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight })
   expect(await fits()).toBe(true)
@@ -150,7 +151,7 @@ test('sign-out button stays inside the viewport at 1280x720, also for admins', a
 
 test('phone: bottom bar with five slots and a working Diğer sheet', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const bar = page.getByRole('navigation', { name: 'Ana menü' })
   for (const n of ['Ana sayfa', 'Ürünler', 'Alıcılar', 'Onaylar']) await expect(bar.getByRole('link', { name: new RegExp(`^${n}`) })).toBeVisible()
   await expect(bar.getByRole('link', { name: /^Ana sayfa/ })).toHaveAttribute('aria-current', 'page')
@@ -167,7 +168,7 @@ test('phone: bottom bar with five slots and a working Diğer sheet', async ({ pa
 
 test('phone: choosing a link in the sheet closes it and opens the page', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.getByRole('button', { name: 'Menüyü aç' }).click()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Kapat' })).toBeFocused()
   await page.getByRole('dialog').getByRole('link', { name: /^Nakit planı/ }).click()
@@ -177,7 +178,7 @@ test('phone: choosing a link in the sheet closes it and opens the page', async (
 
 test('phone: last content is not hidden behind the bottom bar', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   const barTop = await page.getByRole('navigation', { name: 'Ana menü' }).evaluate((el) => el.getBoundingClientRect().top)
   const footerBottom = await page.getByRole('link', { name: 'Aydınlatma Metni' }).evaluate((el) => el.getBoundingClientRect().bottom)
@@ -186,7 +187,7 @@ test('phone: last content is not hidden behind the bottom bar', async ({ page })
 
 test('phone: English bottom bar fits at 375 px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.getByRole('button', { name: 'Menüyü aç' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'EN' }).click()
   await page.keyboard.press('Escape')
@@ -197,14 +198,14 @@ test('phone: English bottom bar fits at 375 px', async ({ page }) => {
 
 test('desktop: no bottom bar and one main menu', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await expect(page.getByRole('navigation', { name: 'Ana menü' })).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Diğer' })).toBeHidden()
 })
 
 test('phone: the page behind the open sheet is inert and does not scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   const state = () => page.evaluate(() => ({
     inert: !!document.querySelector('main')?.closest('[inert]'),
     barInert: !!document.querySelector('nav[aria-label="Ana menü"]')?.closest('[inert]'),
@@ -222,7 +223,7 @@ test('phone: the page behind the open sheet is inert and does not scroll', async
 
 test('phone: widening the screen closes the sheet and frees the page', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('button', { name: 'Diğer' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.setViewportSize({ width: 1024, height: 768 })
@@ -262,7 +263,7 @@ test('trade-house colour pairs meet WCAG contrast', () => {
 
 test('while the session check runs, the page shows a loading state, not a blank screen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await loginFast(page, 'bozkurt@demo.local')
+  await loginFast(page, me)
   let release!: () => void
   const held = new Promise<void>((r) => { release = r })
   await page.route('**/api/auth/me', async (route) => { await held; await route.continue() })

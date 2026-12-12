@@ -7,7 +7,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from app.models.ad import AdCopyOut, AdVariant
-from app.services.outreach_service import buyer_language, has_amount
+from app.core.markets import market_language, text_language
+from app.services.outreach_service import has_amount
 
 FORMATS = {"square": (1080, 1080), "story": (1080, 1920), "landscape": (1200, 628)}
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
@@ -35,7 +36,7 @@ def ad_facts(company: dict, product: dict, country: str) -> dict:
             "employee_count": company.get("employee_count"), "product_name": product.get("name_tr", ""),
             "product_description": product.get("description_tr", ""), "material": product.get("material_or_ingredients", ""),
             "unit": product.get("unit", ""), "moq": _plain(moq) if moq else None,
-            "buyer_language": buyer_language(country), "country": (country or "").upper()}
+            "buyer_language": market_language(country), "country": (country or "").upper()}
 
 
 def _tags(tags: list[str]) -> list[str]:
@@ -70,7 +71,7 @@ _FALLBACK = {
 
 def fallback_copy(facts: dict) -> AdCopyOut:
     name, city = facts["product_name"], facts["city"] or "Türkiye"
-    body = _FALLBACK[facts["buyer_language"]].format(city=city)
+    body = _FALLBACK[text_language(facts["buyer_language"], _FALLBACK)].format(city=city)
     return AdCopyOut(variants=[AdVariant(headline=name[:40], body=body[:150], cta="quote", hashtags=["MadeInTurkiye"],
                                          body_tr=f"{name}: doğrudan üreticiden ({city}, Türkiye). Teklif isteyin.")],
                      audience_note="")

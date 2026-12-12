@@ -6,6 +6,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 import qrcode
+from app.core.markets import text_language
 from app.services.logistics_service import render_formula
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -184,6 +185,7 @@ def trade_doc_pdf(kind: str, quote: dict, company_public: dict, product_public: 
     """Proforma invoice or packing list for an approved quote, in the buyer's language.
     Weights not known to the app are left as blanks for the producer; estimates are labelled."""
     register_fonts()
+    lang = text_language(lang, STRINGS["docs"])
     t, tq = STRINGS["docs"][lang], STRINGS["quote"][lang]
     h1 = _style("h1", "NotoSans-Bold", 20, textColor=BRAND)
     h2 = _style("h2", "NotoSans-Bold", 10, textColor=BRAND, spaceBefore=8, spaceAfter=2)

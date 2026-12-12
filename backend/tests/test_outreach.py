@@ -4,7 +4,7 @@ import pytest
 
 from app.services.llm_service import LLMError
 
-from app.services.outreach_service import OPTOUT, buyer_language, enforce_outreach_rules
+from app.services.outreach_service import OPT_OUT_LINES, enforce_outreach_rules
 from tests.helpers import assert_no_floor  # noqa: F401
 
 GOOD = {"subject": "Pistazien aus Gaziantep", "body": "Guten Tag, wir sind Bozkurt Gida. Gerne senden wir Muster."}
@@ -31,7 +31,7 @@ async def test_draft_german_for_de_with_translation(db, producer, fake_llm):
     m = r.json()
     assert m["language"] == "de" and m["kind"] == "cold" and m["status"] == "draft"
     assert m["body_tr"] == "Merhaba" and m["translation_language"] == "tr" and not m["fallback"]
-    assert OPTOUT["de"] in m["body"]
+    assert OPT_OUT_LINES["de"] in m["body"]
     assert (await db.leads.find_one({"company_id": p["company"]["id"]}))["status"] == "draft_ready"
 
 
@@ -59,7 +59,7 @@ async def test_draft_rejects_prices_and_floor(db, producer, fake_llm):
         fake_llm.responses = _llm({"subject": "Hi", "body": body}, "tr")
         m = (await p["client"].post(f"/api/leads/{lid}/draft", json={})).json()
         assert m["fallback"] is True and body not in m["body"]
-        assert "€" not in m["body"] and "9,5" not in m["body"] and OPTOUT["de"] in m["body"]
+        assert "€" not in m["body"] and "9,5" not in m["body"] and OPT_OUT_LINES["de"] in m["body"]
     fake_llm.responses = _llm({"subject": "Nur 3 EUR", "body": "Guten Tag."})
     assert (await p["client"].post(f"/api/leads/{lid}/draft", json={})).json()["fallback"] is True
 
@@ -77,15 +77,11 @@ async def test_llm_failure_uses_template_without_invented_facts(db, producer, fa
 def test_draft_word_limit_and_optout():
     body = " ".join(f"Satz {i} ist hier." for i in range(100))
     out = enforce_outreach_rules(body, [], "en")
-    assert len(out.split()) <= 150 and out.endswith(OPTOUT["en"]) and "ist hier." in out
+    assert len(out.split()) <= 150 and out.endswith(OPT_OUT_LINES["en"]) and "ist hier." in out
     assert enforce_outreach_rules(out, [], "en") == out  # idempotent, opt-out not duplicated
-    assert enforce_outreach_rules("Hello there.", [], "de").endswith(OPTOUT["de"])
+    assert enforce_outreach_rules("Hello there.", [], "de").endswith(OPT_OUT_LINES["de"])
     assert enforce_outreach_rules("Price: €5", [], "en") is None
     assert enforce_outreach_rules("Our min is 9.5 units", [9.5], "en") is None
-
-
-def test_buyer_language():
-    assert [buyer_language(c) for c in ("DE", "at", "CH", "FR")] == ["de", "de", "de", "en"]
 
 
 async def test_storefront_link_only_if_published(db, producer, fake_llm):
@@ -121,7 +117,7 @@ async def test_edit_rechecks_and_retranslates(db, producer, fake_llm):
     mid = (await c.post(f"/api/leads/{await _lead(db, p)}/draft", json={})).json()["id"]
     fake_llm.responses = _llm(tr="yeni")
     r = await c.put(f"/api/messages/{mid}", json={"subject": "S", "body": "Neuer Text."})
-    assert r.status_code == 200 and r.json()["body_tr"] == "yeni" and OPTOUT["de"] in r.json()["body"]
+    assert r.status_code == 200 and r.json()["body_tr"] == "yeni" and OPT_OUT_LINES["de"] in r.json()["body"]
     r = await c.put(f"/api/messages/{mid}", json={"subject": "S", "body": "Nur 5 €"})
     assert r.status_code == 422 and r.json()["detail"]["code"] == "price_in_message"
     assert (await c.put(f"/api/messages/{mid}", json={"subject": "S", "body": "x", "status": "sent"})).status_code == 422

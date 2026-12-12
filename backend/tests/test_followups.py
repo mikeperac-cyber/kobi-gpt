@@ -5,7 +5,7 @@ from bson import ObjectId
 
 from app.services.followup_service import followup_due, followup_subject
 from app.services.llm_service import LLMError
-from app.services.outreach_service import FALLBACK, OPTOUT
+from app.services.outreach_service import FALLBACK, OPT_OUT_LINES
 from tests.test_outreach import _lead
 
 NOW = datetime(2026, 12, 10, 12, tzinfo=timezone.utc)
@@ -110,7 +110,7 @@ async def test_followup_draft_goes_to_approval_queue(db, producer, fake_llm):
     assert r.status_code == 201, r.text
     m = r.json()
     assert (m["kind"], m["followup_step"], m["status"], m["language"]) == ("followup", 1, "draft", "de")
-    assert m["subject"] == "AW: Anfrage zu Pistazien" and OPTOUT["de"] in m["body"]
+    assert m["subject"] == "AW: Anfrage zu Pistazien" and OPT_OUT_LINES["de"] in m["body"]
     assert m["body_tr"] == "Merhaba" and not m["fallback"]
     assert await _balance(p) == before - 1
     assert (await db.leads.find_one({"_id": ObjectId(lid)}))["status"] == "sent"
@@ -149,7 +149,7 @@ async def test_llm_failure_uses_free_template(db, producer, fake_llm):
     before = await _balance(p)
     first = (await p["client"].post(f"/api/leads/{await _due_lead(db, p)}/followup")).json()
     assert first["fallback"] is True and first["followup_step"] == 1
-    assert FALLBACK["de"]["followup_1"] in first["body"] and OPTOUT["de"] in first["body"]
+    assert FALLBACK["de"]["followup_1"] in first["body"] and OPT_OUT_LINES["de"] in first["body"]
     assert "Guten Tag K W," in first["body"] and first["body_tr"] is None
     second_lead = await _lead(db, p, email="b@x.de", status="sent")
     await _sent(db, p, second_lead, days=12)
@@ -170,7 +170,7 @@ async def test_english_outside_dach(db, producer, fake_llm):
     p = await producer("Ali")
     fake_llm.responses = _llm(body="Hello, I am following up on my last message.")
     m = (await p["client"].post(f"/api/leads/{await _due_lead(db, p, country='US')}/followup")).json()
-    assert m["language"] == "en" and m["subject"] == "Re: Anfrage zu Pistazien" and OPTOUT["en"] in m["body"]
+    assert m["language"] == "en" and m["subject"] == "Re: Anfrage zu Pistazien" and OPT_OUT_LINES["en"] in m["body"]
 
 
 async def test_followup_prompts_exclude_floor(db, producer, fake_llm):

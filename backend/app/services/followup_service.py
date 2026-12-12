@@ -5,11 +5,12 @@ from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 
 from app.core.db import get_db
+from app.core.markets import market_language, text_language
 from app.core.serialize import public_product
 from app.models.message import OUTGOING, FollowupOut
 from app.services import agent_steps
 from app.services.llm_service import generate_json
-from app.services.outreach_service import (FALLBACK, OPTOUT, buyer_language, email_dead, enforce_outreach_rules,
+from app.services.outreach_service import (FALLBACK, OPT_OUT_LINES, email_dead, enforce_outreach_rules,
                                            floors_of,
                                            lead_ref, translate)
 from app.services.storefront_service import COMPANY_KEYS
@@ -74,18 +75,19 @@ def followup_subject(previous: str, lang: str) -> str:
 
 def fallback_followup(lead: dict, company: dict, url: str | None, lang: str, step: int) -> str:
     """The ready-made follow-up used when the AI is down or its text breaks the outreach rules."""
+    lang = text_language(lang, FALLBACK)
     t, fill = FALLBACK[lang], {"company": company["name"], "contact": lead.get("contact_name") or ""}
     parts = [(t["hello_named"] if fill["contact"] else t["hello"]).format(**fill), t[f"followup_{step}"]]
     if url:
         parts.append(t["link"].format(url=url))
-    return "\n\n".join([*parts, OPTOUT[lang], t["close"].format(**fill)])
+    return "\n\n".join([*parts, OPT_OUT_LINES[lang], t["close"].format(**fill)])
 
 
 async def draft_followup(lead: dict, company: dict, products: list[dict], storefront_url: str | None, due: dict,
                          ui_language: str) -> dict:
     """Puts ONE follow-up draft in the approval queue (never sends). The lead's status is left alone."""
     db, cid, step = get_db(), str(company["_id"]), due["step"]
-    lang = buyer_language(lead.get("country", ""))
+    lang = market_language(lead.get("country"))
     prev = await db.messages.find_one({"_id": ObjectId(due["message_id"])}) or {}
     pub = [{k: public_product(p).get(k) for k in ("name_tr", "description_tr", "material_or_ingredients", "unit",
                                                   "moq")} for p in products]
@@ -105,7 +107,8 @@ async def draft_followup(lead: dict, company: dict, products: list[dict], storef
         agent_steps.cache_key("followup", ui_language, lead_ref(lead), str(step)), action="followup_draft")
     body = enforce_outreach_rules(raw, floors_of(products), lang) if raw else None  # also re-checks a demo-cache hit
     used_fb = fell_back or body is None
-    body = body or fallback_followup(lead, company, storefront_url, lang, step)
+    if not body:
+        body, lang = fallback_followup(lead, company, storefront_url, lang, step), text_language(lang, FALLBACK)
     body_tr, tr_fb = await translate(body, ui_language, company, lang)
     msg = {"lead_id": str(lead["_id"]), "company_id": cid, "direction": "outbound", "kind": "followup",
            "followup_step": step, "language": lang, "subject": followup_subject(prev.get("subject"), lang),

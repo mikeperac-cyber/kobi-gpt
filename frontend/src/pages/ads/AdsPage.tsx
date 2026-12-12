@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../../api/client'
 import AgentSteps from '../../components/AgentSteps'
+import MarketGate from '../../components/MarketGate'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Field from '../../components/ui/Field'
@@ -70,12 +71,12 @@ function VariantCard({ ad, index, onSaved }: { ad: Ad; index: number; onSaved(ad
   )
 }
 
-export default function AdsPage() {
+function AdStudio({ market }: { market: string }) {
   const { t, i18n } = useTranslation()
   const [products, setProducts] = useState<{ id: string; name_tr: string }[]>([])
   const [ads, setAds] = useState<Ad[]>([])
   const [product, setProduct] = useState('')
-  const [country, setCountry] = useState('DE')
+  const [country, setCountry] = useState(market)
   const [current, setCurrent] = useState<Ad | null>(null)
   const [jobId, setJobId] = useState<string | null>(null)
   const [err, setErr] = useState('')
@@ -153,4 +154,9 @@ export default function AdsPage() {
       )}
     </section>
   )
+}
+
+/** Ads are written in a market's language: choose the target market first. */
+export default function AdsPage() {
+  return <MarketGate>{(market) => <AdStudio market={market} />}</MarketGate>
 }

@@ -17,7 +17,7 @@ export function SourceNoteField({ value, onChange }: { value: string; onChange(v
   )
 }
 
-const empty = { company_name: '', country: 'DE', contact_name: '', email: '', phone: '', website: '', notes: '', source_note: '' }
+const empty = { company_name: '', country: '', contact_name: '', email: '', phone: '', website: '', notes: '', source_note: '' }
 type Guess = Partial<Record<keyof typeof empty, string | null>>
 
 export default function LeadForm({ onDone, onCancel }: { onDone(): void; onCancel(): void }) {

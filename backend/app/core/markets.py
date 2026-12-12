@@ -60,3 +60,8 @@ async def set_market(db, cid: str, code: str | None) -> None:
     langs = list(dict.fromkeys([market_language(code), "en"]))  # US -> ["en"]
     await db.markets.update_one({"company_id": cid},
                                 {"$set": {"country_code": code, "languages": langs, "status": "active"}}, upsert=True)
+
+
+def text_language(lang: str, available) -> str:
+    """Ready-made text (templates, PDF labels) exists in a few languages only: `lang` when it has one, else English."""
+    return lang if lang in available else "en"

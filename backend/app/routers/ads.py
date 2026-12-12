@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.db import get_db
+from app.core.markets import require_market
 from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
@@ -32,6 +33,7 @@ class AdPatch(BaseModel):
 @router.post("")
 async def make_ad(body: AdIn, user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
+    await require_market(db, cid)  # buyer-facing text needs the market
     product = await owned("products", body.product_id, cid)
     _limiter.check(cid)
     await billing_service.require(company, "ad_copy")  # fail fast, before the job starts

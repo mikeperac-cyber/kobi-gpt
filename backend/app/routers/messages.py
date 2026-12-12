@@ -4,6 +4,7 @@ from bson import ObjectId
 from fastapi import APIRouter, Depends
 
 from app.core.db import get_db
+from app.core.markets import require_market
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
 from app.models.message import ApproveIn, DraftIn, MessageEditIn, RejectIn, ReplyIn
@@ -30,6 +31,7 @@ async def lead_messages(lead_id: str, company: dict = Depends(current_company)):
 @router.post("/leads/{lead_id}/draft", status_code=201)
 async def draft(lead_id: str, body: DraftIn, company: dict = Depends(current_company),
                 user: dict = Depends(current_user)):
+    await require_market(get_db(), str(company["_id"]))  # buyer-facing text needs the market
     cid = str(company["_id"])
     lead = await owned("leads", lead_id, cid)
     if lead["status"] == "do_not_contact":
@@ -44,6 +46,7 @@ async def draft(lead_id: str, body: DraftIn, company: dict = Depends(current_com
 
 @router.post("/leads/{lead_id}/followup", status_code=201)
 async def followup(lead_id: str, company: dict = Depends(current_company), user: dict = Depends(current_user)):
+    await require_market(get_db(), str(company["_id"]))  # buyer-facing text needs the market
     cid = str(company["_id"])
     lead = await owned("leads", lead_id, cid)
     if lead["status"] == "do_not_contact":
@@ -59,6 +62,7 @@ async def followup(lead_id: str, company: dict = Depends(current_company), user:
 @router.post("/leads/{lead_id}/reply")
 async def reply(lead_id: str, body: ReplyIn, company: dict = Depends(current_company),
                 user: dict = Depends(current_user)):
+    await require_market(get_db(), str(company["_id"]))  # buyer-facing text needs the market
     cid = str(company["_id"])
     lead = await owned("leads", lead_id, cid)
     if lead["status"] == "do_not_contact":
@@ -79,6 +83,7 @@ async def edit(message_id: str, body: MessageEditIn, company: dict = Depends(cur
 @router.post("/messages/{message_id}/approve")
 async def approve(message_id: str, body: ApproveIn | None = None, company: dict = Depends(current_company),
                   user: dict = Depends(current_user)):
+    await require_market(get_db(), str(company["_id"]))  # buyer-facing text needs the market
     msg = await owned("messages", message_id, str(company["_id"]))
     return to_json(await svc.approve_and_send(get_db(), msg["_id"], user, company, (body or ApproveIn()).channel))
 

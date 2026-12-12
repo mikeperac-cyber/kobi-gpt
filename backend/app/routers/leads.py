@@ -209,6 +209,7 @@ async def accept_candidates(job_id: str, body: AcceptIn, company: dict = Depends
 @router.post("/{lead_id}/pitch")
 async def pitch(lead_id: str, body: PitchIn, company: dict = Depends(current_company),
                 user: dict = Depends(current_user)):
+    await require_market(get_db(), str(company["_id"]))  # buyer-facing text needs the market
     cid = str(company["_id"])
     lead = await owned("leads", lead_id, cid)
     product = await owned("products", body.product_id, cid)

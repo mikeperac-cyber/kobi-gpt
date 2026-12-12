@@ -1,7 +1,28 @@
 {
   "optout": {
     "de": "Falls dies für Sie nicht relevant ist, geben Sie uns einfach Bescheid – wir kontaktieren Sie dann nicht erneut.",
-    "en": "If this is not relevant for you, just let us know and we will not contact you again."
+    "en": "If this is not relevant for you, just let us know and we will not contact you again.",
+    "fr": "Si cela ne vous concerne pas, il vous suffit de nous le faire savoir et nous ne vous recontacterons plus.",
+    "nl": "Als dit niet relevant voor u is, laat het ons dan gewoon weten; dan nemen we geen contact meer met u op.",
+    "it": "Se questo non è di Suo interesse, ce lo comunichi e non La contatteremo più.",
+    "es": "Si esto no es de su interés, háganoslo saber y no volveremos a contactarle.",
+    "pt": "Se isso não for relevante para você, é só nos avisar e não entraremos mais em contato.",
+    "pl": "Jeśli to Państwa nie interesuje, wystarczy dać nam znać, a nie będziemy się więcej kontaktować.",
+    "ro": "Dacă acest lucru nu este relevant pentru dumneavoastră, anunțați-ne și nu vă vom mai contacta.",
+    "bg": "Ако това не е от интерес за Вас, просто ни уведомете и няма да се свързваме с Вас отново.",
+    "el": "Αν αυτό δεν σας αφορά, ενημερώστε μας και δεν θα επικοινωνήσουμε ξανά μαζί σας.",
+    "sv": "Om detta inte är relevant för er, meddela oss bara så kontaktar vi er inte igen.",
+    "da": "Hvis dette ikke er relevant for jer, så giv os blot besked, så kontakter vi jer ikke igen.",
+    "ar": "إذا لم يكن هذا ذا صلة بكم، يُرجى إعلامنا ولن نتواصل معكم مرة أخرى.",
+    "he": "אם הדבר אינו רלוונטי עבורכם, פשוט הודיעו לנו ולא ניצור איתכם קשר שוב.",
+    "az": "Əgər bu sizin üçün aktual deyilsə, sadəcə bizə bildirin və biz sizinlə bir daha əlaqə saxlamayacağıq.",
+    "ka": "თუ ეს თქვენთვის აქტუალური არ არის, უბრალოდ შეგვატყობინეთ და აღარ დაგიკავშირდებით.",
+    "ru": "Если это вам неинтересно, просто сообщите нам, и мы больше не будем с вами связываться.",
+    "uk": "Якщо це для вас неактуально, просто повідомте нам, і ми більше не будемо з вами зв’язуватися.",
+    "zh": "如果您对此不感兴趣，请告知我们，我们将不再与您联系。",
+    "ja": "ご関心がない場合はお知らせください。今後ご連絡いたしません。",
+    "ko": "관심이 없으시면 알려 주십시오. 다시 연락드리지 않겠습니다.",
+    "tr": "Bu sizin için uygun değilse lütfen bize bildirin; sizinle tekrar iletişime geçmeyeceğiz."
   },
   "de": {
     "subject_cold": "Anfrage zu {products} – {company}",

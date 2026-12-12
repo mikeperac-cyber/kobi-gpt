@@ -17,7 +17,7 @@ from app.models.message import OUTGOING
 from app.services import agent_steps, billing_service
 from app.services.contract_service import check, clean_terms, fields_from_records, load_templates, passed, review_status, template
 from app.services.llm_service import LLMError, generate_json
-from app.services.outreach_service import buyer_language
+from app.core.markets import market_language, text_language
 from app.services.pdf_service import STRINGS, contract_pdf
 
 router = APIRouter(prefix="/contracts")
@@ -137,7 +137,7 @@ async def create_contract(body: ContractIn, company: dict = Depends(current_comp
             await agent_steps.skip_step(job_id, "terms")
         await agent_steps._set_step(job_id, "checks", status="done", source="template", elapsed_ms=0)
         doc = {"company_id": cid, "lead_id": body.lead_id, "quote_id": body.quote_id if quote else None, "kind": body.kind,
-               "template_version": t["version"], "fields": fields, "langs": ["tr", buyer_language(lead.get("country", ""))],
+               "template_version": t["version"], "fields": fields, "langs": ["tr", text_language(market_language(lead.get("country")), STRINGS["contract"])],
                "status": "draft", "source": source, "notes": notes, "created_at": datetime.now(timezone.utc), "final_at": None}
         doc["_id"] = (await db.contracts.insert_one(doc)).inserted_id
         await agent_steps.finish_job(job_id, {"contract": await _out(doc, company)})

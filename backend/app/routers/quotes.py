@@ -7,6 +7,7 @@ from fastapi.responses import Response
 
 from app.core.clock import tr_today
 from app.core.db import get_db
+from app.core.markets import market_language, require_market, text_language
 from app.services.upload_registry import record_upload
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import public_product, to_json
@@ -37,6 +38,7 @@ async def suggest(product_id: str, company: dict = Depends(current_company)):
 
 @router.post("", status_code=201)
 async def create(body: QuoteIn, company: dict = Depends(current_company)):
+    await require_market(get_db(), str(company["_id"]))  # buyer-facing text needs the market
     db, cid = get_db(), str(company["_id"])
     lead = await owned("leads", body.lead_id, cid)
     product = await owned("products", body.product_id, cid)
@@ -84,6 +86,7 @@ async def get_quote(quote_id: str, company: dict = Depends(current_company)):
 
 @router.post("/{quote_id}/approve")
 async def approve(quote_id: str, company: dict = Depends(current_company), user: dict = Depends(current_user)):
+    await require_market(get_db(), str(company["_id"]))  # buyer-facing text needs the market
     q = await owned("quotes", quote_id, str(company["_id"]))
 
     async def pdf() -> tuple[str, bytes]:
@@ -123,7 +126,7 @@ async def pdf(quote_id: str, preview: int = 0, company: dict = Depends(current_c
 async def _buyer_pdf(db, company: dict, q: dict, lead: dict) -> tuple[str, bytes]:
     """The quote PDF in the buyer's language, stored as the quote's pdf_url. Returns (file name, bytes)."""
     product = await db.products.find_one({"_id": ObjectId(q["product_id"])}) or {}
-    lang = svc.buyer_language(lead.get("country", ""))
+    lang = text_language(market_language(lead.get("country")), STRINGS["quote"])  # the PDF is ready-made text
     cpub, qpub = _public_parts(company, q, lead)
     data = quote_pdf(qpub, cpub, {"name": await _product_name(db, company, product, lang)}, lang)
     url = await get_storage().save_file(data, f"quotes/{company['_id']}", ".pdf")
@@ -163,7 +166,7 @@ async def trade_document(quote_id: str, kind: Literal["proforma", "packing"], co
         raise svc.err(409, "quote_not_approved")
     lead = await owned("leads", q["lead_id"], str(company["_id"]))
     product = await db.products.find_one({"_id": ObjectId(q["product_id"])}) or {}
-    lang = svc.buyer_language(lead.get("country", ""))
+    lang = text_language(market_language(lead.get("country")), STRINGS["docs"])
     cpub, qpub = _public_parts(company, q, lead)
     ppub = {"name": await _product_name(db, company, product, lang), "hs_code": product.get("hs_code_confirmed")}
     data = trade_doc_pdf(kind, {**qpub, "unit_weight_kg": q.get("unit_weight_kg")}, cpub, ppub, lang)

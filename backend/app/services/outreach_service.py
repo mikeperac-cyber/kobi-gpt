@@ -12,6 +12,7 @@ from fastapi import HTTPException
 from app.core.clock import tr_day_start_utc
 from app.core.config import get_settings
 from app.core.db import get_db
+from app.core.markets import market_language, text_language
 from app.core.serialize import public_product
 from app.core.text import EMAIL_ANY, tr_fold
 from app.models.message import OUTGOING, DraftOut, ReplyAnalysisOut, TranslationOut
@@ -22,7 +23,7 @@ from app.services.storefront_service import COMPANY_KEYS, contains_floor
 
 FALLBACK = json.loads((Path(__file__).resolve().parents[1] / "seed" / "data" / "outreach_fallback.json")
                       .read_text(encoding="utf-8"))
-OPTOUT = FALLBACK["optout"]
+OPT_OUT_LINES = FALLBACK.pop("optout")  # one per market language; FALLBACK keeps the AI-down emails (de, en)
 MAX_WORDS, DAILY_LIMIT, TONES = 150, 20, {"formal", "shorter", "samples"}
 UNSOLICITED = ("cold", "followup")  # the kinds that share the daily limit
 _CUR = r"(?:EUR|USD|TL|euros?|dollars?|cents?|lira)"
@@ -93,7 +94,7 @@ QUOTE_COVER = {
 
 
 def quote_cover(lang: str, contact_name: str | None, company_name: str) -> tuple[str, str]:
-    subject, body = QUOTE_COVER["de" if lang == "de" else "en"]
+    subject, body = QUOTE_COVER[text_language(lang, QUOTE_COVER)]
     name = f" {contact_name}" if contact_name else ("" if lang == "de" else " Sir or Madam")
     return f"{subject} – {company_name}" if company_name else subject, body.format(name=name)
 
@@ -119,10 +120,6 @@ def err(status: int, code: str) -> HTTPException:
     return HTTPException(status, {"code": code, "message_key": f"errors.{code}"})
 
 
-def buyer_language(country: str) -> str:
-    return "de" if (country or "").upper() in {"DE", "AT", "CH"} else "en"
-
-
 def has_amount(text: str) -> bool:
     return bool(_AMOUNT.search(text or ""))
 
@@ -131,7 +128,7 @@ def enforce_outreach_rules(body: str, floors: list[float], lang: str) -> str | N
     """None = unusable (price or floor present) -> caller uses the template. Else <=150 words + opt-out line."""
     if has_amount(body) or contains_floor(body, floors):
         return None
-    optout = OPTOUT[lang]
+    optout = OPT_OUT_LINES[text_language(lang, OPT_OUT_LINES)]  # in the email's own language
     has_opt = " ".join(optout.split()) in " ".join(body.split())
     limit = MAX_WORDS - (0 if has_opt else len(optout.split()))
     words = list(re.finditer(r"\S+", body))
@@ -145,6 +142,7 @@ def enforce_outreach_rules(body: str, floors: list[float], lang: str) -> str | N
 
 def fallback_draft(lead: dict, company: dict, products: list[dict], url: str | None, tone: list[str],
                    lang: str, kind: str) -> dict:
+    lang = text_language(lang, FALLBACK)  # the whole email in one language: English where there is no template
     t = FALLBACK[lang]
     names = ", ".join(p["name_tr"] for p in products[:3]) or company["name"]
     fill = {"company": company["name"], "city": company.get("city") or "", "products": names,
@@ -158,8 +156,8 @@ def fallback_draft(lead: dict, company: dict, products: list[dict], url: str | N
         parts.append(t["samples"])
     if url:
         parts.append(t["link"].format(url=url))
-    parts += [OPTOUT[lang], t["close"].format(**fill)]
-    return {"subject": t[f"subject_{kind}"].format(**fill), "body": "\n\n".join(parts)}
+    parts += [OPT_OUT_LINES[lang], t["close"].format(**fill)]
+    return {"subject": t[f"subject_{kind}"].format(**fill), "body": "\n\n".join(parts), "language": lang}
 
 
 def floors_of(products: list[dict]) -> list[float]:
@@ -191,7 +189,7 @@ async def translate(text: str, ui_language: str, company: dict, lang: str) -> tu
 async def draft_first_contact(lead: dict, company: dict, products: list[dict], storefront_url: str | None,
                               tone: list[str], ui_language: str) -> dict:
     db, cid = get_db(), str(company["_id"])
-    lang = buyer_language(lead.get("country", ""))
+    lang = market_language(lead.get("country"))
     kind = "rfq_answer" if lead.get("source") == "rfq" else "cold"
     tone = [x for x in tone if x in TONES]
     pub = [{k: public_product(p).get(k) for k in ("name_tr", "description_tr", "material_or_ingredients", "unit",
@@ -222,6 +220,7 @@ async def draft_first_contact(lead: dict, company: dict, products: list[dict], s
         if body is None or has_amount(draft["subject"]) or contains_floor(draft["subject"], floors):
             draft = {**fb(), "_rejected": True}
     used_fb = bool(draft.pop("_rejected", False)) or used_fb
+    lang = draft.pop("language", lang)  # the ready-made text says which language it is in
     body_tr, tr_fb = await translate(draft["body"], ui_language, company, lang)
     msg = {"lead_id": str(lead["_id"]), "company_id": cid, "direction": "outbound", "kind": kind, "language": lang,
            "subject": draft["subject"], "body": draft["body"], "body_tr": body_tr, "translation_language": ui_language,
@@ -280,7 +279,7 @@ async def approve_quote(db, quote_id, user: dict, company: dict,
     to = (lead or {}).get("email", "")
     try:
         atts = [await pdf()] if pdf and to and get_email_provider() else None
-        subject, body = quote_cover(buyer_language((lead or {}).get("country", "")), (lead or {}).get("contact_name"),
+        subject, body = quote_cover(market_language((lead or {}).get("country")), (lead or {}).get("contact_name"),
                                     company.get("name", ""))
         channel, provider_id = await deliver(company, user, to, subject, body, f"quote-{q['_id']}", atts)
     except Exception:
@@ -475,7 +474,7 @@ async def approve_and_send(db, message_id, user: dict, company: dict,
 async def analyze_reply(lead: dict, company: dict, products: list[dict], text: str, ui_language: str) -> dict:
     """Stores the buyer's reply + analysis; creates ONE reply draft in the approval queue (never sends)."""
     db, cid = get_db(), str(company["_id"])
-    lang = buyer_language(lead.get("country", ""))
+    lang = market_language(lead.get("country"))
     pub = [{k: public_product(p).get(k) for k in ("name_tr", "material_or_ingredients", "unit", "moq")}
            for p in products]
     ctx = {"ui_language": ui_language, "buyer_language": lang, "company": {k: company.get(k) for k in COMPANY_KEYS},

@@ -90,13 +90,10 @@ async def test_delete_removes_everything_and_files(producer, db, tmp_path):
     assert (await a["client"].get("/api/auth/me")).status_code == 401
 
 
-async def test_delete_refuses_admin_and_demo(admin_client, producer, db):
+async def test_delete_refuses_admin(admin_client, db):
     r = await admin_client.request("DELETE", "/api/account", json={"confirm": "DELETE", "password": "password123"})
-    assert r.status_code == 409 and r.json()["detail"]["code"] == "cannot_delete_demo"
-    a = await producer("Aaa")
-    await db.companies.update_one({"_id": ObjectId(a["company"]["id"])}, {"$set": {"is_demo_company": True}})
-    r = await a["client"].request("DELETE", "/api/account", json={"confirm": "SİL", "password": "password123"})
-    assert r.status_code == 409 and await db.users.count_documents({}) == 2
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "cannot_delete_admin"
+    assert await db.users.count_documents({}) == 1
 
 
 async def test_cors_only_frontend_origin(client):

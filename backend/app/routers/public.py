@@ -21,7 +21,6 @@ from app.services.verification_service import public_trust
 
 router = APIRouter(prefix="/public")
 _limiter = RateLimiter(5, 3600)
-_demo_limiter = RateLimiter(30, 3600)  # a jury on one venue Wi-Fi shares an IP; demo data is throwaway
 
 
 class RfqIn(BaseModel):
@@ -100,9 +99,7 @@ async def get_storefront(slug: str, request: Request):
         "site_config": {**sc.model_dump(include={"local", "local_lang", "en"}), "template": cfg.get("template")},
         "company": {"name": co.get("name"), "city": co.get("city"), "logo_url": co.get("logo_url"),
                     "contact": pub_contact, "founded_year": co.get("founded_year"),
-                    # a judge must never dial an invented seed number: demo companies use the presenter's phone
-                    "whatsapp": (get_settings().demo_whatsapp_phone or None) if co.get("is_demo_company")
-                    else contact.get("phone"),
+                    "whatsapp": contact.get("phone"),
                     "trust": await public_trust(get_db(), co, tr_today())},
         "legal": {"name": co.get("name"), "address": co.get("city"), **pub_contact,
                   "representative": None, "register": None},
@@ -154,14 +151,14 @@ async def rfq(slug: str, body: RfqIn, request: Request):
     if body.website_hp:
         return Response(status_code=204)  # bot: pretend success, store nothing
     co = await _company(doc)
-    (_demo_limiter if co.get("is_demo_company") else _limiter).check(
+    _limiter.check(
         f"{request.client.host if request.client else '-'}|{slug}")
     db, now = get_db(), datetime.now(timezone.utc)
     cid = doc["company_id"]
     lead = {
         "company_id": cid, "source": "rfq", "company_name": body.company_name, "country": body.country,
         "contact_name": body.contact_name, "email": body.email, "website": None, "notes": body.message,
-        "status": "new", "is_demo": False, "is_hot": True, "products_of_interest": body.products,
+        "status": "new", "is_hot": True, "products_of_interest": body.products,
         "quantity": body.quantity, "phone": body.phone, "source_note": f"RFQ /s/{slug}", "created_at": now}
     s = await score_for_company(db, co, lead)
     lead_id = (await db.leads.insert_one({**lead, "score": s["total"], "score_breakdown": s["breakdown"]})).inserted_id

@@ -198,23 +198,6 @@ async def test_put_junk_slug_and_cross_company_404(producer, fake_llm):
     assert r.status_code == 404
 
 
-async def test_regenerate_section_cache_hit_is_persisted(producer, fake_llm, db):
-    from bson import ObjectId
-
-    p = await producer("Ali")
-    await db.companies.update_one({"_id": ObjectId(p["company"]["id"])}, {"$set": {"is_demo_company": True}})
-    fake_llm.responses = _llm(p)
-    await _generate(p)
-    body = {"section": "hero", "lang": "local"}
-    await p["client"].post("/api/storefronts/mine/regenerate-section", json=body)  # live success fills the cache
-    await db.storefronts.update_many({}, {"$set": {"site_config.local.hero.headline": "Alt"}})
-    fake_llm.responses = [LLMProviderError("x")] * 3
-    r = (await p["client"].post("/api/storefronts/mine/regenerate-section", json=body)).json()
-    assert r["fallback"] is False and r["source"] == "cache" and r["section"]["headline"] == "Neu"
-    sf = (await p["client"].get("/api/storefronts/mine")).json()
-    assert sf["site_config"]["local"]["hero"]["headline"] == "Neu"
-
-
 async def test_llm_turkish_name_is_dropped(producer, fake_llm):
     p = await producer("Ali")
     tr = p["product"]["name_tr"]

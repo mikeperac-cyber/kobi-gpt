@@ -10,7 +10,7 @@ export interface Lead {
   phone?: string
   website?: string | null
   notes?: string
-  source: 'rfq' | 'csv_import' | 'manual' | 'demo' | 'web_search'
+  source: 'rfq' | 'csv_import' | 'manual' | 'web_search'
   source_note: string
   status: string
   stage?: 'lead' | 'negotiating' | 'active' | 'loyal' | 'closed'
@@ -18,7 +18,6 @@ export interface Lead {
   score: number
   score_breakdown?: Record<string, number>
   is_hot: boolean
-  is_demo: boolean
   products_of_interest?: string[]
   quantity?: string | number | null
   created_at: string

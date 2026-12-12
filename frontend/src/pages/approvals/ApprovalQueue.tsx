@@ -3,20 +3,18 @@ import { PageSkeleton } from '../../components/ui/Skeleton'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../../api/client'
-import DemoBadge from '../../components/DemoBadge'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Modal from '../../components/ui/Modal'
 import Textarea from '../../components/ui/Textarea'
-import { buyerLang, quoteCover } from '../../data/buyerStrings'
 import { formatDate, formatMoney, formatNumber } from '../../i18n/format'
 import { countsChanged } from '../../components/frame/useMenuCounts'
 import { waLink } from '../../storefront/whatsapp'
 import type { Message } from '../leads/types'
 import type { Quote } from '../quotes/types'
 
-type LeadSum = { company_name?: string; email?: string; contact_name?: string; country?: string; is_demo?: boolean; phone?: string; whatsapp_ok?: boolean }
+type LeadSum = { company_name?: string; email?: string; contact_name?: string; country?: string; phone?: string; whatsapp_ok?: boolean }
 type Msg = Message & { lead: LeadSum }
 type Q = Quote & { lead: LeadSum }
 type Item = { kind: 'message'; at: string; m: Msg } | { kind: 'quote'; at: string; q: Q }
@@ -128,22 +126,22 @@ export default function ApprovalQueue() {
 ${bod}`)
           setToast([t(HOW[how])])
         }
-      } else if (sentByApp((await api<{ delivery_channel?: string | null }>(`/api/quotes/${i.q.id}/approve`, { method: 'POST' })).delivery_channel)) {
-        remove(i)
-        setToast([t('approvals.sent', { email: i.q.lead.email })])
       } else {
+        // the cover email comes from the server, in the buyer's market language
+        const r = await api<{ delivery_channel?: string | null; cover?: { subject: string; body: string } }>(`/api/quotes/${i.q.id}/approve`, { method: 'POST' })
         const q = i.q
         remove(i)
-        const lang = buyerLang(q.lead.country ?? '')
-        const msgs: string[] = []
-        try { await downloadPdf(q.id) } catch { msgs.push(t('approvals.downloadFail')) }
-        const cover = quoteCover[lang]
-        const text = cover.body(q.lead.contact_name ?? '')
-        const how = await handOff(q.lead.email, cover.subject, text)
-        if (how === 'failed') setManual(`Subject: ${cover.subject}
+        if (sentByApp(r.delivery_channel) || !r.cover) setToast([t('approvals.sent', { email: q.lead.email })])
+        else {
+          const { subject, body: text } = r.cover
+          const msgs: string[] = []
+          try { await downloadPdf(q.id) } catch { msgs.push(t('approvals.downloadFail')) }
+          const how = await handOff(q.lead.email, subject, text)
+          if (how === 'failed') setManual(`Subject: ${subject}
 
 ${text}`)
-        setToast([t(HOW[how]), t('approvals.attachPdf'), ...msgs])
+          setToast([t(HOW[how]), t('approvals.attachPdf'), ...msgs])
+        }
       }
     } catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')); void load() }
     countsChanged() // a failed call may still have changed the queue
@@ -205,7 +203,6 @@ ${text}`)
               <Card className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-semibold text-lg">{lead.company_name}</h2>
-                  {lead.is_demo && <DemoBadge />}
                   <Badge>{t(i.kind === 'quote' ? 'approvals.kind.quote' : `approvals.kind.${i.m.kind}`, { defaultValue: i.kind })}</Badge>
                 </div>
                 <p className="text-sm text-slate-700">

@@ -11,8 +11,7 @@ from app.models.message import OUTGOING, FollowupOut
 from app.services import agent_steps
 from app.services.llm_service import generate_json
 from app.services.outreach_service import (FALLBACK, OPT_OUT_LINES, email_dead, enforce_outreach_rules,
-                                           floors_of,
-                                           lead_ref, translate)
+                                           floors_of, translate)
 from app.services.storefront_service import COMPANY_KEYS
 
 WAIT_DAYS = (4, 6)  # follow-up 1: 4 days after the last email; follow-up 2: 6 days after follow-up 1 (about day 10)
@@ -103,9 +102,8 @@ async def draft_followup(lead: dict, company: dict, products: list[dict], storef
         return out.body
 
     raw, fell_back = await agent_steps.run_ai_step(
-        None, "draft", company, call, lambda: None,
-        agent_steps.cache_key("followup", ui_language, lead_ref(lead), str(step)), action="followup_draft")
-    body = enforce_outreach_rules(raw, floors_of(products), lang) if raw else None  # also re-checks a demo-cache hit
+        None, "draft", company, call, lambda: None, action="followup_draft")
+    body = enforce_outreach_rules(raw, floors_of(products), lang) if raw else None
     used_fb = fell_back or body is None
     if not body:
         body, lang = fallback_followup(lead, company, storefront_url, lang, step), text_language(lang, FALLBACK)

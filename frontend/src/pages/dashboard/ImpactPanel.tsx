@@ -5,7 +5,6 @@ import { api } from '../../api/client'
 import Card from '../../components/ui/Card'
 
 type Impact = {
-  measured_from: 'signup' | 'demo_reset'
   durations_s: { to_storefront: number | null; to_report: number | null; to_outreach: number | null }
 }
 
@@ -29,7 +28,7 @@ export default function ImpactPanel() {
   return (
     <Card className="space-y-2">
       <h2 className="text-lg font-semibold">{t('impact.title')}</h2>
-      <p className="text-sm text-slate-700">{t(data.measured_from === 'demo_reset' ? 'impact.sinceReset' : 'impact.sinceSignup')}</p>
+      <p className="text-sm text-slate-700">{t('impact.sinceSignup')}</p>
       <dl className="space-y-1">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4">

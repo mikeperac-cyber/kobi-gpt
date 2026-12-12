@@ -120,12 +120,9 @@ async def test_stale_running_marked_error_not_rerun(client, db, producer, secret
     assert web.calls == 0
 
 
-async def test_due_skips_unpaid_and_demo(client, db, producer, secret, web, judge):
-    trial, demo = await producer("Ali"), await producer("Veli")
+async def test_due_skips_unpaid(client, db, producer, secret, web, judge):
+    trial = await producer("Ali")
     await _saved(db, trial)
-    await _paid(db, demo)
-    await db.companies.update_one({"_id": ObjectId(demo["company"]["id"])}, {"$set": {"is_demo_company": True}})
-    await _saved(db, demo)
     assert (await client.post(URL, headers=HDR)).json() == {"ran": None, "remaining": 0}
     assert web.calls == 0
 

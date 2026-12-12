@@ -81,9 +81,7 @@ async def suggest_gtip(product: dict, company: dict, processing: str | None, ui_
             raise LLMInvalidOutput(str(e)) from e
 
     value, _ = await agent_steps.run_ai_step(
-        job_id, "gtip", company, guarded, lambda: _fallback(kb, company.get("sector", ""), processing, ui_language),
-        agent_steps.cache_key("gtip", ui_language, product["_id"], processing or ""),
-        lambda v: [GtipCandidate(**c) for c in v], action="gtip")
+        job_id, "gtip", company, guarded, lambda: _fallback(kb, company.get("sector", ""), processing, ui_language), action="gtip")
     return value
 
 
@@ -174,8 +172,7 @@ async def next_steps(checklist: list[dict], rules_by_id: dict[str, dict], compan
         await agent_steps._set_step(job_id, "next_steps", status="done", source="template", elapsed_ms=0)
         return []
     value, _ = await agent_steps.run_ai_step(job_id, "next_steps", company, call,
-                                             lambda: fallback_next_steps(checklist, ui, rules_by_id),
-                                             agent_steps.cache_key("next_steps", ui, scope, ",".join(sorted(allowed))), action="compliance_report")  # open items: ticks change them
+                                             lambda: fallback_next_steps(checklist, ui, rules_by_id), action="compliance_report")  # open items: ticks change them
     return [s for s in value if s["rule_id"] in allowed]
 
 
@@ -212,9 +209,8 @@ async def build_report(product: dict, company: dict, *, country: str, channel: s
         await agent_steps._set_step(job_id, "rules", status="done", source="template", elapsed_ms=0)
         picked = {}
     else:
-        picked, _ = await agent_steps.run_ai_step(job_id, "rules", company, explain_rules, dict,
-                                                 agent_steps.cache_key("rules", ui, scope))
-    picked = {k: v for k, v in picked.items() if k in rules_by_id}  # a cache hit may predate a KB change
+        picked, _ = await agent_steps.run_ai_step(job_id, "rules", company, explain_rules, dict)
+    picked = {k: v for k, v in picked.items() if k in rules_by_id}  # only rules the KB still has
     checklist = build_checklist(rules, picked, ui)
 
     async def explain_incentives(t):
@@ -232,8 +228,7 @@ async def build_report(product: dict, company: dict, *, country: str, channel: s
 
     if incs:
         chosen, _ = await agent_steps.run_ai_step(job_id, "incentives", company, explain_incentives,
-                                                  lambda: [(i["id"], i[f"summary_{ui}"]) for i in incs],
-                                                  agent_steps.cache_key("incentives", ui, scope))
+                                                  lambda: [(i["id"], i[f"summary_{ui}"]) for i in incs])
     else:
         await agent_steps._set_step(job_id, "incentives", status="done", source="template", elapsed_ms=0)
         chosen = []

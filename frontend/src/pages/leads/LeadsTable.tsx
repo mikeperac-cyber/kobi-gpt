@@ -7,7 +7,6 @@ import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Select from '../../components/ui/Select'
 import { PageSkeleton } from '../../components/ui/Skeleton'
-import DemoBadge from '../../components/DemoBadge'
 import MarketGate from '../../components/MarketGate'
 import { formatDate } from '../../i18n/format'
 import CsvImport from './CsvImport'
@@ -92,7 +91,6 @@ export default function LeadsTable() {
                 <tr key={l.id} className="border-t border-slate-100 align-middle">
                   <td className="px-3 py-1">
                     <Link to={`/leads/${l.id}`} className="font-semibold underline min-h-11 inline-flex items-center">{l.company_name}</Link>
-                    {l.is_demo && <div><DemoBadge /></div>}
                   </td>
                   <td className="px-3 py-1 whitespace-nowrap">{l.country}</td>
                   <td className="px-3 py-1 whitespace-nowrap">{l.source === 'rfq' ? <Badge className="bg-accent! text-white!">{t('leads.hot')}</Badge> : t(`leads.src.${l.source}`)}</td>

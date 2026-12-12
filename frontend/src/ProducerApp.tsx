@@ -5,7 +5,6 @@ import '@fontsource/noto-serif/latin-ext-600.css'
 import './i18n'
 import App from './App'
 import { AuthProvider } from './auth/AuthContext'
-import { DemoGuideProvider } from './components/DemoGuide'
 import ErrorBoundary from './components/ErrorBoundary'
 
 export default function ProducerApp() {
@@ -20,7 +19,7 @@ export default function ProducerApp() {
       <ErrorBoundary>
         <BrowserRouter>
           <AuthProvider>
-            <DemoGuideProvider><App /></DemoGuideProvider>
+            <App />
           </AuthProvider>
         </BrowserRouter>
       </ErrorBoundary>

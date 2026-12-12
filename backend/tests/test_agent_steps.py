@@ -42,17 +42,6 @@ async def test_step_fallback_on_timeout(db, monkeypatch):
     assert fb and v == "fb"
 
 
-async def test_demo_company_uses_demo_timeout(db, monkeypatch):
-    monkeypatch.setenv("DEMO_LLM_TIMEOUT_SECONDS", "7")
-    from app.core.config import get_settings
-    get_settings.cache_clear()
-    seen = []
-    async def call(t): seen.append(t); return 1
-    await run_ai_step(None, "a", {"is_demo_company": True}, call, lambda: 0)
-    await run_ai_step(None, "a", {}, call, lambda: 0)
-    assert seen == [7, 45]
-
-
 async def test_unexpected_error_marks_job_error_and_raises(db):
     jid, get = await _job(db)
     async def call(t): raise KeyError("bug")

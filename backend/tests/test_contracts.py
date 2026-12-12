@@ -136,8 +136,7 @@ async def test_list_by_lead_and_delete(producer):
 def test_delete_account_removes_contracts():
     from app.routers.account import EXPORT
     from app.services.company_data import COMPANY_COLLECTIONS
-    from app.services.demo_service import ACTIVITY
-    assert "contracts" in EXPORT and "contracts" in COMPANY_COLLECTIONS and "contracts" in ACTIVITY
+    assert "contracts" in EXPORT and "contracts" in COMPANY_COLLECTIONS
 
 
 async def test_final_contract_stays_downloadable_after_quote_expires(producer, db):

@@ -110,7 +110,7 @@ async def approvals(company: dict = Depends(current_company)):
     leads = {str(x["_id"]): x async for x in db.leads.find({"company_id": cid})}
     summary = lambda lead: {"company_name": lead.get("company_name"), "email": lead.get("email"),  # noqa: E731
                             "contact_name": lead.get("contact_name"), "country": lead.get("country"),
-                            "is_demo": bool(lead.get("is_demo")), "phone": lead.get("phone") or ""}
+                            "phone": lead.get("phone") or ""}
     replied = {m["lead_id"] async for m in db.messages.find({"company_id": cid, "direction": "inbound"}, {"lead_id": 1})}
     for m in drafts:
         lead = leads.get(m["lead_id"], {})

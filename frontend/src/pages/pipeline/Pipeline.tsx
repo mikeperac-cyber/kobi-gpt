@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client'
 import { useOnRfq } from '../../hooks/useRfqAlerts'
-import DemoBadge from '../../components/DemoBadge'
 import Card from '../../components/ui/Card'
 import type { Lead } from '../leads/types'
 
@@ -73,7 +72,6 @@ export default function Pipeline() {
                   <Link key={l.id} to={`/leads/${l.id}`} className="block bg-white rounded-md border border-slate-200 p-3 min-h-11 space-y-1">
                     <span className="font-semibold block">{l.company_name}</span>
                     <span className="text-sm text-slate-700 block">{l.country} · {t('leads.colScore')}: {l.score}</span>
-                    {l.is_demo && <DemoBadge />}
                   </Link>
                 ))}
               </section>

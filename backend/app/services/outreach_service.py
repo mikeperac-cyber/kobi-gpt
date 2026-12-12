@@ -164,11 +164,6 @@ def floors_of(products: list[dict]) -> list[float]:
     return [p["price_floor"] for p in products if p.get("price_floor")]
 
 
-def lead_ref(lead: dict) -> str:
-    """Demo-cache identity of a lead: its content, not its _id (demo reset recreates the RFQ lead)."""
-    return (lead.get("email") or lead.get("company_name") or str(lead["_id"])).lower()
-
-
 async def translate(text: str, ui_language: str, company: dict, lang: str) -> tuple[str | None, bool]:
     """Returns (translation, fell_back). Never fakes a translation: failure -> (None, True)."""
     if lang == ui_language:
@@ -181,8 +176,7 @@ async def translate(text: str, ui_language: str, company: dict, lang: str) -> tu
                                   company_id=cid, timeout=t)
         return out.text
 
-    tr, fb = await agent_steps.run_ai_step(None, "translate", company, call, lambda: None,
-                                           agent_steps.cache_key("translate", ui_language, lang, text))
+    tr, fb = await agent_steps.run_ai_step(None, "translate", company, call, lambda: None)
     return (None, True) if tr and has_amount(tr) else (tr, fb)
 
 
@@ -212,13 +206,7 @@ async def draft_first_contact(lead: dict, company: dict, products: list[dict], s
             return {**fb(), "_rejected": True}
         return {"subject": out.subject.strip(), "body": body}
 
-    draft, used_fb = await agent_steps.run_ai_step(None, "draft", company, call, fb,
-                                                agent_steps.cache_key("draft", ui_language, lead_ref(lead), kind,
-                                                                      ",".join(tone)), action="outreach_draft")
-    if used_fb and "_rejected" not in draft and draft != fb():  # a cache hit: re-run the output checks
-        body = enforce_outreach_rules(draft["body"], floors, lang)
-        if body is None or has_amount(draft["subject"]) or contains_floor(draft["subject"], floors):
-            draft = {**fb(), "_rejected": True}
+    draft, used_fb = await agent_steps.run_ai_step(None, "draft", company, call, fb, action="outreach_draft")
     used_fb = bool(draft.pop("_rejected", False)) or used_fb
     lang = draft.pop("language", lang)  # the ready-made text says which language it is in
     body_tr, tr_fb = await translate(draft["body"], ui_language, company, lang)
@@ -301,7 +289,9 @@ async def approve_quote(db, quote_id, user: dict, company: dict,
                                    {"$set": {"status": "draft", "approved_at": None}})
         raise
     await after_final_write(db, f"quote-{q['_id']}", provider_id)
-    return {**q, **(await db.quotes.find_one({"_id": q["_id"]}) or upd)}
+    out = {**q, **(await db.quotes.find_one({"_id": q["_id"]}) or upd)}
+    # a hand-off: the producer's mail app sends it, so give the page the same cover text (not stored)
+    return out if provider_id else {**out, "cover": {"subject": subject, "body": body}}
 
 
 LEAD_DONE = ("won", "lost", "do_not_contact")
@@ -487,8 +477,7 @@ async def analyze_reply(lead: dict, company: dict, products: list[dict], text: s
                                    company_id=cid, timeout=t)
 
     out, fell_back = await agent_steps.run_ai_step(
-        None, "analyze", company, call, lambda: None, agent_steps.cache_key("analyze", ui_language, lead_ref(lead), text),
-        ReplyAnalysisOut.model_validate, action="reply_analysis")
+        None, "analyze", company, call, lambda: None, action="reply_analysis")
     heur = detect_red_flags(text, lead)
     if out:
         flags = sorted(set(heur) | (set(out.red_flags) & set(RED_FLAGS)), key=RED_FLAGS.index)

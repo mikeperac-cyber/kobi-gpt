@@ -2,7 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api, ApiError } from '../api/client'
 import i18n from '../i18n'
 
-export type Lang = 'tr' | 'en'
+import type { Lang } from '../i18n/languages'
+
+export type { Lang }
 export interface User {
   id: string
   name: string

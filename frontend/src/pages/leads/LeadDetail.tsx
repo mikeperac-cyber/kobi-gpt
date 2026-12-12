@@ -6,7 +6,6 @@ import { api, ApiError } from '../../api/client'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Modal from '../../components/ui/Modal'
-import DemoBadge from '../../components/DemoBadge'
 import { formatDate, formatMoney, parseLocaleNumber } from '../../i18n/format'
 import Field from '../../components/ui/Field'
 import Input from '../../components/ui/Input'
@@ -104,7 +103,6 @@ export default function LeadDetail() {
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold">{lead.company_name}</h1>
-          {lead.is_demo && <DemoBadge />}
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="font-semibold">{t('leads.colCountry')}</dt><dd>{lead.country}</dd>

@@ -12,7 +12,7 @@ from app.core.config import get_settings
 from app.core.db import close_db, ensure_indexes, get_db
 from app.services import fx_service, lead_search_service, llm_service
 from app.services.storage_service import CONTENT_TYPES, get_storage, upload_key
-from app.routers import account, admin, admin_contracts, admin_kb, ads, auth, billing, business, cash, company, compliance, contracts, dashboard, demo, drafts, finance, health, jobs, internal, leads, logistics, messages, products, public, quotes, saved_searches, storefronts, uploads, verifications, webhooks
+from app.routers import account, admin, admin_contracts, admin_kb, ads, auth, billing, business, cash, company, compliance, contracts, dashboard, drafts, finance, health, jobs, internal, leads, logistics, messages, products, public, quotes, saved_searches, storefronts, uploads, verifications, webhooks
 
 KNOWN_CODES = {"password_too_long", "invalid_city", "invalid_certification", "photo_required", "gdpr_required", "invalid_email", "product_too_long"}
 
@@ -49,10 +49,10 @@ async def lifespan(_app):
     db = get_db()
     await ensure_indexes(db)
     s = get_settings()
-    if s.database_url.startswith("mongomock://"):  # in-memory dev DB starts empty: seed demo logins
+    if s.database_url.startswith("mongomock://"):  # in-memory dev DB starts empty: seed the admin login and KB
         if not s.seed_password:
-            logging.getLogger(__name__).warning("SEED_PASSWORD unset in in-memory mode; demo password is demo12345")
-            s.seed_password = "demo12345"
+            logging.getLogger(__name__).warning("SEED_PASSWORD unset in in-memory mode; admin password is dev12345")
+            s.seed_password = "dev12345"
         from app.seed import seed
 
         await seed(db)
@@ -106,7 +106,6 @@ def create_app() -> FastAPI:
     app.include_router(admin_contracts.router, prefix="/api")
     app.include_router(verifications.router, prefix="/api")
     app.include_router(verifications.admin_router, prefix="/api")
-    app.include_router(demo.router, prefix="/api")
     app.include_router(company.router, prefix="/api")
     app.include_router(products.router, prefix="/api")
     app.include_router(uploads.router, prefix="/api")

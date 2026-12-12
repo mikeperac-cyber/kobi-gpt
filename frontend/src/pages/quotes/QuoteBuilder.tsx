@@ -3,7 +3,6 @@ import { PageSkeleton } from '../../components/ui/Skeleton'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../../api/client'
-import DemoBadge from '../../components/DemoBadge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Field from '../../components/ui/Field'
@@ -90,7 +89,6 @@ export default function QuoteBuilder() {
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold">{t('quotes.title')}</h1>
-          {lead.is_demo && <DemoBadge />}
         </div>
         <p className="text-sm"><span className="font-semibold">{t('quotes.for')}:</span> {lead.company_name} ({lead.country})</p>
         <form onSubmit={submit} noValidate className="grid sm:grid-cols-2 gap-4">

@@ -1,3 +1,5 @@
+import type { Lang as UiLang } from '../i18n/languages'
+
 export type Lang = string // ISO 639-1 code of a buyer language: the market's, or 'en'
 export type Template = 'industrial' | 'natural' | 'textile'
 type S = string | null
@@ -21,7 +23,7 @@ export type SiteConfig = {
   local: LocalizedContent | null // the target market's language; null for English-language markets
   local_lang: string | null
   en: LocalizedContent; review: LocalizedContent
-  review_language: 'tr' | 'en'
+  review_language: UiLang // the producer's reading language
   slug_suggestion: string
   template: Template
   missing: string[]

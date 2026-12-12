@@ -8,7 +8,7 @@ import { formatNumber } from '../../i18n/format'
 const KEYS = ['companies', 'storefronts_published', 'reports', 'messages_handed_off', 'messages_accepted',
   'messages_delivered', 'messages_bounced', 'messages_failed', 'messages_sent_inflated', 'rfqs'] as const
 type Counts = Record<(typeof KEYS)[number], number>
-type Stats = Counts & { excluding_demo: Counts; weekly_search?: { last_call_at: string | null } }
+type Stats = Counts & { weekly_search?: { last_call_at: string | null } }
 const STALE_MS = 8 * 24 * 3600 * 1000 // the Monday timer missed a week
 
 export default function AdminStats() {
@@ -22,11 +22,11 @@ export default function AdminStats() {
       <h1 className="text-2xl font-semibold">{t('adminStats.title')}</h1>
       <Card>
         <table className="w-full text-left">
-          <thead><tr><th scope="col" /><th scope="col">{t('adminStats.all')}</th><th scope="col">{t('adminStats.excludingDemo')}</th></tr></thead>
+          <thead><tr><th scope="col" /><th scope="col">{t('adminStats.all')}</th></tr></thead>
           <tbody>
             {KEYS.map((k) => (
               <tr key={k}><th scope="row" className="font-normal">{t(`adminStats.${k}`)}</th>
-                <td>{formatNumber(s[k])}</td><td>{formatNumber(s.excluding_demo[k])}</td></tr>
+                <td>{formatNumber(s[k])}</td></tr>
             ))}
           </tbody>
         </table>

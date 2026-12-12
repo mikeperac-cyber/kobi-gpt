@@ -69,6 +69,15 @@ async def test_japanese_lead_quote_and_documents_are_english(producer, fake_llm,
         assert name.lower() in doc.headers["content-disposition"].lower()
 
 
+@pytest.mark.parametrize("country,subject", [("AT", "Angebot"), ("FR", "Quotation")])
+async def test_handed_off_quote_returns_its_cover_email_in_the_market_language(producer, fake_llm, country, subject):
+    p = await producer("Ali")  # no email provider in tests: approving hands the quote off to the producer's mail app
+    lid = await make_lead(p, country)
+    q = (await p["client"].post("/api/quotes", json=quote_body(p, lid))).json()
+    r = (await p["client"].post(f"/api/quotes/{q['id']}/approve")).json()
+    assert r["status"] == "handed_off" and r["cover"]["subject"].startswith(subject) and r["cover"]["body"]
+
+
 def test_ad_fallback_and_cta_for_french_are_english():
     facts = ad_facts({"name": "Bozkurt", "city": "Gaziantep"}, {"name_tr": "Fıstık"}, "FR")
     assert facts["buyer_language"] == "fr"

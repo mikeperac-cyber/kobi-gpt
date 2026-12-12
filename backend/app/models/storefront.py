@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.models.auth import UiLanguage
+
 INCOTERMS = ("EXW", "FCA", "FOB", "CIF", "DAP")
 MissingStr = str | None  # None = no fact available; listed in SiteConfig.missing
 
@@ -80,7 +82,7 @@ class SiteConfig(BaseModel):
     local_lang: str | None = None  # ISO 639-1 code of `local`; None exactly when local is None
     en: LocalizedContent
     review: LocalizedContent
-    review_language: Literal["tr", "en"]
+    review_language: UiLanguage  # the producer's reading language
     slug_suggestion: str
     template: Literal["industrial", "natural", "textile"]
     missing: list[str] = Field(default_factory=list)

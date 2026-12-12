@@ -1,6 +1,6 @@
 """Plans and credits. Each AI action has a credit price; a company's balance is its monthly plan allowance
 (expires at month end) plus extra credits (never expire). Credits are taken only after the AI step succeeded,
-so a failed step costs nothing. House companies (the owner's own) and demo companies are never charged.
+so a failed step costs nothing. House companies (the owner's own) are never charged.
 
 No payments here: an admin grants credits (e.g. after a bank transfer) and the app records what each company
 would have paid, to test the prices before card checkout exists.
@@ -47,7 +47,7 @@ async def config() -> dict:
 
 
 def unlimited(company: dict) -> bool:
-    return bool(company.get("is_demo_company")) or (company.get("billing") or {}).get("plan") == "house"
+    return (company.get("billing") or {}).get("plan") == "house"
 
 
 async def _ledger(company_id: str, delta: int, kind: str, *, action: str | None = None, note: str = "",

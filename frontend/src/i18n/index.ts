@@ -2,19 +2,21 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import tr from './tr.json'
 import en from './en.json'
+import { isUiLanguage, type Lang } from './languages'
 
 export const LANG_KEY = 'kobi_lang'
 
-function stored(): 'tr' | 'en' {
+function stored(): Lang {
   try {
-    return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'
+    const v = localStorage.getItem(LANG_KEY)
+    return isUiLanguage(v) ? v : 'tr'
   } catch {
     return 'tr'
   }
 }
 
 i18n.use(initReactI18next).init({
-  resources: { tr: { translation: tr }, en: { translation: en } },
+  resources: { tr: { translation: tr }, en: { translation: en } } satisfies Record<Lang, unknown>,
   lng: stored(),
   fallbackLng: 'tr',
   interpolation: { escapeValue: false },

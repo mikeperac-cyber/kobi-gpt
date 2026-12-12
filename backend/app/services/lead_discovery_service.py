@@ -120,10 +120,9 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
         job_id, "queries", company, qcall,
         lambda: fallback_queries(product, sector, body.country_name, body.buyer_type))
     base["queries"] = queries
-    if no_ai and not company.get("is_demo_company"):
+    if no_ai:
         # the AI is not answering: the sector's sample words are not this product (towels for any textile), and
-        # the sites could not be checked either, so stop before the paid web search. Demo companies keep their
-        # sample words and cached results.
+        # the sites could not be checked either, so stop before the paid web search.
         await skip("search", "read_sites", "qualify")
         return done([], "not_checked")
 
@@ -131,8 +130,7 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
         return await ls.search(queries, company_id=cid)
 
     results, _ = await agent_steps.run_ai_step(
-        job_id, "search", company, scall, lambda: None,
-        agent_steps.cache_key("lead_search", ui, product["_id"], country, body.buyer_type))
+        job_id, "search", company, scall, lambda: None)
     if results is None:
         await skip("read_sites", "qualify")
         return done([], "search_unavailable")
@@ -165,9 +163,7 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
         return QualifyOut(candidates=[c for o in ok for c in o.candidates])
 
     out, _ = await agent_steps.run_ai_step(
-        job_id, "qualify", company, jcall, lambda: {},
-        agent_steps.cache_key("lead_qualify", ui, product["_id"], country, body.buyer_type),
-        QualifyOut.model_validate, action="lead_search")
+        job_id, "qualify", company, jcall, lambda: {}, action="lead_search")
     if not out:  # the sites could not be checked: say so instead of showing unchecked search hits
         return done([], "not_checked")
     candidates = build_candidates(results, {j.url: j for j in out.candidates}, country)

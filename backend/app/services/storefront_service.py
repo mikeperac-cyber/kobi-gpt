@@ -260,19 +260,12 @@ async def generate_site_config(job_id: str, company: dict, products: list[dict],
     async def analysis_call(t):
         return await llm("sf_product_analysis", ProductAnalysis, t)
 
-    disc = (",".join(str(p["_id"]) for p in products), intake.positioning, market)  # not the free-text intake
-
-    def key(step):
-        return agent_steps.cache_key(step, ui_language, *disc)
-
-    analysis, _ = await agent_steps.run_ai_step(job_id, "analysis", company, analysis_call, ProductAnalysis,
-                                                key("analysis"), ProductAnalysis.model_validate)
+    analysis, _ = await agent_steps.run_ai_step(job_id, "analysis", company, analysis_call, ProductAnalysis)
 
     async def adaptation_call(t):
         return await llm("sf_market_adaptation", MarketAdaptation, t, analysis=analysis.model_dump())
 
-    adaptation, _ = await agent_steps.run_ai_step(job_id, "adaptation", company, adaptation_call, MarketAdaptation,
-                                                  key("adaptation"), MarketAdaptation.model_validate)
+    adaptation, _ = await agent_steps.run_ai_step(job_id, "adaptation", company, adaptation_call, MarketAdaptation)
 
     async def content_call(t):
         out = await llm("sf_content", ContentOut, t, analysis=analysis.model_dump(),
@@ -285,9 +278,8 @@ async def generate_site_config(job_id: str, company: dict, products: list[dict],
         f = fallback_site_config(company, pub, intake.positioning, ui_language, intake, local_lang)
         return ContentOut.model_validate({**f.model_dump(include={"local", "en", "review", "slug_suggestion"})})
 
-    out, _ = await agent_steps.run_ai_step(job_id, "content", company, content_call, content_fallback,
-                                         key("content"), ContentOut.model_validate, action="storefront")
-    if contains_floor(out.model_dump(), floors):  # also guards a cache hit
+    out, _ = await agent_steps.run_ai_step(job_id, "content", company, content_call, content_fallback, action="storefront")
+    if contains_floor(out.model_dump(), floors):
         out = content_fallback()
     # the theme step is deterministic: recorded as "template", never as an LLM result
     await agent_steps._set_step(job_id, "theme", status="done", source="template", elapsed_ms=0)
@@ -329,13 +321,13 @@ async def save_generated(db, company: dict, cfg: SiteConfig, market: str) -> dic
 async def regenerate_section(company: dict, products: list[dict], cfg: SiteConfig, section: str, slot: str,
                              instruction: str | None, ui_language: str) -> tuple[object, bool, str]:
     """Rewrites one section of one slot ("local" or "en"). Returns (section as plain JSON, used_fallback, source);
-    the unchanged section comes back on fallback. A demo-cache hit counts as a success (fallback False, source "cache")."""
+    the unchanged section comes back on fallback (source "template")."""
     adapter = TypeAdapter(_SECTION_TYPES[section])
     lang = (cfg.local_lang or "") if slot == "local" else "en"
     current = adapter.dump_python(getattr(getattr(cfg, slot), section), mode="json")
     floors = _floors(products)
 
-    def check(new):  # also runs on a cache hit
+    def check(new):
         if section == "products":  # ids and photos come from the DB, never from the model
             photos = {str(p["_id"]): p.get("photos") or [] for p in products}
             new = [{**b, "photos": list(photos[b["product_id"]])} for b in new if b["product_id"] in photos]
@@ -351,26 +343,8 @@ async def regenerate_section(company: dict, products: list[dict], cfg: SiteConfi
             RegenOut, run_type="storefront", company_id=str(company["_id"]), timeout=t)
         return check(adapter.dump_python(adapter.validate_python(out.content), mode="json"))
 
-    key = agent_steps.cache_key(section, ui_language, ",".join(str(p["_id"]) for p in products), lang,
-                                instruction or "")  # JSON-only value: no restore needed
-    templated = []
-
-    def tpl():
-        templated.append(1)
-        return current
-
-    new, fb = await agent_steps.run_ai_step(None, section, company, call, tpl, key, action="storefront_section")
-    source = "llm"
-    if fb:
-        try:
-            new = check(new)
-        except LLMInvalidOutput:
-            new = current
-            templated.append(1)
-        if not templated:
-            source, fb = "cache", False
-        else:
-            source = "template"
+    new, fb = await agent_steps.run_ai_step(None, section, company, call, lambda: current, action="storefront_section")
+    source = "template" if fb else "llm"
     if section == "hero" and lang in CTA:
         new["cta"] = CTA[lang]
     return new, fb, source

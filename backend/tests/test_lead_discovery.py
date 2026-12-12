@@ -183,15 +183,6 @@ async def test_ai_down_stops_before_the_paid_web_search(db, fake_llm, monkeypatc
     assert (await steps(db, job_id))[0] == "fallback"
 
 
-async def test_demo_company_keeps_sample_queries(db, fake_llm, monkeypatch):
-    job_id, company, product = await setup(db)
-    company["is_demo_company"] = True
-    patch_search(monkeypatch, [])
-    fake_llm.responses = [LLMProviderError("x")] * 3
-    out = await discover(job_id, company, product, BODY, "tr")
-    assert out["queries"][0] == "pistazien importer Germany" and out["reason"] == "no_results"
-
-
 async def test_judge_reads_sites_in_small_batches(db, fake_llm, monkeypatch):
     job_id, company, product = await setup(db)
     results = [R(f"n{i}.de", "Import von Nüssen") for i in range(9)]

@@ -69,7 +69,7 @@ async def test_rfq_creates_lead_and_notification(producer, db, client):
     assert r.status_code == 201
     lead = await db.leads.find_one({})
     assert lead["company_id"] == p["company"]["id"] and lead["source"] == "rfq" and lead["status"] == "new"
-    assert lead["is_hot"] is True and lead["is_demo"] is False and lead["score"] >= 40
+    assert lead["is_hot"] is True and "is_demo" not in lead and lead["score"] >= 40
     assert lead["notes"] == "Bitte Angebot" and lead["products_of_interest"] == ["Pistazien"]
     n = await db.notifications.find_one({})
     assert n["type"] == "rfq" and n["params"] == {"company": "Müller GmbH"} and n["read"] is False
@@ -226,28 +226,6 @@ async def test_share_page_lang_en(producer, db, client):
 async def test_qr_url_matches_origin(producer, db):
     p, c = await _published(producer, db)
     assert (await c.get("/api/storefronts/mine/qr-url")).json() == {"url": "http://localhost:5173/s/bozkurt-test"}
-
-
-async def test_whatsapp_never_uses_seeded_demo_number(producer, db, client, monkeypatch):
-    from app.core.config import get_settings
-    p, c = await _published(producer, db)
-    await c.post("/api/storefronts/mine/publish")
-    url = "/api/public/storefronts/bozkurt-test"
-    assert (await client.get(url)).json()["company"]["whatsapp"] == "+90 342 000 00 00"  # real company: own phone
-    await db.companies.update_one({}, {"$set": {"is_demo_company": True}})
-    assert (await client.get(url)).json()["company"]["whatsapp"] is None
-    monkeypatch.setenv("DEMO_WHATSAPP_PHONE", "+90 555 000 00 00")
-    get_settings.cache_clear()
-    assert (await client.get(url)).json()["company"]["whatsapp"] == "+90 555 000 00 00"
-
-
-async def test_demo_storefront_allows_a_room_of_judges(producer, db, client):
-    p, c = await _published(producer, db)
-    await c.post("/api/storefronts/mine/publish")
-    await db.companies.update_one({}, {"$set": {"is_demo_company": True}})
-    codes = [(await client.post("/api/public/storefronts/bozkurt-test/rfq",
-                                json=rfq(email=f"j{i}@jury.de"))).status_code for i in range(12)]
-    assert codes == [201] * 12  # one venue Wi-Fi = one IP for every judge
 
 
 async def test_rfq_phone_saved_on_lead(producer, db, client):

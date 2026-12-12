@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
-import { COUNTRIES, countryName, str } from './strings'
+import { countriesByName, countryName } from '../data/countries'
+import { str } from './strings'
 import type { Lang } from './types'
 
 export default function RfqForm({ slug, lang, productNames }: { slug: string; lang: Lang; productNames: string[] }) {
@@ -48,7 +49,7 @@ export default function RfqForm({ slug, lang, productNames }: { slug: string; la
         <label className={label} htmlFor="rq-cn">{s.country} *</label>
         <select id="rq-cn" name="country" required defaultValue="" className={input}>
           <option value="" disabled>{s.select}</option>
-          {COUNTRIES.map((c) => <option key={c} value={c}>{countryName(c, lang)}</option>)}
+          {countriesByName(lang).map((c) => <option key={c} value={c}>{countryName(c, lang)}</option>)}
         </select>
       </div>
       {productNames.length > 0 && (

@@ -97,10 +97,10 @@ async def test_do_not_contact_blocks_approval(db, producer, fake_llm):
 async def test_approvals_list_and_dashboard_count(db, producer, fake_llm):
     fake_llm.responses = _llm()
     p = await producer("Ali")
-    await _draft(db, p, is_demo=True)
+    await _draft(db, p)
     r = (await p["client"].get("/api/approvals")).json()
     assert len(r["messages"]) == 1 and r["quotes"] == []
-    assert r["messages"][0]["lead"]["company_name"] == "Nuss GmbH" and r["messages"][0]["lead"]["is_demo"] is True
+    assert r["messages"][0]["lead"]["company_name"] == "Nuss GmbH" and "is_demo" not in r["messages"][0]["lead"]
     assert (await p["client"].get("/api/dashboard")).json()["leads"]["pending_approvals"] == 1
 
 

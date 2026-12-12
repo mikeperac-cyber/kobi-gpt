@@ -76,9 +76,7 @@ def _first(docs, *fields, since=None):
 @router.get("/dashboard/impact")
 async def impact(user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
-    signup = _aware(user.get("created_at"))
-    reset = _aware(company.get("demo_reset_at")) if company.get("is_demo_company") else None
-    start, measured_from = (reset, "demo_reset") if reset else (signup, "signup")
+    start = _aware(user.get("created_at"))  # measured from signup
     pids = [str(p["_id"]) async for p in db.products.find({"company_id": cid})]
     sf = _first(await db.storefronts.find({"company_id": cid}).to_list(50), "first_published_at", "published_at",
                 since=start)
@@ -86,9 +84,9 @@ async def impact(user: dict = Depends(current_user), company: dict = Depends(cur
                  since=start) if pids else None
     out = _first(await db.messages.find({"company_id": cid, "direction": "outbound", "status": {"$in": list(OUTGOING)},
                                          "kind": {"$in": ["cold", "rfq_answer"]}}).to_list(5000), "approved_at",
-                 since=start)  # the demo reset seeds an email dated before it
+                 since=start)
     dur = lambda t: int((t - start).total_seconds()) if t and start else None  # noqa: E731
-    return {"signup_at": to_json(signup), "measured_from": measured_from, "measured_from_at": to_json(start),
+    return {"signup_at": to_json(start),
             "storefront_published_at": to_json(sf), "first_report_at": to_json(rep),
             "first_approved_outreach_at": to_json(out),
             "durations_s": {"to_storefront": dur(sf), "to_report": dur(rep), "to_outreach": dur(out)}}

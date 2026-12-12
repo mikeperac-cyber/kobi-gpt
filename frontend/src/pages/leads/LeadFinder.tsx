@@ -27,7 +27,7 @@ interface FinderResult {
   candidates: Candidate[]; reason: 'search_unavailable' | 'no_results' | 'not_checked' | null
   product_id?: string; country?: string; country_name?: string; buyer_type?: string
 }
-interface Billing { plan: string; demo?: boolean; prices?: Record<string, number> }
+interface Billing { plan: string; prices?: Record<string, number> }
 
 /** market: the company's target market, the default country (MarketGate only renders this once one is set).
  *  initialJobId: open a finished search's results (the weekly search link, /leads?find=<job id>). */
@@ -183,7 +183,7 @@ export default function LeadFinder({ market, onDone, onCancel, initialJobId = nu
               )
             })}
           </ul>
-          {billing && !billing.demo && result.product_id && result.reason !== 'search_unavailable' && (
+          {billing && result.product_id && result.reason !== 'search_unavailable' && (
             <div className="rounded-md bg-slate-50 p-3 space-y-1">
               <label className="flex items-center gap-2 min-h-11 cursor-pointer">
                 <input type="checkbox" className="w-5 h-5" checked={!!weekly} disabled={!PAID.includes(billing.plan)}
@@ -199,7 +199,7 @@ export default function LeadFinder({ market, onDone, onCancel, initialJobId = nu
           {errLine}
           <div className="flex flex-wrap gap-2">
             {candidates.length > 0 && <Button disabled={busy || picked.length === 0} onClick={() => void accept()}>{t('leads.finder.accept')}</Button>}
-            {candidates.length > 0 && billing && !billing.demo && result.product_id && <Button variant="secondary" disabled={busy} onClick={() => void start(result)}>{t('leads.finder.more')}</Button>}
+            {candidates.length > 0 && billing && result.product_id && <Button variant="secondary" disabled={busy} onClick={() => void start(result)}>{t('leads.finder.more')}</Button>}
             {candidates.length > 0 && <Button variant="secondary" onClick={() => setJobId(null)}>{t('leads.finder.again')}</Button>}
             <Button variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
           </div>

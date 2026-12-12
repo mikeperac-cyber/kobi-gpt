@@ -119,7 +119,6 @@
     "confirm_mismatch": "Wrong confirmation word. Type DELETE.",
     "bad_photo": "This photo does not belong to you. Please upload it again.",
     "bad_password": "Wrong password.",
-    "cannot_delete_demo": "Demo and admin accounts cannot be deleted.",
     "network": "Could not reach the server. Check your connection.",
     "boundary_title": "Something went wrong",
     "boundary_body": "The page hit an unexpected error. You can try again.",
@@ -141,7 +140,6 @@
     "gtip_not_confirmed": "Confirm the GTIP code first.",
     "rate_limited": "Too many attempts. Wait a moment and try again.",
     "job_not_ready": "The search hasn't finished yet. Try again in a few seconds.",
-    "not_for_demo": "This is not available for the demo company.",
     "paid_plan_required": "Weekly search is on paid plans. Move to the Start plan to get new buyers every Monday.",
     "saved_search_limit": "Up to 3 weekly searches can be on. Turn one off to add another.",
     "unauthenticated": "Your session expired. Please log in.",
@@ -175,7 +173,8 @@
     "checks_failed": "The document's checks did not pass. Fix the red lines.",
     "contract_final": "A final document cannot be changed. Prepare a new draft.",
     "email_bounced": "Email to this address bounced. Add a new address before writing again.",
-    "not_handed_off": "Only a message handed to your mail app or WhatsApp can be confirmed."
+    "not_handed_off": "Only a message handed to your mail app or WhatsApp can be confirmed.",
+    "cannot_delete_admin": "Admin accounts cannot be deleted."
   },
   "onboarding": {
     "title": "Introduce your company",
@@ -564,7 +563,6 @@
       "rfq": "Quote request",
       "csv_import": "CSV",
       "manual": "Added manually",
-      "demo": "Demo",
       "web_search": "Web search (agent)"
     },
     "empty": "No leads yet. Import a CSV or add a contact manually.",
@@ -945,44 +943,6 @@
   "admin": {
     "title": "Admin"
   },
-  "demo": {
-    "title": "Demo",
-    "badge": "DEMO – fictional company",
-    "page": {
-      "title": "Demo admin",
-      "intro": "Reset a demo company before the presentation, then log in as that company.",
-      "reset": "Reset",
-      "resetting": "Resetting…",
-      "done": "Reset done ({{ms}} ms)",
-      "loginAs": "Log in as this company"
-    },
-    "guide": {
-      "title": "Demo guide",
-      "close": "Close",
-      "collapse": "Collapse",
-      "expand": "Expand",
-      "stopwatch": "Stopwatch",
-      "start": "Start",
-      "pause": "Pause",
-      "reset": "Reset",
-      "prev": "Previous",
-      "next": "Next",
-      "stepOf": "Step {{n}}/{{total}}",
-      "fallbacks": "Steps that used a fallback (latest job)",
-      "source": {
-        "cache": "from cache",
-        "template": "template",
-        "llm": "live"
-      },
-      "steps": {
-        "dashboard": "Show the Bozkurt dashboard; roadmap at 1/4.",
-        "storefront": "Storefront: dictate one sentence, generate, publish; show /s/bozkurt-pistazien in German with the QR code.",
-        "compliance": "Compliance & HS code: 2008.19 suggestion, checklist, incentives, readiness score and PDF.",
-        "rfq": "In a second tab submit an RFQ as the German buyer; hot lead, first-contact text, DAP quote, Approve and Send.",
-        "finish": "Back to the dashboard: roadmap at 4/4, counters updated."
-      }
-    }
-  },
   "account": {
     "title": "My account",
     "exportTitle": "Download my data",
@@ -1187,7 +1147,6 @@
   "impact": {
     "title": "Impact",
     "sinceSignup": "Since signup",
-    "sinceReset": "Since reset",
     "to_storefront": "Time to published storefront",
     "to_report": "Time to first readiness report",
     "to_outreach": "Time to first approved outreach",
@@ -1201,7 +1160,6 @@
   "adminStats": {
     "title": "Platform counts",
     "all": "All",
-    "excludingDemo": "Excluding demo",
     "companies": "Companies",
     "storefronts_published": "Published storefronts",
     "reports": "Readiness reports",

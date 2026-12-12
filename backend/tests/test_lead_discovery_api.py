@@ -172,11 +172,3 @@ async def test_find_more_rejects_foreign_and_running_jobs(producer, db):
     r = await a["client"].post("/api/leads/discover", json={**body, "previous_job_id": other})
     assert r.status_code == 409 and r.json()["detail"]["code"] == "job_not_ready"
 
-
-async def test_find_more_refused_for_demo(producer, db):
-    p = await producer("Ali")
-    await db.companies.update_one({"_id": ObjectId(p["company"]["id"])}, {"$set": {"is_demo_company": True}})
-    jid = await _job(db, p)
-    r = await p["client"].post("/api/leads/discover", json={**BODY, "product_id": p["product"]["id"],
-                                                             "previous_job_id": jid})
-    assert r.status_code == 409 and r.json()["detail"]["code"] == "not_for_demo"

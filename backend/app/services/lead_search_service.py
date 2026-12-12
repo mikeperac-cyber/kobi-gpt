@@ -182,7 +182,7 @@ async def extract(urls: list[str], *, company_id: str) -> dict[str, str]:
     start, error, out = time.perf_counter(), None, {}
     try:
         _require_key()  # inside the try: a missing key is logged in agent_runs like any other failure
-        # concurrent batches, 20 s HTTP cap (Tavily's own timeout 15 s) so extract fits the 25 s demo step budget
+        # concurrent batches, 20 s HTTP cap (Tavily's own timeout 15 s) so extract fits the AI step's time budget
         replies = await asyncio.gather(
             *(_post("/extract", {"urls": urls[i:i + 20], "extract_depth": "basic", "format": "text", "timeout": 15}, 20)
               for i in range(0, len(urls), 20)),

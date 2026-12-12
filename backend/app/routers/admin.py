@@ -15,23 +15,19 @@ async def llm_test():
     return await generate_json("admin_ping", {}, PingOut, run_type="llm_test", company_id=None)
 
 
-async def _counts(db, demo_ids: list[str]) -> dict:
-    """Counts only. demo_ids are company ids to leave out (empty = everything)."""
-    by_co = {"company_id": {"$nin": demo_ids}}
-    demo_pids = [str(p["_id"]) async for p in db.products.find({"company_id": {"$in": demo_ids}})] if demo_ids else []
+async def _counts(db) -> dict:
+    """Counts only."""
     return {
-        "companies": await db.companies.count_documents({"is_demo_company": {"$ne": True}} if demo_ids else {}),
-        "storefronts_published": await db.storefronts.count_documents({**by_co, "status": "published"}),
-        "reports": await db.readiness_reports.count_documents({"product_id": {"$nin": demo_pids}}),
-        **await outbound_counts(db, by_co),
-        "rfqs": await db.leads.count_documents({**by_co, "source": "rfq"}),
+        "companies": await db.companies.count_documents({}),
+        "storefronts_published": await db.storefronts.count_documents({"status": "published"}),
+        "reports": await db.readiness_reports.count_documents({}),
+        **await outbound_counts(db, {}),
+        "rfqs": await db.leads.count_documents({"source": "rfq"}),
     }
 
 
 @router.get("/stats")
 async def stats():
     db = get_db()
-    demo_ids = [str(c["_id"]) async for c in db.companies.find({"is_demo_company": True})]
     weekly = await db.system.find_one({"_id": "weekly_search"}) or {}
-    return {**await _counts(db, []), "excluding_demo": await _counts(db, demo_ids),
-            "weekly_search": {"last_call_at": to_json(weekly.get("last_call_at"))}}
+    return {**await _counts(db), "weekly_search": {"last_call_at": to_json(weekly.get("last_call_at"))}}

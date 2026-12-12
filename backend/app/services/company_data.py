@@ -12,7 +12,8 @@ log = logging.getLogger(__name__)
 COMPANY_COLLECTIONS: tuple[str, ...] = (
     "products", "markets", "storefronts", "classifications", "leads", "messages", "quotes", "tasks", "notifications",
     "verifications", "money_items", "recurring_costs", "credit_ledger", "credit_requests", "ads", "finance_reviews",
-    "contracts", "readiness_reports", "jobs", "agent_runs", "demo_cache", "lead_imports", "cash_imports",
+    "contracts", "readiness_reports", "jobs", "agent_runs", "demo_cache",  # demo_cache: old rows only, nothing writes it now
+    "lead_imports", "cash_imports",
     "saved_searches", "business_pulses",
 )
 # company data keyed by something else; handled below

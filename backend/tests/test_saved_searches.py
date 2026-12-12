@@ -82,13 +82,6 @@ async def test_downgrade_pauses_not_deletes(db, producer):
     assert r.status_code == 402 and r.json()["detail"]["code"] == "paid_plan_required"
 
 
-async def test_demo_refused(db, producer):
-    p = await producer("Ali")
-    await db.companies.update_one({"_id": ObjectId(p["company"]["id"])}, {"$set": {"is_demo_company": True}})
-    r = await _save(p, await _job(db, p))
-    assert r.status_code == 409 and r.json()["detail"]["code"] == "not_for_demo"
-
-
 async def test_job_must_be_done_discovery(db, producer):
     p = await producer("Ali")
     await _plan(db, p, "start")

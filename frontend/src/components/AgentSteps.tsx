@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDemoGuide } from './demoGuideContext'
 
 export type StepView = { key: string; status: 'waiting' | 'running' | 'done' | 'fallback'; elapsed_ms: number | null; source?: string | null }
 
@@ -12,9 +11,6 @@ export default function AgentSteps({ steps, labels, explain, failed = false }: {
   failed?: boolean
 }) {
   const { t } = useTranslation()
-  const guide = useDemoGuide()
-  const { report } = guide
-  useEffect(() => report(steps), [steps, report])
   const [now, setNow] = useState(() => Date.now())
   const [began, setBegan] = useState<Record<string, number>>({})
   const running = steps.some((s) => s.status === 'running') && !failed
@@ -47,9 +43,6 @@ export default function AgentSteps({ steps, labels, explain, failed = false }: {
               <p className="text-xs text-slate-600">
                 {t(`agent.state.${live ? 'running' : state}`)}
                 {(live || state === 'done' || state === 'fallback') && ` · ${secs.toFixed(1)} s`}
-                {guide.open && state === 'fallback' && s.source !== 'llm' && (
-                  <span role="img" aria-label={t(`demo.guide.source.${s.source ?? 'template'}`)} className={`ml-2 inline-block w-2 h-2 rounded-full ${s.source === 'cache' ? 'bg-amber-500' : 'bg-slate-400'}`} />
-                )}
               </p>
             </div>
           </li>

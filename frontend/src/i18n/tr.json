@@ -119,7 +119,6 @@
     "confirm_mismatch": "Onay kelimesi yanlış. Onaylamak için SİL yazın.",
     "bad_photo": "Bu fotoğraf bulunamadı. Lütfen yeniden yükleyin.",
     "bad_password": "Şifre hatalı. Lütfen tekrar deneyin.",
-    "cannot_delete_demo": "Demo ve yönetici hesapları silinemez.",
     "network": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "boundary_title": "Bir sorun oluştu",
     "boundary_body": "Sayfa beklenmedik bir hata verdi. Tekrar deneyebilirsiniz.",
@@ -141,7 +140,6 @@
     "gtip_not_confirmed": "Önce GTİP kodunu onaylayın.",
     "rate_limited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.",
     "job_not_ready": "Arama henüz bitmedi. Birkaç saniye sonra tekrar deneyin.",
-    "not_for_demo": "Bu, demo şirketinde kullanılamaz.",
     "paid_plan_required": "Haftalık arama ücretli planlarda. Start planına geçerek her pazartesi yeni alıcılar bulabilirsiniz.",
     "saved_search_limit": "En fazla 3 haftalık arama açık olabilir. Yenisini açmak için birini kapatın.",
     "unauthenticated": "Oturum süreniz doldu. Lütfen giriş yapın.",
@@ -175,7 +173,8 @@
     "checks_failed": "Belgedeki kontroller geçmedi. Kırmızı satırları düzeltin.",
     "contract_final": "Son hâli verilmiş belge değiştirilemez. Yeni bir taslak hazırlayın.",
     "email_bounced": "Bu adrese giden e-posta geri döndü. Yeniden yazmadan önce yeni bir adres ekleyin.",
-    "not_handed_off": "Yalnızca e-posta uygulamanıza ya da WhatsApp'a aktarılan bir mesaj onaylanabilir."
+    "not_handed_off": "Yalnızca e-posta uygulamanıza ya da WhatsApp'a aktarılan bir mesaj onaylanabilir.",
+    "cannot_delete_admin": "Yönetici hesapları silinemez."
   },
   "onboarding": {
     "title": "Firmanızı tanıtın",
@@ -564,7 +563,6 @@
       "rfq": "Teklif talebi",
       "csv_import": "CSV",
       "manual": "Elle eklendi",
-      "demo": "Demo",
       "web_search": "Web araması (yapay zekâ)"
     },
     "empty": "Henüz alıcı adayı yok. Bir CSV dosyası içe aktarın veya elle ekleyin.",
@@ -945,44 +943,6 @@
   "admin": {
     "title": "Yönetim"
   },
-  "demo": {
-    "title": "Demo",
-    "badge": "DEMO – kurgusal firma",
-    "page": {
-      "title": "Demo yönetimi",
-      "intro": "Sunumdan önce demo firmasını sıfırlayın, sonra o firmayla giriş yapın.",
-      "reset": "Sıfırla",
-      "resetting": "Sıfırlanıyor…",
-      "done": "Sıfırlandı ({{ms}} ms)",
-      "loginAs": "Bu firmayla giriş yap"
-    },
-    "guide": {
-      "title": "Demo rehberi",
-      "close": "Kapat",
-      "collapse": "Küçült",
-      "expand": "Aç",
-      "stopwatch": "Kronometre",
-      "start": "Başlat",
-      "pause": "Duraklat",
-      "reset": "Sıfırla",
-      "prev": "Önceki",
-      "next": "Sonraki",
-      "stepOf": "Adım {{n}}/{{total}}",
-      "fallbacks": "Hazır şablonla tamamlanan adımlar (son iş)",
-      "source": {
-        "cache": "önbellekten",
-        "template": "şablon",
-        "llm": "canlı"
-      },
-      "steps": {
-        "dashboard": "Bozkurt panosunu gösterin. Yol haritası 1/4.",
-        "storefront": "Vitrin: Mikrofonla bir cümle söyleyin, vitrini oluşturup yayınlayın. /s/bozkurt-pistazien sayfasını Almanca ve QR koduyla gösterin.",
-        "compliance": "Uyum ve GTİP: 2008.19 önerisi, kontrol listesi, devlet destekleri, hazırlık puanı ve PDF.",
-        "rfq": "İkinci sekmede Alman alıcı olarak teklif talebi gönderin. Sıcak alıcı adayını, tanıtım metnini, DAP teklifini ve Onayla ve Gönder adımını gösterin.",
-        "finish": "Panoya dönün: yol haritası 4/4, sayaçlar güncel."
-      }
-    }
-  },
   "account": {
     "title": "Hesabım",
     "exportTitle": "Verilerimi indir",
@@ -1187,7 +1147,6 @@
   "impact": {
     "title": "Geçen süre",
     "sinceSignup": "Kayıttan bu yana",
-    "sinceReset": "Sıfırlamadan bu yana",
     "to_storefront": "Yayınlanan vitrine kadar",
     "to_report": "İlk uyum raporuna kadar",
     "to_outreach": "İlk onaylanan alıcı mesajına kadar",
@@ -1201,7 +1160,6 @@
   "adminStats": {
     "title": "Platform sayıları",
     "all": "Tümü",
-    "excludingDemo": "Demo hariç",
     "companies": "Firmalar",
     "storefronts_published": "Yayınlanan vitrinler",
     "reports": "Uyum raporları",

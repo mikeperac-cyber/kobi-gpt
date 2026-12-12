@@ -72,7 +72,7 @@ async def aclose() -> None:
 
 
 async def _post(url: str, headers: dict, body: dict, timeout: float) -> dict:
-    # Read timeouts are not retried: agent_steps owns the demo time budget and falls back on LLMTimeout.
+    # Read timeouts are not retried: agent_steps owns the step time budget and falls back on LLMTimeout.
     for attempt in range(len(_BACKOFF) + 1):
         last = attempt == len(_BACKOFF)
         try:

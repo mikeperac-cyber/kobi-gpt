@@ -24,7 +24,7 @@ def _err(status: int, code: str) -> HTTPException:
 
 
 def is_paid(company: dict) -> bool:
-    return not company.get("is_demo_company") and (company.get("billing") or {}).get("plan") in PAID_PLANS
+    return (company.get("billing") or {}).get("plan") in PAID_PLANS
 
 
 def iso_week(now: datetime) -> str:
@@ -32,8 +32,6 @@ def iso_week(now: datetime) -> str:
 
 
 async def _check_can_activate(db, company: dict) -> None:
-    if company.get("is_demo_company"):
-        raise _err(409, "not_for_demo")
     if not is_paid(company):
         raise _err(402, "paid_plan_required")
     if await db.saved_searches.count_documents({"company_id": str(company["_id"]), "active": True}) >= MAX_ACTIVE:

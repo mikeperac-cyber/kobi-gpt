@@ -11,7 +11,7 @@ from app.core.serialize import to_json
 from app.services.company_data import wipe_company, wipe_user
 
 router = APIRouter(prefix="/account")
-# Exported = the user's own data. Internal collections (jobs, agent_runs, demo_cache, lead_imports) are not.
+# Exported = the user's own data. Internal collections (jobs, agent_runs, lead_imports) are not.
 EXPORT = ("products", "markets", "storefronts", "classifications", "leads", "messages", "quotes", "tasks",
           "notifications", "verifications", "money_items", "recurring_costs", "credit_ledger", "credit_requests", "ads", "finance_reviews", "contracts")
 WORDS = {"tr": "SİL", "en": "DELETE"}
@@ -58,8 +58,8 @@ async def delete_account(body: DeleteIn, response: Response, user: dict = Depend
     if not verify_password(body.password, user["password_hash"]):
         raise _err(401, "bad_password")
     company = await _company(user)
-    if user.get("is_admin") or (company and company.get("is_demo_company")):
-        raise _err(409, "cannot_delete_demo")
+    if user.get("is_admin"):
+        raise _err(409, "cannot_delete_admin")
     if company:
         await wipe_company(db, company)
     await wipe_user(db, user)

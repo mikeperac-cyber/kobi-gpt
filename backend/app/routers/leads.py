@@ -42,7 +42,7 @@ def _note(s: str) -> str:
 
 async def _make(db, company: dict, source: str, fields: dict, note: str, now) -> dict:
     lead = {**fields, "company_id": str(company["_id"]), "source": source, "source_note": note, "status": "new",
-            "is_demo": False, "is_hot": False, "created_at": now}
+            "is_hot": False, "created_at": now}
     s = await score_for_company(db, company, lead)
     lead["score"], lead["score_breakdown"] = s["total"], s["breakdown"]
     lead["_id"] = (await db.leads.insert_one(lead)).inserted_id
@@ -148,8 +148,6 @@ async def start_discover(body: DiscoverIn, user: dict = Depends(current_user),
     await require_market(db, cid)  # before credits are checked: an unset market costs nothing
     more = {}
     if body.previous_job_id:
-        if company.get("is_demo_company"):  # demo searches come from the demo cache and would repeat
-            raise _err(409, "not_for_demo")
         prev = await owned("jobs", body.previous_job_id, cid)
         if prev.get("kind") != "lead_discovery" or prev.get("status") != "done":
             raise _err(409, "job_not_ready")

@@ -2,6 +2,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+UI_LANGUAGES = ("tr", "en")  # the app's own languages (menus, buttons); frontend: src/i18n/languages.ts
+UiLanguage = Literal[UI_LANGUAGES]  # never the buyer's language: that comes from the target market
+
 
 class RegisterIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -43,4 +46,4 @@ class LoginIn(BaseModel):
 
 
 class LanguageIn(BaseModel):
-    ui_language: Literal["tr", "en"]
+    ui_language: UiLanguage

@@ -79,8 +79,7 @@ async def draft_profile(user: dict = Depends(current_user), company: dict = Depe
                                        run_type="profile_draft", company_id=cid, timeout=t)
 
         draft, fell_back = await agent_steps.run_ai_step(
-            job_id, "profile", company, call, lambda: fallback_profile(company, products, country, ui),
-            cache_key=agent_steps.cache_key("profile", ui, cid), restore=lambda d: ProfileDraftOut.model_validate(d), action="profile_draft")
+            job_id, "profile", company, call, lambda: fallback_profile(company, products, country, ui), action="profile_draft")
         await agent_steps.finish_job(job_id, {"draft": ProfileDraftOut.model_validate(draft).model_dump(),
                                               "source": "template" if fell_back else "llm"})
 

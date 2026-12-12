@@ -12,12 +12,6 @@ export type PublicLegal = {
   website: string | null; representative: string | null; register: string | null
 }
 
-export const COUNTRIES = ['DE', 'AT', 'CH', 'NL', 'FR', 'IT', 'ES', 'PL', 'BE', 'GB', 'US', 'TR']
-
-export function countryName(code: string, lang: Lang): string {
-  try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code } catch { return code }
-}
-
 type S = {
   products: string; about: string; whyUs: string; exportInfo: string; incoterms: string; leadTime: string
   samples: string; founded: string; team: string; certs: string; imprint: string; privacy: string

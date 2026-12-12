@@ -13,6 +13,7 @@ from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, owned
 from app.core.serialize import to_json
 from app.models.contract import TermsOut
+from app.models.message import OUTGOING
 from app.services import agent_steps, billing_service
 from app.services.contract_service import check, clean_terms, fields_from_records, load_templates, passed, review_status, template
 from app.services.llm_service import LLMError, generate_json
@@ -106,7 +107,7 @@ async def create_contract(body: ContractIn, company: dict = Depends(current_comp
         quote = await owned("quotes", body.quote_id, cid)
         if quote.get("lead_id") != body.lead_id:
             raise _err(404, "not_found")
-        if quote.get("status") != "sent":
+        if quote.get("status") not in OUTGOING:
             raise _err(409, "quote_not_approved")
         product = await _find("products", quote.get("product_id"), cid)
     notes = body.notes.strip()

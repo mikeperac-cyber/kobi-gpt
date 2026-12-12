@@ -5,6 +5,7 @@ from app.core.security import require_admin
 from app.core.serialize import to_json
 from app.models.admin import PingOut
 from app.services.llm_service import generate_json
+from app.services.outreach_service import outbound_counts
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
@@ -22,7 +23,7 @@ async def _counts(db, demo_ids: list[str]) -> dict:
         "companies": await db.companies.count_documents({"is_demo_company": {"$ne": True}} if demo_ids else {}),
         "storefronts_published": await db.storefronts.count_documents({**by_co, "status": "published"}),
         "reports": await db.readiness_reports.count_documents({"product_id": {"$nin": demo_pids}}),
-        "approved_messages": await db.messages.count_documents({**by_co, "direction": "outbound", "status": "sent"}),
+        **await outbound_counts(db, by_co),
         "rfqs": await db.leads.count_documents({**by_co, "source": "rfq"}),
     }
 

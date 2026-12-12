@@ -3,6 +3,8 @@
 Only outreach_service calls this, and only after the producer approved the message or quote.
 """
 import base64
+import hashlib
+import hmac
 import re
 
 import httpx
@@ -27,6 +29,8 @@ class ResendProvider:
         payload = {"from": f'"{sender_name}" <{s.email_from}>', "to": [to], "subject": subject, "text": body}
         if reply_to:
             payload["reply_to"] = [reply_to]  # buyer replies land in the producer's own inbox
+        if re.fullmatch(r"[A-Za-z0-9_-]{1,256}", key):  # Resend's allowed tag characters
+            payload["tags"] = [{"name": "kobi_ref", "value": key}]  # comes back in webhooks: which row this was
         if attachments:
             payload["attachments"] = [{"filename": f, "content": base64.b64encode(b).decode()} for f, b in attachments]
         async with httpx.AsyncClient(timeout=20) as client:
@@ -42,3 +46,17 @@ def configured_provider() -> ResendProvider | None:
     if s.email_provider == "resend" and s.resend_api_key and s.email_from:
         return ResendProvider()
     return None
+
+
+def verify_webhook(secret: str, msg_id: str, timestamp: str, signatures: str, body: bytes,
+                   now: float, tolerance_s: int = 300) -> bool:
+    """Resend signs webhooks the Svix way: base64 HMAC-SHA256 of "<id>.<timestamp>.<body>" with the decoded
+    whsec_ secret; the header holds space-separated "v1,<sig>" entries. Old timestamps are refused (replays)."""
+    try:
+        if abs(now - int(timestamp)) > tolerance_s:
+            return False
+        key = base64.b64decode(secret.removeprefix("whsec_"))
+    except (ValueError, TypeError):
+        return False
+    want = base64.b64encode(hmac.new(key, f"{msg_id}.{timestamp}.".encode() + body, hashlib.sha256).digest()).decode()
+    return any(hmac.compare_digest(want, s.partition(",")[2]) for s in signatures.split() if s.startswith("v1,"))

@@ -40,8 +40,8 @@ async def test_whatsapp_approve_for_rfq_lead(db, producer, no_email):
     mid = await _draft(db, p, lid, "rfq_answer")
     r = await p["client"].post(f"/api/messages/{mid}/approve", json={"channel": "whatsapp"})
     assert r.status_code == 200, r.text
-    assert r.json()["status"] == "sent" and r.json()["delivery_channel"] == "whatsapp"
-    assert (await db.leads.find_one({"company_name": "Nuss GmbH"}))["status"] == "sent"
+    assert r.json()["status"] == "handed_off" and r.json()["delivery_channel"] == "whatsapp"
+    assert (await db.leads.find_one({"company_name": "Nuss GmbH"}))["status"] != "sent"  # hand-off: producer confirms
 
 
 async def test_whatsapp_allowed_after_inbound_reply(db, producer, no_email):

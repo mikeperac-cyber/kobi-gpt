@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 from bson import ObjectId
 from fastapi import APIRouter, Depends
 
@@ -32,6 +34,8 @@ async def draft(lead_id: str, body: DraftIn, company: dict = Depends(current_com
     lead = await owned("leads", lead_id, cid)
     if lead["status"] == "do_not_contact":
         raise svc.err(409, "do_not_contact")
+    if svc.email_dead(lead) and not await svc.whatsapp_allowed(get_db(), lead):
+        raise svc.err(409, "email_bounced")
     url = await published_url(cid)
     msg = await svc.draft_first_contact(lead, company, await _products(cid), url, body.tone,
                                         user.get("ui_language", "tr"))
@@ -107,8 +111,37 @@ async def approvals(company: dict = Depends(current_company)):
         lead = leads.get(m["lead_id"], {})
         m["lead"] = {**summary(lead), "whatsapp_ok": bool(lead.get("phone")) and (
             lead.get("source") == "rfq" or m["lead_id"] in replied)}
+    # a hard-bounced address leaves the queue: only a WhatsApp route can still carry a message, never a quote
+    drafts = [m for m in drafts if m["lead"]["whatsapp_ok"] or not svc.email_dead(leads.get(m["lead_id"], {}))]
     quotes = await db.quotes.find({"company_id": cid, "status": "draft"}).to_list(500)
+    quotes = [q for q in quotes if not svc.email_dead(leads.get(q["lead_id"], {}))]
     quotes.sort(key=lambda q: q["created_at"].timestamp(), reverse=True)
     for q in quotes:
         q["lead"] = summary(leads.get(q["lead_id"], {}))
-    return {"messages": to_json(drafts), "quotes": to_json(quotes), "direct_send": svc.get_email_provider() is not None}
+    return {"messages": to_json(drafts), "quotes": to_json(quotes), "direct_send": svc.get_email_provider() is not None,
+            "watch": await _watch(db, cid, leads), "hand_offs": await _hand_offs(db, cid)}
+
+
+async def _watch(db, cid: str, leads: dict) -> list[dict]:
+    """Emails the service took over 24 hours ago with no delivery report since."""
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    out = []
+    for kind, coll in (("message", db.messages), ("quote", db.quotes)):
+        async for d in coll.find({"company_id": cid, "status": "accepted", "approved_at": {"$lt": cutoff}}):
+            out.append({"kind": kind, "id": str(d["_id"]), "lead_id": d.get("lead_id"), "approved_at": d["approved_at"],
+                        "company_name": leads.get(d.get("lead_id"), {}).get("company_name")})
+    return to_json(sorted(out, key=lambda w: w["approved_at"]))
+
+
+async def _hand_offs(db, cid: str) -> dict:
+    """How many hand-offs to the mail app or WhatsApp the producer confirmed with "Gönderdim"."""
+    docs = [d for coll in (db.messages, db.quotes)
+            async for d in coll.find({"company_id": cid, "status": "handed_off"}, {"producer_confirmed_at": 1})]
+    return {"total": len(docs), "confirmed": sum(bool(d.get("producer_confirmed_at")) for d in docs)}
+
+
+@router.post("/messages/{message_id}/confirm-sent")
+async def confirm_sent(message_id: str, company: dict = Depends(current_company)):
+    """The producer says the hand-off to their mail app or WhatsApp really went out."""
+    msg = await owned("messages", message_id, str(company["_id"]))
+    return to_json(await svc.confirm_sent(get_db(), "message", msg))

@@ -203,7 +203,7 @@ async def test_approving_a_followup_sends_it_and_keeps_lead_status(db, producer,
     lid, mid = await _followup_draft(db, p, fake_llm)
     r = await p["client"].post(f"/api/messages/{mid}/approve")
     assert r.status_code == 200, r.text
-    assert (r.json()["status"], r.json()["delivery_channel"]) == ("sent", "mailto")
+    assert (r.json()["status"], r.json()["delivery_channel"]) == ("handed_off", "mailto")
     lead = (await p["client"].get(f"/api/leads/{lid}")).json()
     assert lead["status"] == "sent" and lead["followup_due"] is None
 

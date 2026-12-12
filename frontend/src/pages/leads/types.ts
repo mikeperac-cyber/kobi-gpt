@@ -6,6 +6,7 @@ export interface Lead {
   country: string
   contact_name?: string
   email?: string
+  email_bounced?: string
   phone?: string
   website?: string | null
   notes?: string
@@ -58,8 +59,12 @@ export interface Message {
   fallback?: boolean
   status: string
   delivery_channel?: string | null
+  producer_confirmed_at?: string | null
   created_at: string
   analysis?: Analysis
 }
+
+/** Approved and handed on: to the mail app or WhatsApp, or to the email service. 'sent' = older records. */
+export const OUTGOING = ['handed_off', 'accepted', 'delivered', 'bounced', 'sent']
 
 export const STATUSES = ['new', 'draft_ready', 'sent', 'replied', 'quoted', 'won', 'lost', 'do_not_contact'] as const

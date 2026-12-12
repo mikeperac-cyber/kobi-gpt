@@ -8,9 +8,11 @@ import DemoBadge from '../../components/DemoBadge'
 import Card from '../../components/ui/Card'
 import type { Lead } from '../leads/types'
 
-type Stats = { leads: number; messages_sent: number; replies: number; quotes_sent: number; won: number }
+const COUNTERS = ['leads', 'replies', 'won'] as const
+const STAGES = ['handed_off', 'accepted', 'delivered', 'bounced', 'failed', 'sent_inflated'] as const
+const KINDS = ['messages', 'quotes'] as const
+type Stats = Record<(typeof COUNTERS)[number] | `${(typeof KINDS)[number]}_${(typeof STAGES)[number]}`, number>
 const COLS = ['new', 'draft_ready', 'sent', 'replied', 'quoted', 'won', 'lost', 'do_not_contact'] as const
-const COUNTERS = ['leads', 'messages_sent', 'replies', 'quotes_sent', 'won'] as const
 
 export default function Pipeline() {
   const { t } = useTranslation()
@@ -33,7 +35,7 @@ export default function Pipeline() {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">{t('pipeline.title')}</h1>
-      <dl className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <dl className="grid grid-cols-3 gap-2">
         {COUNTERS.map((k) => (
           <Card key={k} className="p-3!">
             <dt className="text-sm text-slate-700">{t(`pipeline.stats.${k}`)}</dt>
@@ -41,7 +43,23 @@ export default function Pipeline() {
           </Card>
         ))}
       </dl>
+      <div className="grid sm:grid-cols-2 gap-2">
+        {KINDS.map((kind) => (
+          <Card key={kind} className="p-3! space-y-1">
+            <h2 className="text-sm font-semibold">{t(`pipeline.stats.${kind}`)}</h2>
+            <dl className="grid grid-cols-[1fr_auto] gap-x-3 text-sm">
+              {STAGES.filter((s) => s !== 'sent_inflated' || stats[`${kind}_${s}`] > 0).map((s) => (
+                <div key={s} className="contents">
+                  <dt className="text-slate-700">{t(`pipeline.stage.${s}`)}</dt>
+                  <dd className="font-bold text-right" data-testid={`stat-${kind}_${s}`}>{stats[`${kind}_${s}`]}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        ))}
+      </div>
       <p className="text-sm text-slate-600">{t('pipeline.statsNote')}</p>
+      {(stats.messages_sent_inflated > 0 || stats.quotes_sent_inflated > 0) && <p className="text-sm text-slate-600">{t('pipeline.inflatedNote')}</p>}
       {leads.length === 0 && <Link to="/leads" className="min-h-11 inline-flex items-center px-4 rounded-lg font-semibold bg-accent text-white hover:bg-accent-hover">{t('dashboard.leads.find')}</Link>}
       <div className="overflow-x-auto pb-2">
         <div className="flex gap-3 min-w-max">

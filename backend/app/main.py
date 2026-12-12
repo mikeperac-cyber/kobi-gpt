@@ -12,7 +12,7 @@ from app.core.config import get_settings
 from app.core.db import close_db, ensure_indexes, get_db
 from app.services import fx_service, lead_search_service, llm_service
 from app.services.storage_service import CONTENT_TYPES, get_storage, upload_key
-from app.routers import account, admin, admin_contracts, admin_kb, ads, auth, billing, business, cash, company, compliance, contracts, dashboard, demo, drafts, finance, health, jobs, internal, leads, logistics, messages, products, public, quotes, saved_searches, storefronts, uploads, verifications
+from app.routers import account, admin, admin_contracts, admin_kb, ads, auth, billing, business, cash, company, compliance, contracts, dashboard, demo, drafts, finance, health, jobs, internal, leads, logistics, messages, products, public, quotes, saved_searches, storefronts, uploads, verifications, webhooks
 
 KNOWN_CODES = {"password_too_long", "invalid_city", "invalid_certification", "photo_required", "gdpr_required", "invalid_email", "product_too_long"}
 
@@ -124,6 +124,7 @@ def create_app() -> FastAPI:
     app.include_router(logistics.router, prefix="/api")
     app.include_router(business.router, prefix="/api")
     app.include_router(cash.router, prefix="/api")
+    app.include_router(webhooks.router, prefix="/api")
     app.add_exception_handler(RequestValidationError, validation_handler)
     app.add_api_route("/uploads/{path:path}", public_upload, methods=["GET"], include_in_schema=False)
     return app

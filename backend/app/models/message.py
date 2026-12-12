@@ -2,6 +2,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+# How far an approved message or quote got. handed_off = the producer's mail app or WhatsApp got the text (the app
+# cannot see if they pressed send); accepted = the email service took it; delivered / bounced = the service said so.
+# 'sent' = written before 2026-12-12, when a mail-app hand-off was also 'sent': counts of it are inflated.
+OUTGOING = ("handed_off", "accepted", "delivered", "bounced", "sent")
+
 
 class DraftIn(BaseModel):
     tone: list[str] = Field(default_factory=list, max_length=3)

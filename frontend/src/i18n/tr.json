@@ -163,7 +163,9 @@
     "request_open": "Zaten bekleyen bir isteğiniz var. Size e-postayla döneceğiz.",
     "review_running": "Bir inceleme zaten sürüyor. Bitmesini bekleyin.",
     "checks_failed": "Belgedeki kontroller geçmedi. Kırmızı satırları düzeltin.",
-    "contract_final": "Son hâli verilmiş belge değiştirilemez. Yeni bir taslak hazırlayın."
+    "contract_final": "Son hâli verilmiş belge değiştirilemez. Yeni bir taslak hazırlayın.",
+    "email_bounced": "Bu adrese giden e-posta geri döndü. Yeniden yazmadan önce yeni bir adres ekleyin.",
+    "not_handed_off": "Yalnızca e-posta uygulamanıza ya da WhatsApp'a aktarılan bir mesaj onaylanabilir."
   },
   "onboarding": {
     "title": "Firmanızı tanıtın",
@@ -264,7 +266,8 @@
       "title": "Bildirimler",
       "empty": "Henüz bildirim yok.",
       "rfq": "Yeni teklif talebi: {{company}}",
-      "unknown": "Yeni bildirim"
+      "unknown": "Yeni bildirim",
+      "email_failed": "{{company}} için e-posta gönderilemedi. Yeniden denemek için alıcıyı açın."
     },
     "placeholder": {
       "empty": "Bu bölüm yakında eklenecek.",
@@ -659,16 +662,24 @@
       "msgStatus": {
         "draft": "Taslak",
         "approved": "Onaylandı",
-        "sent": "E-posta uygulamanıza aktarıldı",
+        "sent": "Gönderildi (eski kayıt: yalnızca e-posta uygulamanıza aktarılmış olabilir)",
         "rejected": "Reddedildi",
-        "received": "Alındı"
+        "received": "Alındı",
+        "handed_off": "E-posta uygulamanıza ya da WhatsApp'a aktarılan",
+        "accepted": "E-posta servisinin kabul ettiği",
+        "delivered": "Alıcının e-posta sunucusuna ulaşan",
+        "bounced": "Geri döndü: alıcının e-posta sunucusu kabul etmedi",
+        "failed": "Gönderilemedi: e-posta servisi gönderemedi"
       },
       "prepareQuote": "Teklif hazırla",
       "sample": "Numune gönderimi",
       "whereFound": "Bu bilgiyi nereden bulduk?",
       "phone": "Telefon / WhatsApp",
       "editPhone": "Değiştir",
-      "addPhone": "Ekle"
+      "addPhone": "Ekle",
+      "emailBounced": "Bu adrese giden e-posta geri döndü. Yeni bir adres bulun ya da telefonla ulaşın.",
+      "confirmSent": "Gönderdim",
+      "youConfirmed": "Gönderdiğinizi onayladınız."
     },
     "draft": {
       "title": "Tanıtım e-postası taslağı",
@@ -842,7 +853,12 @@
     "whatsappHint": "WhatsApp, size yazmış alıcılar için. İlk temas e-postayla.",
     "whatsappOpened": "WhatsApp açıldı. Mesajı orada gönderin.",
     "whatsappBlocked": "Tarayıcı WhatsApp'ı açmadı. Mesaj onaylandı; göndermek için dokunun:",
-    "whatsappOpen": "WhatsApp'ı aç"
+    "whatsappOpen": "WhatsApp'ı aç",
+    "confirmRate": "Aktarılan {{total}} mesajın {{confirmed}} tanesini \"Gönderdim\" ile onayladınız (%{{pct}}).",
+    "watchTitle": "24 saattir teslim bilgisi yok",
+    "watchHint": "E-posta servisi bu e-postaları bir günden önce aldı ama ulaşıp ulaşmadığını bildirmedi.",
+    "watchMessage": "mesaj",
+    "watchQuote": "teklif"
   },
   "quotes": {
     "title": "Teklif hazırla",
@@ -898,10 +914,10 @@
     "title": "Satış süreci",
     "stats": {
       "leads": "Alıcı adayı",
-      "messages_sent": "Aktarılan mesaj",
       "replies": "Gelen yanıt",
-      "quotes_sent": "Gönderilen teklif",
-      "won": "Gerçekleşen satış"
+      "won": "Gerçekleşen satış",
+      "messages": "Mesajlar",
+      "quotes": "Teklifler"
     },
     "statsNote": "Sayılar kayıtlarınızdan hesaplanır.",
     "col": {
@@ -915,7 +931,16 @@
       "do_not_contact": "İletişime kapalı"
     },
     "empty": "Kayıt yok",
-    "loadError": "Süreç yüklenemedi."
+    "loadError": "Süreç yüklenemedi.",
+    "inflatedNote": "12 Aralık 2026'dan önce onaylanan her mesaj gönderildi sayılıyordu, yalnızca e-posta uygulamanıza aktarılsa bile. Bu eski sayı gerçeğinden yüksek.",
+    "stage": {
+      "handed_off": "E-posta uygulamanıza ya da WhatsApp'a aktarılan",
+      "accepted": "E-posta servisinin kabul ettiği",
+      "delivered": "Alıcının e-posta sunucusuna ulaşan",
+      "bounced": "Geri dönen (adres kabul etmedi)",
+      "failed": "Gönderilemeyen (e-posta servisi gönderemedi)",
+      "sent_inflated": "Eski sayım (fazla gösteriyor)"
+    }
   },
   "admin": {
     "title": "Yönetim"
@@ -1180,11 +1205,17 @@
     "companies": "Firmalar",
     "storefronts_published": "Yayınlanan vitrinler",
     "reports": "Uyum raporları",
-    "approved_messages": "Onaylanan mesajlar",
+    "messages_handed_off": "E-posta uygulamanıza ya da WhatsApp'a aktarılan",
+    "messages_accepted": "E-posta servisinin kabul ettiği",
+    "messages_delivered": "Alıcının e-posta sunucusuna ulaşan",
+    "messages_bounced": "Geri dönen (adres kabul etmedi)",
+    "messages_failed": "Gönderilemeyen (e-posta servisi gönderemedi)",
+    "messages_sent_inflated": "Eski sayım (fazla gösteriyor)",
     "rfqs": "Teklif talepleri",
     "note": "Yalnızca gerçek sayılar gösterilir. Firma adı veya kimliği yer almaz.",
     "weeklyLast": "Haftalık arama son çalışma: {{date}}",
-    "weeklyNever": "Haftalık arama henüz hiç çalışmadı"
+    "weeklyNever": "Haftalık arama henüz hiç çalışmadı",
+    "inflatedNote": "12 Aralık 2026'dan önce onaylanan her mesaj gönderildi sayılıyordu, yalnızca e-posta uygulamanıza aktarılsa bile. Bu eski sayı gerçeğinden yüksek."
   },
   "alerts": {
     "newRfq": "Yeni teklif talebi: {{company}}",

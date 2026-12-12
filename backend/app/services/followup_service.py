@@ -6,10 +6,11 @@ from bson import ObjectId
 
 from app.core.db import get_db
 from app.core.serialize import public_product
-from app.models.message import FollowupOut
+from app.models.message import OUTGOING, FollowupOut
 from app.services import agent_steps
 from app.services.llm_service import generate_json
-from app.services.outreach_service import (FALLBACK, OPTOUT, buyer_language, enforce_outreach_rules, floors_of,
+from app.services.outreach_service import (FALLBACK, OPTOUT, buyer_language, email_dead, enforce_outreach_rules,
+                                           floors_of,
                                            lead_ref, translate)
 from app.services.storefront_service import COMPANY_KEYS
 
@@ -26,13 +27,13 @@ def _at(m: dict) -> datetime | None:
 
 def followup_due(lead: dict, msgs: list[dict], now: datetime) -> dict | None:
     """{"step", "since", "message_id"} when the lead's last email went unanswered long enough, else None."""
-    if lead.get("status") != "sent":
+    if lead.get("status") != "sent" or email_dead(lead):
         return None
     at = lambda m: _at(m) or now  # noqa: E731  an undated message counts as just now: it never triggers a follow-up
     out = [m for m in msgs if m.get("direction") == "outbound"]
     if any(m.get("status") in ("draft", "sending") for m in out):
         return None
-    sent = sorted((m for m in out if m.get("status") == "sent" and m.get("kind") in SENT_KINDS), key=at)
+    sent = sorted((m for m in out if m.get("status") in OUTGOING and m.get("kind") in SENT_KINDS), key=at)
     if not sent:
         return None
     last, n = sent[-1], sum(m["kind"] == "followup" for m in sent)

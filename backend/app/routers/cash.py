@@ -11,6 +11,7 @@ from app.core.security import current_company, owned
 from app.core.serialize import to_json
 from app.core.text import tr_fold
 from app.models.cash import CancelIn, FromDealIn, FromQuoteIn, ImportIn, MoneyItemIn, PaymentIn, RecurringIn, SnapshotIn
+from app.models.message import OUTGOING
 from app.services.cash_import import guess_mapping, parse_row, read_table
 from app.services.cash_service import forecast, item_status, remaining
 from app.services.fx_service import get_rates
@@ -173,7 +174,7 @@ async def get_forecast(company: dict = Depends(current_company)):
     done_deals, done_quotes = await _linked(db, cid, "deal"), await _linked(db, cid, "quote")
     sold, deal_leads = await _lead_linked(db, cid, "deal", "quote"), await _lead_linked(db, cid, "deal")  # one sale, one receivable
     leads = await db.leads.find({"company_id": cid, "status": "won"}).to_list(5000)
-    quotes = await db.quotes.find({"company_id": cid, "status": "sent"}).to_list(5000)
+    quotes = await db.quotes.find({"company_id": cid, "status": {"$in": list(OUTGOING)}}).to_list(5000)
     possible = {
         "deals": [{"lead_id": str(d["_id"]), "company_name": d.get("company_name"), "deal_value": d["deal_value"],
                    "deal_currency": d.get("deal_currency")}
@@ -204,7 +205,7 @@ async def from_deal(lead_id: str, body: FromDealIn, company: dict = Depends(curr
 async def from_quote(quote_id: str, body: FromQuoteIn, company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
     quote = await owned("quotes", quote_id, cid)
-    if quote.get("status") != "sent":
+    if quote.get("status") not in OUTGOING:
         raise _err(409, "quote_not_sent")
     shares = SPLITS.get(quote.get("payment_terms"), ONE_SHARE)
     if len(body.due_dates) != len(shares):

@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     email_provider: str = ""  # "resend" = approved messages and quotes are sent by the app; empty = mail-app hand-off
     resend_api_key: str = ""
     email_from: str = ""  # address on a domain verified in Resend, e.g. teklif@mail.example.com
+    resend_webhook_secret: str = ""  # whsec_... from the Resend webhook; empty = no delivery confirmations
     seed_password: str = ""
     demo_whatsapp_phone: str = ""  # presenter's own phone; seeded demo numbers are invented
     admin_email: str = ""

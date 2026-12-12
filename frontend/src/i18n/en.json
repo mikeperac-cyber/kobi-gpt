@@ -163,7 +163,9 @@
     "request_open": "You already have an open request. We will reply by email.",
     "review_running": "A review is already running; wait for it to finish.",
     "checks_failed": "The document's checks did not pass. Fix the red lines.",
-    "contract_final": "A final document cannot be changed. Prepare a new draft."
+    "contract_final": "A final document cannot be changed. Prepare a new draft.",
+    "email_bounced": "Email to this address bounced. Add a new address before writing again.",
+    "not_handed_off": "Only a message handed to your mail app or WhatsApp can be confirmed."
   },
   "onboarding": {
     "title": "Introduce your company",
@@ -264,7 +266,8 @@
       "title": "Notifications",
       "empty": "No notifications yet.",
       "rfq": "New quote request: {{company}}",
-      "unknown": "New notification"
+      "unknown": "New notification",
+      "email_failed": "An email to {{company}} could not be sent. Open the lead to try again."
     },
     "placeholder": {
       "empty": "This section is coming soon.",
@@ -659,16 +662,24 @@
       "msgStatus": {
         "draft": "Draft",
         "approved": "Approved",
-        "sent": "Handed to your mail app",
+        "sent": "Sent (older record: may only have been handed to your mail app)",
         "rejected": "Rejected",
-        "received": "Received"
+        "received": "Received",
+        "handed_off": "Handed to your mail app or WhatsApp",
+        "accepted": "Accepted by the email service",
+        "delivered": "Delivered to the buyer's mail server",
+        "bounced": "Bounced: the buyer's mail server rejected it",
+        "failed": "Failed: the email service could not send it"
       },
       "prepareQuote": "Prepare quote",
       "sample": "Sample shipment",
       "whereFound": "Where did we find this?",
       "phone": "Phone / WhatsApp",
       "editPhone": "Change",
-      "addPhone": "Add"
+      "addPhone": "Add",
+      "emailBounced": "Email to this address bounced. Find a new address or use the phone.",
+      "confirmSent": "I sent it",
+      "youConfirmed": "You confirmed you sent it."
     },
     "draft": {
       "title": "First contact draft",
@@ -842,7 +853,12 @@
     "whatsappHint": "WhatsApp is for buyers who have written to you. First contact goes by email.",
     "whatsappOpened": "WhatsApp opened. Send the message there.",
     "whatsappBlocked": "The browser did not open WhatsApp. The message is approved; tap to send it:",
-    "whatsappOpen": "Open WhatsApp"
+    "whatsappOpen": "Open WhatsApp",
+    "confirmRate": "You confirmed {{confirmed}} of {{total}} hand-offs with \"I sent it\" ({{pct}}%).",
+    "watchTitle": "No delivery report after 24 hours",
+    "watchHint": "The email service took these emails over a day ago and has not said whether they arrived.",
+    "watchMessage": "message",
+    "watchQuote": "quote"
   },
   "quotes": {
     "title": "Prepare quote",
@@ -898,10 +914,10 @@
     "title": "Pipeline",
     "stats": {
       "leads": "Buyers",
-      "messages_sent": "Messages handed off",
       "replies": "Replies received",
-      "quotes_sent": "Quotes sent",
-      "won": "Won"
+      "won": "Won",
+      "messages": "Messages",
+      "quotes": "Quotes"
     },
     "statsNote": "Counted from real records.",
     "col": {
@@ -915,7 +931,16 @@
       "do_not_contact": "Do not contact"
     },
     "empty": "Empty",
-    "loadError": "Could not load the pipeline."
+    "loadError": "Could not load the pipeline.",
+    "inflatedNote": "Before 12 December 2026 every approved message counted as sent, even when it was only handed to your mail app. That older number is too high.",
+    "stage": {
+      "handed_off": "Handed to your mail app or WhatsApp",
+      "accepted": "Accepted by the email service",
+      "delivered": "Delivered to the buyer's mail server",
+      "bounced": "Bounced (address rejected it)",
+      "failed": "Failed (the email service could not send it)",
+      "sent_inflated": "Older count (too high)"
+    }
   },
   "admin": {
     "title": "Admin"
@@ -1180,11 +1205,17 @@
     "companies": "Companies",
     "storefronts_published": "Published storefronts",
     "reports": "Readiness reports",
-    "approved_messages": "Approved messages",
+    "messages_handed_off": "Handed to your mail app or WhatsApp",
+    "messages_accepted": "Accepted by the email service",
+    "messages_delivered": "Delivered to the buyer's mail server",
+    "messages_bounced": "Bounced (address rejected it)",
+    "messages_failed": "Failed (the email service could not send it)",
+    "messages_sent_inflated": "Older count (too high)",
     "rfqs": "Quote requests (RFQ)",
     "note": "Real counts only; no company names or ids.",
     "weeklyLast": "Weekly search last ran: {{date}}",
-    "weeklyNever": "Weekly search has never run"
+    "weeklyNever": "Weekly search has never run",
+    "inflatedNote": "Before 12 December 2026 every approved message counted as sent, even when it was only handed to your mail app. That older number is too high."
   },
   "alerts": {
     "newRfq": "New quote request: {{company}}",
@@ -1250,7 +1281,7 @@
         "pending_approvals": "Drafts awaiting approval",
         "new_leads_7d": "New buyers (7 days)",
         "rfqs_7d": "Quote requests (7 days)",
-        "messages_sent_7d": "Messages sent (7 days)",
+        "messages_sent_7d": "Messages approved (7 days)",
         "quotes_open": "Open quotes",
         "won_7d": "Won (7 days)",
         "products_missing_cost": "Products without cost",

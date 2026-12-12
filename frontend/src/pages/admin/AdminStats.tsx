@@ -5,7 +5,8 @@ import { api, ApiError } from '../../api/client'
 import Card from '../../components/ui/Card'
 import { formatNumber } from '../../i18n/format'
 
-const KEYS = ['companies', 'storefronts_published', 'reports', 'approved_messages', 'rfqs'] as const
+const KEYS = ['companies', 'storefronts_published', 'reports', 'messages_handed_off', 'messages_accepted',
+  'messages_delivered', 'messages_bounced', 'messages_failed', 'messages_sent_inflated', 'rfqs'] as const
 type Counts = Record<(typeof KEYS)[number], number>
 type Stats = Counts & { excluding_demo: Counts; weekly_search?: { last_call_at: string | null } }
 const STALE_MS = 8 * 24 * 3600 * 1000 // the Monday timer missed a week
@@ -31,6 +32,7 @@ export default function AdminStats() {
         </table>
       </Card>
       <p className="text-xs text-slate-600">{t('adminStats.note')}</p>
+      {s.messages_sent_inflated > 0 && <p className="text-xs text-slate-600">{t('adminStats.inflatedNote')}</p>}
       <WeeklyLine at={s.weekly_search?.last_call_at ?? null} />
     </section>
   )

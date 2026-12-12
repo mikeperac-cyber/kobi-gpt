@@ -14,7 +14,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.serialize import public_product
 from app.core.text import EMAIL_ANY, tr_fold
-from app.models.message import DraftOut, ReplyAnalysisOut, TranslationOut
+from app.models.message import OUTGOING, DraftOut, ReplyAnalysisOut, TranslationOut
 from app.services import agent_steps
 from app.services.email_service import configured_provider, display_name
 from app.services.llm_service import generate_json
@@ -99,20 +99,20 @@ def quote_cover(lang: str, contact_name: str | None, company_name: str) -> tuple
 
 
 async def deliver(company: dict, user: dict, to: str, subject: str, body: str, key: str,
-                  attachments: list[tuple[str, bytes]] | None = None) -> str:
-    """Sends an approved email and returns the service's name. 'mailto' = no email service set up or no buyer
-    address: nothing is sent here and the producer's browser hands the text to their mail app, as before."""
+                  attachments: list[tuple[str, bytes]] | None = None) -> tuple[str, str | None]:
+    """Sends an approved email; returns (service name, the service's message id). ("mailto", None) = no email service
+    set up or no buyer address: nothing is sent here and the producer's browser hands the text to their mail app."""
     provider = get_email_provider()
     if not provider or not to:
-        return "mailto"
+        return "mailto", None
     reply_to = (company.get("contact") or {}).get("email") or user.get("email")
     try:
-        await provider.send(to, subject, body, sender_name=display_name(company.get("name", "")),
-                            reply_to=reply_to, key=key, attachments=attachments)
+        provider_id = await provider.send(to, subject, body, sender_name=display_name(company.get("name", "")),
+                                          reply_to=reply_to, key=key, attachments=attachments)
     except Exception as e:
         log.warning("email send failed: %s", type(e).__name__)
         raise err(502, "send_failed") from e
-    return provider.name
+    return provider.name, provider_id or None
 
 
 def err(status: int, code: str) -> HTTPException:
@@ -244,12 +244,14 @@ async def edit_message(msg: dict, subject: str, body: str, company: dict, produc
     body_tr, tr_fb = await translate(clean, ui_language, company, msg["language"])
     upd = {"subject": subject.strip(), "body": clean, "body_tr": body_tr, "translation_language": ui_language,
            "translation_fallback": tr_fb}
+    if "first_body" not in msg:  # the AI's first draft, kept once, to measure how much producers rewrite
+        upd.update(first_subject=msg.get("subject"), first_body=msg.get("body"))
     await get_db().messages.update_one({"_id": msg["_id"]}, {"$set": upd})
     return {**msg, **upd}
 
 
 def assert_sent_has_approval(doc: dict) -> None:
-    if doc.get("status") == "sent" and not (doc.get("approved_by") and doc.get("approved_at")
+    if doc.get("status") in OUTGOING and not (doc.get("approved_by") and doc.get("approved_at")
                                             and doc.get("delivery_channel")):
         raise RuntimeError("message cannot be sent without approval")
 
@@ -263,7 +265,7 @@ async def claim_draft(coll, doc_id, now) -> None:
 
 async def approve_quote(db, quote_id, user: dict, company: dict,
                         pdf: Callable[[], Awaitable[tuple[str, bytes]]] | None = None) -> dict:
-    """The ONLY code path that sets a quote to `sent` (same gate as messages; no daily limit).
+    """The ONLY code path that sends a quote (same gate and states as messages; no daily limit).
     `pdf` builds the buyer's PDF; it is only called when the app sends the email itself."""
     q = await db.quotes.find_one({"_id": quote_id})
     if not q or q["status"] != "draft":
@@ -271,6 +273,8 @@ async def approve_quote(db, quote_id, user: dict, company: dict,
     lead = await db.leads.find_one({"_id": ObjectId(q["lead_id"])})
     if lead and lead.get("status") == "do_not_contact":
         raise err(409, "do_not_contact")
+    if lead and email_dead(lead):
+        raise err(409, "email_bounced")
     now = datetime.now(timezone.utc)
     await claim_draft(db.quotes, q["_id"], now)
     to = (lead or {}).get("email", "")
@@ -278,15 +282,16 @@ async def approve_quote(db, quote_id, user: dict, company: dict,
         atts = [await pdf()] if pdf and to and get_email_provider() else None
         subject, body = quote_cover(buyer_language((lead or {}).get("country", "")), (lead or {}).get("contact_name"),
                                     company.get("name", ""))
-        channel = await deliver(company, user, to, subject, body, f"quote-{q['_id']}", atts)
+        channel, provider_id = await deliver(company, user, to, subject, body, f"quote-{q['_id']}", atts)
     except Exception:
         await db.quotes.update_one({"_id": q["_id"], "status": "sending"}, {"$set": {"status": "draft", "approved_at": None}})
         raise
-    upd = {"status": "sent", "approved_by": str(user["_id"]), "approved_at": now, "delivery_channel": channel}
+    upd = {"status": "accepted" if provider_id else "handed_off", "approved_by": str(user["_id"]), "approved_at": now,
+           "delivery_channel": channel, "provider_message_id": provider_id}
     moved = False
     try:
         assert_sent_has_approval({**q, **upd})
-        if lead and lead.get("status") not in ("won", "lost", "do_not_contact"):
+        if provider_id and lead and lead.get("status") not in LEAD_DONE:  # a hand-off waits for the producer's word
             await db.leads.update_one({"_id": lead["_id"]}, {"$set": {"status": "quoted"}})
             moved = True
         await db.quotes.update_one({"_id": q["_id"], "status": "sending"}, {"$set": upd})  # final write: last
@@ -296,7 +301,107 @@ async def approve_quote(db, quote_id, user: dict, company: dict,
         await db.quotes.update_one({"_id": q["_id"], "status": "sending"},
                                    {"$set": {"status": "draft", "approved_at": None}})
         raise
-    return {**q, **upd}
+    await after_final_write(db, f"quote-{q['_id']}", provider_id)
+    return {**q, **(await db.quotes.find_one({"_id": q["_id"]}) or upd)}
+
+
+LEAD_DONE = ("won", "lost", "do_not_contact")
+STAGES = (("handed_off", "handed_off"), ("accepted", "accepted"), ("delivered", "delivered"), ("bounced", "bounced"),
+          ("failed", "failed"), ("sent_inflated", "sent"))
+
+
+async def outbound_counts(db, flt: dict, kind: str = "messages") -> dict:
+    """Approved messages or quotes by how far they got; 'sent_inflated' = older records that may be hand-offs."""
+    coll, extra = (db.messages, {"direction": "outbound"}) if kind == "messages" else (db.quotes, {})
+    return {f"{kind}_{k}": await coll.count_documents({**flt, **extra, "status": s}) for k, s in STAGES}
+
+
+def email_dead(lead: dict) -> bool:
+    """The email service reported a hard bounce for the lead's current address (a new address clears it)."""
+    return bool(lead.get("email_bounced")) and lead.get("email_bounced") == lead.get("email")
+
+
+async def confirm_sent(db, kind: str, doc: dict) -> dict:
+    """The producer says a hand-off really went out. Only their word moves the lead; the status stays handed_off."""
+    if doc.get("status") != "handed_off":
+        raise err(409, "not_handed_off")
+    now = datetime.now(timezone.utc)
+    coll = db.messages if kind == "message" else db.quotes
+    await coll.update_one({"_id": doc["_id"]}, {"$set": {"producer_confirmed_at": now}})
+    lead_q = {"_id": ObjectId(doc["lead_id"])}
+    if kind == "message":
+        await db.leads.update_one({**lead_q, "status": {"$in": ["new", "draft_ready"]}}, {"$set": {"status": "sent"}})
+    else:
+        await db.leads.update_one({**lead_q, "status": {"$nin": [*LEAD_DONE, "quoted"]}}, {"$set": {"status": "quoted"}})
+    return {**doc, "producer_confirmed_at": now}
+
+
+EMAIL_EVENTS = ("email.delivered", "email.bounced", "email.complained", "email.delivery_delayed", "email.failed")
+
+
+def event_details(data: dict) -> dict:
+    """The parts of an event the app acts on. Recipient addresses and subjects are not kept."""
+    keep = {}
+    for k, fields in (("bounce", ("type", "subType")), ("failed", ("reason",))):
+        if isinstance(data.get(k), dict):
+            keep[k] = {f: str(data[k].get(f) or "")[:80] for f in fields}
+    return keep
+
+
+async def apply_pending_events(db, ref: str) -> None:
+    """Apply the stored, not yet applied events of one message-<id> / quote-<id>, oldest first. Called when the event
+    arrives and again right after the row's final write, so an event that beat the write is applied then."""
+    coll = db.messages if ref.startswith("message-") else db.quotes
+    oid = ObjectId(ref.partition("-")[2])
+    events = await db.webhook_events.find({"ref": ref, "applied": False}).to_list(100)
+    for ev in sorted(events, key=lambda e: str(e.get("event_at") or "")):
+        doc = await coll.find_one({"_id": oid, "provider_message_id": ev["email_id"]})
+        if not doc:
+            continue  # the row has not landed with this service id yet: stays stored, unapplied
+        claim = await db.webhook_events.update_one({"_id": ev["_id"], "applied": False},
+                                                   {"$set": {"applied": True, "applied_at": datetime.now(timezone.utc)}})
+        if claim.modified_count:  # whoever claims it applies it, exactly once
+            await _apply_email_event(db, coll, doc, ev["type"], ev.get("data") or {}, datetime.now(timezone.utc))
+
+
+async def _apply_email_event(db, coll, doc: dict, kind: str, data: dict, at: datetime) -> None:
+    sent_q = {"_id": doc["_id"], "status": {"$in": ["accepted", "delivered"]}}  # a hand-off is never touched
+    lead_q = {"_id": ObjectId(doc["lead_id"])} if doc.get("lead_id") else None
+    if kind == "email.delivered":
+        await coll.update_one({"_id": doc["_id"], "status": "accepted"},
+                              {"$set": {"status": "delivered", "delivered_at": at}})
+    elif kind == "email.delivery_delayed":
+        await coll.update_one(sent_q, {"$set": {"delivery_delayed_at": at}})
+    elif kind == "email.failed":  # never left the service (quota, domain, address): the producer must know
+        reason = (data.get("failed") or {}).get("reason", "")
+        res = await coll.update_one({"_id": doc["_id"], "status": "accepted"},
+                                    {"$set": {"status": "failed", "failed_at": at, "failed_reason": reason}})
+        if res.modified_count:
+            lead = await db.leads.find_one(lead_q) if lead_q else None
+            await db.notifications.insert_one({
+                "company_id": doc.get("company_id"), "type": "email_failed", "lead_id": doc.get("lead_id"),
+                "params": {"company": (lead or {}).get("company_name", "")}, "read": False, "created_at": at})
+    elif kind == "email.complained":
+        await coll.update_one(sent_q, {"$set": {"complained_at": at}})
+        if lead_q:  # marked as spam: never contact again, same as an opt-out
+            await db.leads.update_one(lead_q, {"$set": {"status": "do_not_contact"}})
+    elif kind == "email.bounced":
+        bounce = data.get("bounce") or {}
+        await coll.update_one(sent_q, {"$set": {"status": "bounced", "bounced_at": at,
+                                                "bounce_type": bounce.get("type", "")}})
+        lead = await db.leads.find_one(lead_q) if lead_q else None
+        if lead and bounce.get("type") != "Temporary":  # hard bounce: this address is dead
+            await db.leads.update_one(lead_q, {"$set": {"email_bounced": lead.get("email", ""), "email_bounced_at": at}})
+
+
+async def after_final_write(db, ref: str, provider_id: str | None) -> None:
+    """An emailed row now has its service id: apply any event that arrived first. Never fails the approval."""
+    if not provider_id:
+        return
+    try:
+        await apply_pending_events(db, ref)
+    except Exception as e:  # the stored events stay unapplied and are retried with the next event for this row
+        log.warning("pending email events not applied: %s", type(e).__name__)
 
 
 async def whatsapp_allowed(db, lead: dict) -> bool:
@@ -307,8 +412,9 @@ async def whatsapp_allowed(db, lead: dict) -> bool:
 
 async def approve_and_send(db, message_id, user: dict, company: dict,
                            channel: Literal["email", "whatsapp"] = "email") -> dict:
-    """The ONLY code path that sets a message to `sent`. 'whatsapp': nothing is sent here; the producer's
-    browser opens WhatsApp with the text, as the mail app hand-off does."""
+    """The ONLY code path that sends a message: accepted (the email service took it; its webhook then reports delivery)
+    or handed_off (mail app or WhatsApp; the producer confirms with confirm_sent). 'whatsapp': nothing is sent here;
+    the producer's browser opens WhatsApp with the text, as the mail app hand-off does."""
     msg = await db.messages.find_one({"_id": message_id})
     if not msg or msg["status"] != "draft":
         raise err(409, "not_draft")
@@ -320,10 +426,12 @@ async def approve_and_send(db, message_id, user: dict, company: dict,
             raise err(409, "no_phone")
         if not await whatsapp_allowed(db, lead):
             raise err(409, "whatsapp_not_allowed")
+    elif lead and email_dead(lead):
+        raise err(409, "email_bounced")
     # a follow-up only goes out while the buyer is still silent, and each step goes out once
     if msg["kind"] == "followup" and ((lead or {}).get("status") != "sent" or await db.messages.count_documents(
             {"lead_id": msg["lead_id"], "kind": "followup", "followup_step": msg.get("followup_step"),
-             "status": {"$in": ["sending", "sent"]}})):
+             "status": {"$in": ["sending", *OUTGOING]}})):
         raise err(409, "followup_not_needed")
     now = datetime.now(timezone.utc)
     # claim first, then count (including this claim): two concurrent approves can't both pass the limit or both send
@@ -335,22 +443,23 @@ async def approve_and_send(db, message_id, user: dict, company: dict,
     if msg["kind"] in UNSOLICITED:
         midnight = tr_day_start_utc(now)  # Turkish midnight, not UTC
         n = await db.messages.count_documents({"company_id": msg["company_id"], "kind": {"$in": list(UNSOLICITED)},
-                                               "status": {"$in": ["sending", "sent"]},
+                                               "status": {"$in": ["sending", *OUTGOING]},
                                                "approved_at": {"$gte": midnight}})
         if n > DAILY_LIMIT:
             await release()
             raise err(429, "daily_limit")
     try:
-        sent_by = "whatsapp" if channel == "whatsapp" else await deliver(
+        sent_by, provider_id = ("whatsapp", None) if channel == "whatsapp" else await deliver(
             company, user, (lead or {}).get("email", ""), msg["subject"] or "", msg["body"], f"message-{msg['_id']}")
     except Exception:
         await release()
         raise
-    upd = {"status": "sent", "approved_by": str(user["_id"]), "approved_at": now, "delivery_channel": sent_by}
+    upd = {"status": "accepted" if provider_id else "handed_off", "approved_by": str(user["_id"]), "approved_at": now,
+           "delivery_channel": sent_by, "provider_message_id": provider_id}
     moved = False
     try:
         assert_sent_has_approval({**msg, **upd})
-        if lead and lead.get("status") in ("new", "draft_ready"):
+        if provider_id and lead and lead.get("status") in ("new", "draft_ready"):  # a hand-off waits for the producer
             await db.leads.update_one({"_id": lead["_id"]}, {"$set": {"status": "sent"}})
             moved = True
         await db.messages.update_one({"_id": msg["_id"], "status": "sending"}, {"$set": upd})  # final write: last
@@ -359,7 +468,8 @@ async def approve_and_send(db, message_id, user: dict, company: dict,
             await db.leads.update_one({"_id": lead["_id"]}, {"$set": {"status": lead["status"]}})
         await release()
         raise
-    return {**msg, **upd}
+    await after_final_write(db, f"message-{msg['_id']}", provider_id)
+    return {**msg, **(await db.messages.find_one({"_id": msg["_id"]}) or upd)}
 
 
 async def analyze_reply(lead: dict, company: dict, products: list[dict], text: str, ui_language: str) -> dict:

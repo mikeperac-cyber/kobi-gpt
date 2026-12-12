@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 from app.core.db import get_db
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
+from app.models.message import OUTGOING
 from app.services.followup_service import due_map
 from app.services.saved_search_service import iso_week
 
@@ -25,7 +26,7 @@ async def dashboard(company: dict = Depends(current_company)):
     lead_count = await db.leads.count_documents(own)
     pending = (await db.messages.count_documents({**own, "status": "draft"})
                + await db.quotes.count_documents({**own, "status": "draft"}))
-    sent_quote = await db.quotes.count_documents({**own, "status": "sent"})
+    sent_quote = await db.quotes.count_documents({**own, "status": {"$in": list(OUTGOING)}})
     notes = await db.notifications.find(own).sort("created_at", -1).limit(20).to_list(20)
     return {
         "company": {"name": company["name"], "country_code": (market or {}).get("country_code", "DE")},
@@ -83,7 +84,7 @@ async def impact(user: dict = Depends(current_user), company: dict = Depends(cur
                 since=start)
     rep = _first(await db.readiness_reports.find({"product_id": {"$in": pids}}).to_list(500), "created_at",
                  since=start) if pids else None
-    out = _first(await db.messages.find({"company_id": cid, "direction": "outbound", "status": "sent",
+    out = _first(await db.messages.find({"company_id": cid, "direction": "outbound", "status": {"$in": list(OUTGOING)},
                                          "kind": {"$in": ["cold", "rfq_answer"]}}).to_list(5000), "approved_at",
                  since=start)  # the demo reset seeds an email dated before it
     dur = lambda t: int((t - start).total_seconds()) if t and start else None  # noqa: E731

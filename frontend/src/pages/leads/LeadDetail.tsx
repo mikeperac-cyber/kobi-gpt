@@ -19,6 +19,7 @@ import SampleTask from './SampleTask'
 import ScoreBreakdown from './ScoreBreakdown'
 import CreateReceivable from '../cash/CreateReceivable'
 import type { Lead, Message } from './types'
+import { OUTGOING } from './types'
 import type { Quote } from '../quotes/types'
 import ContractsCard from '../contracts/ContractsCard'
 import { countsChanged } from '../../components/frame/useMenuCounts'
@@ -45,7 +46,7 @@ export default function LeadDetail() {
   const load = useCallback(async () => {
     try {
       const [l, m, q] = await Promise.all([api<Lead>(`/api/leads/${id}`), api<Message[]>(`/api/leads/${id}/messages`), api<Quote[]>('/api/quotes')])
-      setLead(l); setMsgs(m); setSent(q.filter((x) => x.lead_id === id && x.status === 'sent'))
+      setLead(l); setMsgs(m); setSent(q.filter((x) => x.lead_id === id && OUTGOING.includes(x.status)))
     } catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
   }, [id, t])
   useEffect(() => { void load() }, [load])
@@ -81,6 +82,12 @@ export default function LeadDetail() {
     catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
   }
 
+  async function confirmSent(kind: 'messages' | 'quotes', docId: string) {
+    setErr('')
+    try { await api(`/api/${kind}/${docId}/confirm-sent`, { method: 'POST' }); await load() }
+    catch (x) { setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network')) }
+  }
+
   async function setLoyal(loyal: boolean) {
     setErr('')
     try { setLead(await api<Lead>(`/api/leads/${id}/loyal`, { method: 'PATCH', json: { loyal } })) }
@@ -101,7 +108,8 @@ export default function LeadDetail() {
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="font-semibold">{t('leads.colCountry')}</dt><dd>{lead.country}</dd>
-          <dt className="font-semibold">{t('leads.detail.contact')}</dt><dd>{[lead.contact_name, lead.email].filter(Boolean).join(' · ') || '—'}</dd>
+          <dt className="font-semibold">{t('leads.detail.contact')}</dt><dd>{[lead.contact_name, lead.email].filter(Boolean).join(' · ') || '—'}
+            {lead.email && lead.email_bounced === lead.email && <p className="font-semibold text-brand">{t('leads.detail.emailBounced')}</p>}</dd>
           <dt className="font-semibold">{t('leads.detail.phone')}</dt><dd><LeadPhone lead={lead} onSaved={setLead} /></dd>
           {lead.website && <><dt className="font-semibold">{t('leads.detail.website')}</dt><dd>{lead.website}</dd></>}
           <dt className="font-semibold">{t('leads.colStatus')}</dt><dd>{t(`leads.status.${lead.status}`)}</dd>
@@ -182,6 +190,8 @@ export default function LeadDetail() {
             {sent.map((q) => (
               <li key={q.id} className="border border-slate-200 rounded-md p-3 space-y-2">
                 <p className="text-sm font-semibold">{t('quotes.docs.quote', { date: formatDate(q.created_at), total: formatMoney(q.total, q.currency) })}</p>
+                <p className="text-sm">{t(`leads.detail.msgStatus.${q.status}`, { defaultValue: q.status })}</p>
+                <SentConfirm doc={q} onConfirm={() => confirmSent('quotes', q.id)} />
                 <div className="flex flex-wrap gap-2">
                   {(['proforma', 'packing'] as const).map((k) => (
                     <a key={k} href={`/api/quotes/${q.id}/documents/${k}`} className="min-h-11 inline-flex items-center px-4 rounded-md font-semibold border border-slate-300 bg-white">{t(`quotes.docs.${k}`)}</a>
@@ -210,6 +220,7 @@ export default function LeadDetail() {
               {m.subject && <p className="font-semibold">{m.subject}</p>}
               <p className="whitespace-pre-wrap text-sm line-clamp-4">{m.body}</p>
               {m.status === 'draft' && m.direction === 'outbound' && <Button variant="secondary" onClick={() => setDraft(m)}>{t('leads.detail.openDraft')}</Button>}
+              <SentConfirm doc={m} onConfirm={() => confirmSent('messages', m.id)} />
             </li>
           ))}
         </ul>
@@ -242,4 +253,12 @@ export default function LeadDetail() {
       )}
     </section>
   )
+}
+
+/** A hand-off to the mail app or WhatsApp: only the producer knows whether they pressed send. */
+function SentConfirm({ doc, onConfirm }: { doc: { status: string; producer_confirmed_at?: string | null }; onConfirm: () => void }) {
+  const { t } = useTranslation()
+  if (doc.status !== 'handed_off') return null
+  if (doc.producer_confirmed_at) return <p className="text-sm text-slate-700">{t('leads.detail.youConfirmed')}</p>
+  return <Button variant="secondary" onClick={onConfirm}>{t('leads.detail.confirmSent')}</Button>
 }

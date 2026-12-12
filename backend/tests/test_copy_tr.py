@@ -124,7 +124,11 @@ def test_style_block_keeps_translations_faithful():
 CLAIMS = {  # wording must not claim more than the code checks or does
     "leads.reply.flags.domain_mismatch": "Yanıtta, bu alıcı adayının kayıtlı alan adından farklı bir e-posta adresi geçiyor. Biri alıcıyı taklit ediyor olabilir.",
     "command.profile.intro": "Bu profil, ileride yapay zekânın hazırlayacağı mesaj ve metin taslaklarına temel olacak. Kaydet'e basmadığınız sürece hiçbir değişiklik kaydedilmez.",
-    "pipeline.stats.messages_sent": "Aktarılan mesaj",
+    "pipeline.stage.handed_off": "E-posta uygulamanıza ya da WhatsApp'a aktarılan",
+    "pipeline.stage.accepted": "E-posta servisinin kabul ettiği",
+    "pipeline.stage.delivered": "Alıcının e-posta sunucusuna ulaşan",
+    "pipeline.stage.bounced": "Geri dönen (adres kabul etmedi)",
+    "leads.detail.confirmSent": "Gönderdim",
     "command.pulse.metrics.messages_sent_7d": "Aktarılan mesaj (7 gün)",
     "landing.trust.items.1.t": "Uydurma kural yok",
     "landing.trust.items.2.t": "Verileriniz sizindir",

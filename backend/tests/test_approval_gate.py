@@ -21,10 +21,10 @@ async def test_approve_records_approval_and_updates_lead(db, producer, fake_llm)
     r = await p["client"].post(f"/api/messages/{mid}/approve")
     assert r.status_code == 200
     m = r.json()
-    assert m["status"] == "sent" and m["approved_by"] == p["user"]["id"] and m["approved_at"]
+    assert m["status"] == "handed_off" and m["approved_by"] == p["user"]["id"] and m["approved_at"]
     assert m["delivery_channel"] == "mailto"
     from bson import ObjectId
-    assert (await db.leads.find_one({"_id": ObjectId(lid)}))["status"] == "sent"
+    assert (await db.leads.find_one({"_id": ObjectId(lid)}))["status"] == "draft_ready"  # hand-off: not proven sent
     assert (await p["client"].post(f"/api/messages/{mid}/approve")).status_code == 409  # not twice
 
 
@@ -43,7 +43,7 @@ async def test_no_sent_without_approval_fields(db, producer, fake_llm):
     assert r.status_code == 200 and r.json()["status"] == "draft"
     assert (await c.put(f"/api/messages/{ids[0]}", json={"subject": "s", "body": "ok."})).status_code == 409
     await c.get("/api/approvals")
-    sent = [m async for m in db.messages.find({"status": "sent"})]
+    sent = [m async for m in db.messages.find({"status": "handed_off"})]
     assert len(sent) == 1
     for m in sent:
         assert m["approved_by"] and m["approved_at"] and m["delivery_channel"]
@@ -72,7 +72,7 @@ async def test_daily_limit_20(db, producer, fake_llm):
     assert r.status_code == 429 and r.json()["detail"]["code"] == "daily_limit"
     assert (await db.messages.find_one({"_id": __import__("bson").ObjectId(ids[20])}))["status"] == "draft"
     # yesterday's approvals do not count; rfq answers are exempt
-    await db.messages.update_many({"status": "sent"}, {"$set": {"approved_at": datetime.now(timezone.utc)
+    await db.messages.update_many({"status": "handed_off"}, {"$set": {"approved_at": datetime.now(timezone.utc)
                                                                 - timedelta(days=1, minutes=1)}})
     assert (await p["client"].post(f"/api/messages/{ids[20]}/approve")).status_code == 200
 
@@ -166,7 +166,7 @@ async def test_approve_sends_from_company_with_replies_to_producer(db, producer,
     _, mid = await _draft(db, p)
     r = await p["client"].post(f"/api/messages/{mid}/approve")
     assert r.status_code == 200, r.text
-    assert r.json()["delivery_channel"] == "fake" and r.json()["status"] == "sent"
+    assert r.json()["delivery_channel"] == "fake" and r.json()["status"] == "accepted"
     [sent] = mail.sent
     m = await db.messages.find_one({})
     assert sent["to"] == "k@nuss.de" and sent["subject"] == m["subject"] and sent["body"] == m["body"]

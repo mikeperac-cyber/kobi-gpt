@@ -17,6 +17,7 @@ from app.services.business_service import crm_stage
 from app.services.followup_service import due_for, due_map
 from app.services.lead_discovery_service import STEPS, discover
 from app.services.lead_search_service import domain_of
+from app.services.outreach_service import outbound_counts
 from app.services.pitch_service import make_pitch
 from app.services.storefront_service import published_url
 from app.services.scoring import score_for_company
@@ -259,7 +260,7 @@ async def pipeline_stats(company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
     own = {"company_id": cid}
     return {"leads": await db.leads.count_documents(own),
-            "messages_sent": await db.messages.count_documents({**own, "direction": "outbound", "status": "sent"}),
+            **await outbound_counts(db, own),
             "replies": await db.messages.count_documents({**own, "direction": "inbound"}),
-            "quotes_sent": await db.quotes.count_documents({**own, "status": "sent"}),
+            **await outbound_counts(db, own, "quotes"),
             "won": await db.leads.count_documents({**own, "status": "won"})}

@@ -45,7 +45,8 @@ Copy-Item .env.example .env
 | `LLM_TIMEOUT_SECONDS` | Timeout for a normal LLM call (default 45). |
 | `DEMO_LLM_TIMEOUT_SECONDS` | Timeout for demo companies before the cached output is used (default 25). |
 | `FRONTEND_ORIGIN` | The only origin allowed by CORS, also used in links inside drafts (default `http://localhost:5173`). |
-| `EMAIL_PROVIDER` | Leave empty. No email is ever sent by the server; "Onayla ve Gönder" opens a `mailto:` draft. |
+| `EMAIL_PROVIDER` / `RESEND_API_KEY` / `EMAIL_FROM` | Optional. `resend` plus a key and a From address on a domain verified in Resend = approved messages are sent by the app (status `accepted`). Empty = "Onayla ve Gönder" opens the producer's mail app (status `handed_off`: the app cannot see whether they pressed send). |
+| `RESEND_WEBHOOK_SECRET` | Optional. The `whsec_...` signing secret of a Resend webhook (section "Email delivery confirmations"). Set = Resend's delivery events move messages from `accepted` to `delivered`. Empty = the webhook route answers 404. |
 | `SEED_PASSWORD` | Password for the seeded demo accounts. Leave empty in `.env.example`; with a real database you must set it before `python -m app.seed` (that value is the password). With `DATABASE_URL=mongomock://` and `SEED_PASSWORD` empty the password is `demo12345`; if you set it, your value applies. |
 | `ADMIN_EMAIL` | Email of the seeded admin account (default `admin@kobi-gpt.local`). |
 
@@ -196,6 +197,30 @@ Render's free plan has no disk: without R2 every deploy deletes uploaded photos 
 4. Check: upload a product photo, redeploy, and the photo still shows.
 
 Files uploaded before R2 was switched on are not moved; upload those photos again.
+
+### Email delivery confirmations
+
+An approved message or quote ends in one of these states:
+
+- `handed_off`: the text went to the producer's mail app or WhatsApp. The app cannot see whether they sent it, so the lead does not move to "sent" (or "quoted") until the producer presses **Gönderdim** (I sent it) on the lead page.
+- `accepted`: Resend took the email.
+- `delivered`: Resend reported it reached the buyer's mail server.
+- `failed`: the email service could not send it at all (for example a daily quota, or an unverified domain). The producer gets a dashboard notification.
+- `bounced`: the buyer's mail server rejected it. A hard bounce flags the lead's address: the lead leaves the approval queue, and new emails or quotes to that address are refused until the address changes.
+
+A spam complaint (`email.complained`) sets the lead to "do not contact". A delay (`email.delivery_delayed`) is noted on the message, and its status does not change. Messages and quotes approved before 12 December 2026 keep the old status `sent`. The pipeline and admin counts show them apart as an older, too-high number, because back then a mail-app hand-off also counted as sent.
+
+1. In Resend open **Webhooks** and add the endpoint `https://<your backend>/api/webhooks/resend`. Tick `email.delivered`, `email.bounced`, `email.complained`, `email.delivery_delayed` and `email.failed`.
+2. Copy the signing secret (`whsec_...`) and paste it into Render as `RESEND_WEBHOOK_SECRET`, then deploy.
+3. Approve one message to your own address. Its status should turn from `accepted` to `delivered` within a minute.
+
+The app tags every message and quote email with `kobi_ref` (for example `message-<id>`). Resend sends the tags back in webhooks as an object (`data.tags`), and the webhook finds the row by that tag.
+
+- **Rejected (401):** requests without a valid signature, and requests signed more than 5 minutes ago. Nothing changes.
+- **Every signed event is stored and answered 200.** Events are stored by their `svix-id` in the `webhook_events` collection, with the tag, the email id and the bounce or failure details. Recipient addresses are not stored.
+- **Row not saved yet:** the event stays stored and unapplied, then it is applied right after the row's final write. The app never answers with an error: Resend retries errors, and repeated failures (8 attempts over about 28 hours) can disable the endpoint.
+- **Repeats:** a repeated `svix-id` is skipped.
+- **Watch list:** an email still `accepted` 24 hours after approval appears on the approval page under "No delivery report after 24 hours".
 
 ### Weekly buyer search (GitHub timer)
 

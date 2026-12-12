@@ -45,6 +45,14 @@ services:
         sync: false
       - key: R2_BUCKET
         sync: false
+      - key: EMAIL_PROVIDER # optional: resend = the app sends approved emails; empty = the producer's mail app
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM # an address on a domain verified in Resend
+        sync: false
+      - key: RESEND_WEBHOOK_SECRET # optional: whsec_... from the Resend webhook; delivered, failed, bounce and spam reports
+        sync: false
       - key: CRON_SECRET # optional: same value as the GitHub repo secret; turns on the Monday buyer search
         sync: false
       - key: ADMIN_EMAIL # optional: the account that gets the admin pages

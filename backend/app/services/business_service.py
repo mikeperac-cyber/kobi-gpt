@@ -3,6 +3,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from app.models.business import PROFILE_VERSION, BusinessProfileIn, PulseOut
+from app.models.message import OUTGOING
 
 LOW_MARGIN_PCT = 15.0
 STAGES = ["lead", "negotiating", "active", "loyal"]
@@ -81,10 +82,10 @@ async def compute_pulse_metrics(db, company_id: str, now: datetime) -> dict:
         "new_leads_prev_7d": sum(_in_window(d.get("created_at"), w2, w1) for d in leads),
         "rfqs_7d": sum(d.get("source") == "rfq" and _in_window(d.get("created_at"), w1, now) for d in leads),
         "messages_sent_7d": sum(_in_window(m.get("approved_at"), w1, now) for m in await db.messages.find(
-            {**own, "status": "sent"}, {"approved_at": 1}).to_list(5000)),
+            {**own, "status": {"$in": list(OUTGOING)}}, {"approved_at": 1}).to_list(5000)),
         "pending_approvals": await db.messages.count_documents({**own, "status": "draft"})
                              + await db.quotes.count_documents({**own, "status": "draft"}),
-        "quotes_open": await db.quotes.count_documents({**own, "status": "sent"}),
+        "quotes_open": await db.quotes.count_documents({**own, "status": {"$in": list(OUTGOING)}}),
         "won_7d": sum(_in_window(d.get("won_at"), w1, now) for d in leads),
         "products_total": len(rows),
         "products_missing_cost": sum(r["unit_cost"] is None for r in rows),

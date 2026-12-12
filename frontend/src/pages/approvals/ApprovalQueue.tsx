@@ -20,6 +20,8 @@ type LeadSum = { company_name?: string; email?: string; contact_name?: string; c
 type Msg = Message & { lead: LeadSum }
 type Q = Quote & { lead: LeadSum }
 type Item = { kind: 'message'; at: string; m: Msg } | { kind: 'quote'; at: string; q: Q }
+type Watch = { kind: 'message' | 'quote'; id: string; lead_id: string | null; approved_at: string; company_name?: string | null }
+type HandOffs = { total: number; confirmed: number }
 
 const MAILTO_MAX = 1800
 
@@ -72,6 +74,8 @@ export default function ApprovalQueue() {
   const { t } = useTranslation()
   const [items, setItems] = useState<Item[] | null>(null)
   const [direct, setDirect] = useState(false)
+  const [watch, setWatch] = useState<Watch[]>([])
+  const [handOffs, setHandOffs] = useState<HandOffs | null>(null)
   const [busy, setBusy] = useState('')
   const [toast, setToast] = useState<string[]>([])
   const [err, setErr] = useState('')
@@ -83,8 +87,8 @@ export default function ApprovalQueue() {
 
   const load = useCallback(async () => {
     try {
-      const r = await api<{ messages: Msg[]; quotes: Q[]; direct_send?: boolean }>('/api/approvals')
-      setDirect(!!r.direct_send)
+      const r = await api<{ messages: Msg[]; quotes: Q[]; direct_send?: boolean; watch?: Watch[]; hand_offs?: HandOffs }>('/api/approvals')
+      setDirect(!!r.direct_send); setWatch(r.watch ?? []); setHandOffs(r.hand_offs ?? null)
       const all: Item[] = [...r.messages.map((m) => ({ kind: 'message' as const, at: m.created_at, m })), ...r.quotes.map((q) => ({ kind: 'quote' as const, at: q.created_at, q }))]
       all.sort((a, b) => b.at.localeCompare(a.at))
       setItems(all)
@@ -170,6 +174,25 @@ ${text}`)
       {waManual && <p role="status" className="font-semibold">{t('approvals.whatsappBlocked')}{' '}
         <a href={waManual} target="_blank" rel="noopener noreferrer" className="underline">{t('approvals.whatsappOpen')}</a></p>}
       {manual && <Textarea readOnly rows={8} value={manual} aria-label={t('approvals.copyFailed')} onFocus={(e) => e.currentTarget.select()} />}
+      {handOffs && handOffs.total > 0 && (
+        <p className="text-sm text-slate-700" data-testid="confirm-rate">
+          {t('approvals.confirmRate', { confirmed: handOffs.confirmed, total: handOffs.total, pct: formatNumber(Math.round(100 * handOffs.confirmed / handOffs.total)) })}
+        </p>
+      )}
+      {watch.length > 0 && (
+        <Card className="space-y-2">
+          <h2 className="font-semibold">{t('approvals.watchTitle')}</h2>
+          <p className="text-sm text-slate-700">{t('approvals.watchHint')}</p>
+          <ul className="text-sm space-y-1">
+            {watch.map((w) => (
+              <li key={w.id}>
+                {w.lead_id ? <Link to={`/leads/${w.lead_id}`} className="underline">{w.company_name || '—'}</Link> : (w.company_name || '—')}
+                {' · '}{t(w.kind === 'quote' ? 'approvals.watchQuote' : 'approvals.watchMessage')}{' · '}{formatDate(w.approved_at)}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
       {items === null && !err && <PageSkeleton />}
       {items?.length === 0 && <div className="space-y-2"><p className="text-slate-700">{t('approvals.empty')}</p><Link to="/leads" className="min-h-11 inline-flex items-center px-4 rounded-lg font-semibold bg-accent text-white hover:bg-accent-hover">{t('dashboard.leads.find')}</Link></div>}

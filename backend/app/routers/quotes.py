@@ -10,7 +10,7 @@ from app.core.db import get_db
 from app.services.upload_registry import record_upload
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import public_product, to_json
-from app.models.message import RejectIn
+from app.models.message import OUTGOING, RejectIn
 from app.models.quote import QuoteIn
 from app.services import logistics_service as lg
 from app.services import outreach_service as svc
@@ -42,6 +42,8 @@ async def create(body: QuoteIn, company: dict = Depends(current_company)):
     product = await owned("products", body.product_id, cid)
     if lead["status"] == "do_not_contact":
         raise svc.err(409, "do_not_contact")
+    if svc.email_dead(lead):
+        raise svc.err(409, "email_bounced")
     if body.quantity <= 0:
         raise svc.err(422, "invalid_quantity")
     if body.currency != product.get("price_floor_currency", "EUR"):
@@ -155,7 +157,7 @@ async def trade_document(quote_id: str, kind: Literal["proforma", "packing"], co
     """Proforma invoice / packing list in the buyer's language. Only after the producer approved the quote."""
     db = get_db()
     q = await owned("quotes", quote_id, str(company["_id"]))
-    if q.get("status") != "sent":
+    if q.get("status") not in OUTGOING:
         raise svc.err(409, "quote_not_approved")
     lead = await owned("leads", q["lead_id"], str(company["_id"]))
     product = await db.products.find_one({"_id": ObjectId(q["product_id"])}) or {}
@@ -165,3 +167,10 @@ async def trade_document(quote_id: str, kind: Literal["proforma", "packing"], co
     data = trade_doc_pdf(kind, {**qpub, "unit_weight_kg": q.get("unit_weight_kg")}, cpub, ppub, lang)
     return Response(data, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{STRINGS["docs"][lang][f"file_{kind}"]}"'})
+
+
+@router.post("/{quote_id}/confirm-sent")
+async def confirm_sent(quote_id: str, company: dict = Depends(current_company)):
+    """The producer says the quote handed to their mail app really went out."""
+    q = await owned("quotes", quote_id, str(company["_id"]))
+    return to_json(await svc.confirm_sent(get_db(), "quote", q))

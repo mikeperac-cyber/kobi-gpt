@@ -88,8 +88,8 @@ async def test_quote_not_sent_without_approval(producer, db):
     ap = (await p["client"].get("/api/approvals")).json()
     assert [x["id"] for x in ap["quotes"]] == [q["id"]]
     r = await p["client"].post(f"/api/quotes/{q['id']}/approve")
-    assert r.status_code == 200 and r.json()["status"] == "sent" and r.json()["approved_by"]
-    assert (await db.leads.find_one({}))["status"] == "quoted"
+    assert r.status_code == 200 and r.json()["status"] == "handed_off" and r.json()["approved_by"]
+    assert (await db.leads.find_one({}))["status"] == "new"  # a hand-off waits for the producer's confirmation
     assert (await p["client"].post(f"/api/quotes/{q['id']}/approve")).status_code == 409
     assert (await p["client"].get("/api/approvals")).json()["quotes"] == []
 
@@ -234,8 +234,13 @@ class _FailLeadUpdate:
 async def test_quote_approve_lead_update_failure_reverts(producer, db, monkeypatch):
     from app.routers import quotes as qr
 
+    from app.services import outreach_service as svc
+    from tests.test_approval_gate import FakeMail
+
+    monkeypatch.setattr(svc, "get_email_provider", lambda: FakeMail())  # only a real send moves the lead
     p = await producer("Ali")
     q = (await make(p)).json()
+    await db.leads.update_one({}, {"$set": {"email": "hans@mueller.de"}})
     before = (await db.leads.find_one({}))["status"]
     monkeypatch.setattr(qr, "get_db", lambda: _FailLeadUpdate(db))
     with pytest.raises(RuntimeError):
@@ -243,15 +248,19 @@ async def test_quote_approve_lead_update_failure_reverts(producer, db, monkeypat
     d = await db.quotes.find_one({})
     assert d["status"] == "draft" and d["approved_at"] is None
     assert (await db.leads.find_one({}))["status"] == before
-    monkeypatch.undo()
+    monkeypatch.setattr(qr, "get_db", lambda: db)
     assert (await p["client"].post(f"/api/quotes/{q['id']}/approve")).status_code == 200
 
 
 async def test_message_approve_lead_update_failure_reverts(producer, db, monkeypatch):
     from app.routers import messages as mr
+    from app.services import outreach_service as svc
+    from tests.test_approval_gate import FakeMail
 
+    monkeypatch.setattr(svc, "get_email_provider", lambda: FakeMail())  # only a real send moves the lead
     p = await producer("Ali")
     lid = await lead(p)
+    await db.leads.update_one({}, {"$set": {"email": "hans@mueller.de"}})
     mid = (await db.messages.insert_one({"lead_id": lid, "company_id": p["company"]["id"], "direction": "outbound",
                                          "kind": "reply", "language": "de", "subject": "s", "body": "b",
                                          "status": "draft", "created_at": None})).inserted_id
@@ -287,7 +296,8 @@ async def test_quote_reject_and_ownership(producer):
 async def test_pipeline_stats_real_counts_own_company(producer, db):
     a, b = await producer("Ali"), await producer("Veli")
     assert (await a["client"].get("/api/pipeline/stats")).json() == {
-        "leads": 0, "messages_sent": 0, "replies": 0, "quotes_sent": 0, "won": 0}
+        "leads": 0, "messages_handed_off": 0, "messages_accepted": 0, "messages_delivered": 0, "messages_bounced": 0, "messages_failed": 0, "messages_sent_inflated": 0, "replies": 0,
+        "quotes_handed_off": 0, "quotes_accepted": 0, "quotes_delivered": 0, "quotes_bounced": 0, "quotes_failed": 0, "quotes_sent_inflated": 0, "won": 0}
     lid = await lead(a)
     await lead(b)
     cid = (await db.leads.find_one({}))["company_id"]
@@ -299,7 +309,9 @@ async def test_pipeline_stats_real_counts_own_company(producer, db):
     await a["client"].post(f"/api/quotes/{q['id']}/approve")
     await a["client"].patch(f"/api/leads/{lid}", json={"status": "won", "deal_value": 1000, "deal_currency": "EUR"})
     assert (await a["client"].get("/api/pipeline/stats")).json() == {
-        "leads": 1, "messages_sent": 1, "replies": 1, "quotes_sent": 1, "won": 1}
+        "leads": 1, "messages_handed_off": 0, "messages_accepted": 0, "messages_delivered": 0,
+        "messages_bounced": 0, "messages_failed": 0, "messages_sent_inflated": 1, "replies": 1,
+        "quotes_handed_off": 1, "quotes_accepted": 0, "quotes_delivered": 0, "quotes_bounced": 0, "quotes_failed": 0, "quotes_sent_inflated": 0, "won": 1}
 
 
 async def test_quote_pdf_freight_text_locale(producer):

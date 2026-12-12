@@ -95,7 +95,7 @@ async def reset_demo_company(db, key: str) -> dict | None:
         await db.messages.insert_one({
             "lead_id": str(lead["_id"]), "company_id": cid, "direction": "outbound", "kind": "cold", "language": "de",
             "subject": first["subject"], "body": first["body"], "body_tr": None, "translation_language": "tr",
-            "translation_fallback": True, "status": "sent", "approved_by": company["owner_id"], "approved_at": at,
+            "translation_fallback": True, "status": "handed_off", "approved_by": company["owner_id"], "approved_at": at,
             "delivery_channel": "mailto", "reject_reason": None, "fallback": True, "created_at": at})
     # warm the LLM connection for the demo; not awaited, failures are logged by spawn
     spawn(_warmup(cid))

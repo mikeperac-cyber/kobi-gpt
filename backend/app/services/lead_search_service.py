@@ -59,10 +59,11 @@ def domain_of(url: str) -> str:
     return host if "." in host else ""
 
 
-# marketplaces, trade-data and dictionary sites on any country domain (amazon.ae, ebay.ie, de.shein.com): never buyers
+# marketplaces, B2B directories, trade-data and dictionary sites on any country domain (amazon.ae, ebay.ie, de.shein.com): never buyers
 EXCLUDED_NAMES: frozenset[str] = frozenset(
     "amazon ebay etsy ubuy aliexpress alibaba temu shein walmart wish zalando otto kaufland trendyol hepsiburada "
-    "zauba volza panjiva importgenius tradeatlas importyeti reverso linguee dict leo".split()
+    "zauba volza panjiva importgenius tradeatlas importyeti reverso linguee dict leo "
+    "wlw europages kompass industrystock lieferanten faire".split()
 )
 
 

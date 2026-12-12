@@ -193,13 +193,15 @@ async def test_one_failed_batch_keeps_the_others(db, fake_llm, monkeypatch):
 
 
 @pytest.mark.parametrize("domain", ["amazon.ae", "ebay.ie", "etsy.com", "ubuy.com", "www.zauba.com",
-                                    "context.reverso.net", "de.shein.com", "temu.com", "volza.com"])
+                                    "context.reverso.net", "de.shein.com", "temu.com", "volza.com",
+                                    "wlw.at", "lieferanten.de", "faire.com", "www.industrystock.de", "kompass.at"])
 def test_marketplaces_and_data_sites_are_never_buyers(domain):
     assert ls.excluded(domain)
 
 
 def test_real_firm_with_shop_word_is_kept():
     assert not ls.excluded("kissen-import.de") and not ls.excluded("ebayer-textil.de")
+    assert not ls.excluded("textil-lieferanten-gmbh.de") and not ls.excluded("faire-mode.de")
 
 
 async def test_read_sites_appends_contact_page_text(db, fake_llm, monkeypatch):

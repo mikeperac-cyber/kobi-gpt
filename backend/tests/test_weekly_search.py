@@ -222,3 +222,14 @@ async def test_two_calls_at_once_run_the_search_once(producer, db, secret, web, 
 
 async def _ret(x):
     return x
+
+
+async def test_due_skips_a_company_without_a_market(client, db, producer, secret, web, judge):
+    p = await producer("Ali")
+    await _paid(db, p)
+    sid = await _saved(db, p)
+    await db.markets.delete_many({"company_id": p["company"]["id"]})
+    assert (await client.post(URL, headers=HDR)).json() == {"ran": None, "remaining": 0}
+    assert web.calls == 0
+    assert (await db.companies.find_one({"_id": ObjectId(p["company"]["id"])}))["billing"]["plan_credits"] == 200
+    assert (await db.saved_searches.find_one({"_id": sid}))["last_run_week"] is None  # runs once a market is set

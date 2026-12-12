@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.core.markets import CountryCode
 from app.models.company import CompanyIn
 
 
@@ -22,6 +23,10 @@ class ProductIn(BaseModel):
 
 class MarketIn(BaseModel):
     country_code: Literal["DE"]
+
+
+class MarketSet(BaseModel):
+    country_code: CountryCode | None  # None clears the market
 
 
 class OnboardingIn(BaseModel):

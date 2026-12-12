@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, Up
 
 from app.core.csvutil import MAX_IMPORT, parse_csv
 from app.core.db import get_db
+from app.core.markets import company_market, require_market
 from app.core.ratelimit import RateLimiter
 from app.core.security import current_company, current_user, owned
 from app.core.serialize import to_json
@@ -101,7 +102,7 @@ async def import_leads(body: ImportIn, company: dict = Depends(current_company))
     imported, skipped, errors = 0, 0, []
     seen = {d["email"].lower() async for d in db.leads.find({"company_id": cid, "email": {"$ne": ""}})}
     now = datetime.now(timezone.utc)
-    default_cc = ((await db.markets.find_one({"company_id": cid})) or {}).get("country_code") or "DE"
+    default_cc = await company_market(db, cid) or ""  # no market: a row without a country is skipped, never Germany
 
     for n, row in enumerate(imp["rows"], start=2):  # row 1 = header
         def get(k):
@@ -144,6 +145,7 @@ async def start_discover(body: DiscoverIn, user: dict = Depends(current_user),
                          company: dict = Depends(current_company)):
     db, cid = get_db(), str(company["_id"])
     product = await owned("products", body.product_id, cid)
+    await require_market(db, cid)  # before credits are checked: an unset market costs nothing
     more = {}
     if body.previous_job_id:
         if company.get("is_demo_company"):  # demo searches come from the demo cache and would repeat

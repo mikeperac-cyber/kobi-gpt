@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterable, Sequence
 
 from app.core.db import get_db
+from app.core.markets import market_language
 from app.core.text import EMAIL_ANY
 from app.core.serialize import public_product
 from app.models.lead import DiscoverIn, Judged, QualifyOut, QueriesOut
@@ -111,8 +112,8 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
     async def qcall(t):
         return (await generate_json(
             "lead_queries", {"product": pfields, "sector": sector or "", "country_code": country,
-                             "country_name": body.country_name, "buyer_type": body.buyer_type,
-                             "avoid_queries": list(avoid_queries)},
+                             "country_name": body.country_name, "query_language": market_language(country),
+                             "buyer_type": body.buyer_type, "avoid_queries": list(avoid_queries)},
             QueriesOut, run_type="lead_queries", company_id=cid, timeout=t, light=True)).queries
 
     queries, no_ai = await agent_steps.run_ai_step(

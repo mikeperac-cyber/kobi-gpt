@@ -75,7 +75,17 @@
     "contact": "Taleplerinizi [Platform işletmecisi iletişim e-postası] adresine iletebilirsiniz.",
     "placeholderNote": "Köşeli parantezli alanlar yayın öncesinde platform işletmecisi tarafından doldurulmalıdır."
   },
+  "market": {
+    "gate": {
+      "title": "Hedef pazarınızı seçin",
+      "body": "Alıcı bulma, vitrin, teklif ve uyum kontrolü seçtiğiniz ülkeye göre çalışır. Ürününüzü satmak istediğiniz ülkeyi seçin; istediğiniz zaman değiştirebilirsiniz.",
+      "label": "Hedef pazar",
+      "placeholder": "Ülke seçin",
+      "save": "Kaydet ve devam et"
+    }
+  },
   "errors": {
+    "market_unset": "Önce hedef pazarınızı seçin.",
     "send_failed": "E-posta gönderilemedi. Mesaj taslak olarak duruyor, birkaç dakika sonra tekrar deneyin.",
     "not_won": "Bu işlem yalnızca satışı gerçekleşen alıcılar için kullanılabilir.",
     "conflict_retry": "Kayıt bu arada değişti. Sayfayı yenileyip tekrar deneyin.",

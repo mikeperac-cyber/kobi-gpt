@@ -75,7 +75,17 @@
     "contact": "Send your requests to [Platform operator contact email].",
     "placeholderNote": "Fields in square brackets must be completed by the platform operator before launch."
   },
+  "market": {
+    "gate": {
+      "title": "Choose your target market",
+      "body": "Buyer search, the storefront, quotes and compliance checks all work for the country you choose. Pick the country you want to sell to; you can change it any time.",
+      "label": "Target market",
+      "placeholder": "Choose a country",
+      "save": "Save and continue"
+    }
+  },
   "errors": {
+    "market_unset": "Choose your target market first.",
     "send_failed": "The email could not be sent. The message is still a draft; try again in a few minutes.",
     "not_won": "This action is only available for won buyers (closed sales).",
     "conflict_retry": "This record changed meanwhile; refresh and try again.",

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pymongo.errors import DuplicateKeyError
 
 from app.core.db import get_db
+from app.core.markets import company_market, set_market
 from app.core.security import current_company, current_user
 from app.core.serialize import owner_product, to_json
 from app.services.upload_registry import require_owned
@@ -12,7 +13,7 @@ from app.models.onboarding_draft import OnboardingDraftIn, OnboardingDraftOut, c
 from app.services import agent_steps
 from app.services.llm_service import generate_json
 from app.services.storage_service import get_storage
-from app.models.product import OnboardingIn
+from app.models.product import MarketSet, OnboardingIn
 
 router = APIRouter()
 
@@ -49,6 +50,17 @@ async def onboarding(body: OnboardingIn, user: dict = Depends(current_user)):
                                  "languages": ["de", "en"], "status": "active"})
     return {"company": to_json(company), "product": owner_product(product),
             "market": {"country_code": body.market.country_code}}
+
+
+@router.get("/market")
+async def get_market(company: dict = Depends(current_company)):
+    return {"country_code": await company_market(get_db(), str(company["_id"]))}
+
+
+@router.put("/market")
+async def put_market(body: MarketSet, company: dict = Depends(current_company)):
+    await set_market(get_db(), str(company["_id"]), body.country_code)
+    return {"country_code": body.country_code}
 
 
 @router.get("/company")

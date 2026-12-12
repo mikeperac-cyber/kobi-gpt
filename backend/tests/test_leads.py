@@ -206,3 +206,16 @@ async def test_import_maps_phone(producer, db):
                                                 "source_note": "Messe"})
     assert r.json()["imported"] == 1 and r.json()["errors"] == [{"row": 3, "reason": "bad_phone"}]
     assert (await db.leads.find_one({"company_name": "A GmbH"}))["phone"] == "+49401234567"
+
+
+async def test_csv_row_without_country_uses_the_market_and_never_germany(producer, db):
+    p = await producer("Ali")
+    c = p["client"]
+    await c.put("/api/market", json={"country_code": "FR"})
+    fid = (await _prev(c, b"Firma,Land\nA SARL,\n")).json()["file_id"]
+    r = await c.post("/api/leads/import", json={"file_id": fid, "mapping": MAP, "source_note": "Salon"})
+    assert r.json()["imported"] == 1 and (await db.leads.find_one({"company_name": "A SARL"}))["country"] == "FR"
+    await c.put("/api/market", json={"country_code": None})
+    fid = (await _prev(c, b"Firma,Land\nB GmbH,\n")).json()["file_id"]
+    r = await c.post("/api/leads/import", json={"file_id": fid, "mapping": MAP, "source_note": "Messe"})
+    assert r.json()["imported"] == 0 and r.json()["errors"] == [{"row": 2, "reason": "bad_country"}]

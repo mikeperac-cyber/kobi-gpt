@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.core.markets import CountryCode
 from app.core.text import normalize_phone
 
 STATUSES = ["new", "draft_ready", "sent", "replied", "quoted", "won", "lost", "do_not_contact"]
@@ -59,7 +60,7 @@ BUYER_TYPES = ["importer", "distributor", "wholesaler", "retailer"]
 
 class DiscoverIn(BaseModel):
     product_id: str
-    country: str = Field(pattern=r"^[A-Za-z]{2}$")
+    country: CountryCode
     country_name: str = Field(min_length=1, max_length=60)
     buyer_type: Literal[*BUYER_TYPES]  # type: ignore[valid-type]
     previous_job_id: str | None = None  # "find more": skip what that search showed

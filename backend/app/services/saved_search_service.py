@@ -7,6 +7,7 @@ from fastapi import HTTPException
 
 from app.core.config import get_settings
 from app.core.db import get_db
+from app.core.markets import company_market
 from app.models.lead import DiscoverIn
 from app.services import agent_steps, billing_service, outreach_service
 from app.services.lead_discovery_service import STEPS, discover
@@ -93,7 +94,8 @@ async def _due(db, week: str) -> list[tuple[dict, dict]]:
     async for saved in db.saved_searches.find({"active": True}):
         cid = saved["company_id"]
         if cid not in companies:
-            companies[cid] = await db.companies.find_one({"_id": ObjectId(cid)})
+            # no target market: not due (and not charged) until the producer picks one
+            companies[cid] = await company_market(db, cid) and await db.companies.find_one({"_id": ObjectId(cid)})
         if companies[cid] and is_due(saved, companies[cid], week):
             out.append((saved, companies[cid]))
     return sorted(out, key=lambda x: _ts(x[0].get("last_run_at")))

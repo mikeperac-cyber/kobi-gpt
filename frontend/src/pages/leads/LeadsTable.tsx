@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button'
 import Select from '../../components/ui/Select'
 import { PageSkeleton } from '../../components/ui/Skeleton'
 import DemoBadge from '../../components/DemoBadge'
+import MarketGate from '../../components/MarketGate'
 import { formatDate } from '../../i18n/format'
 import CsvImport from './CsvImport'
 import LeadFinder from './LeadFinder'
@@ -72,8 +73,8 @@ export default function LeadsTable() {
         </label>
       </div>
       {panel === 'csv' && <CsvImport onDone={load} onCancel={() => setPanel('')} />}
-      {panel === 'find' && <LeadFinder key={find ?? ''} initialJobId={find || null} onDone={load}
-        onCancel={() => setPanel('')} />}
+      {panel === 'find' && <MarketGate onCancel={() => setPanel('')}>{(market) => <LeadFinder key={find ?? ''} market={market}
+        initialJobId={find || null} onDone={load} onCancel={() => setPanel('')} />}</MarketGate>}
       {panel === 'form' && <LeadForm onDone={() => { setPanel(''); void load() }} onCancel={() => setPanel('')} />}
       {failed && <p role="alert" className="text-brand font-semibold">{t('errors.network')}</p>}
       {!leads && !failed && <PageSkeleton />}

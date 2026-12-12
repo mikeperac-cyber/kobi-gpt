@@ -29,12 +29,13 @@ interface FinderResult {
 }
 interface Billing { plan: string; demo?: boolean; prices?: Record<string, number> }
 
-/** initialJobId: open a finished search's results (the weekly search link, /leads?find=<job id>). */
-export default function LeadFinder({ onDone, onCancel, initialJobId = null }: { onDone(): void; onCancel(): void; initialJobId?: string | null }) {
+/** market: the company's target market, the default country (MarketGate only renders this once one is set).
+ *  initialJobId: open a finished search's results (the weekly search link, /leads?find=<job id>). */
+export default function LeadFinder({ market, onDone, onCancel, initialJobId = null }: { market: string; onDone(): void; onCancel(): void; initialJobId?: string | null }) {
   const { t, i18n } = useTranslation()
   const [products, setProducts] = useState<{ id: string; name_tr: string }[]>([])
   const [productId, setProductId] = useState('')
-  const [country, setCountry] = useState('DE')
+  const [country, setCountry] = useState(market)
   const [buyerType, setBuyerType] = useState<string>('importer')
   const [jobId, setJobId] = useState<string | null>(initialJobId)
   const [billing, setBilling] = useState<Billing | null>(null)
@@ -51,8 +52,6 @@ export default function LeadFinder({ onDone, onCancel, initialJobId = null }: { 
     api<{ id: string; name_tr: string }[]>('/api/products')
       .then((p) => { setProducts(p); setProductId((cur) => cur || p[0]?.id || '') })
       .catch(() => setErr(t('errors.network')))
-    // the company's target market is the default country; DE stays when it cannot be read
-    api<{ company: { country_code?: string } }>('/api/dashboard').then((d) => d.company.country_code && setCountry(d.company.country_code)).catch(() => undefined)
     api<Billing>('/api/billing').then(setBilling).catch(() => undefined)
   }, [t])
 

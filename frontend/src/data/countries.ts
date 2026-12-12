@@ -1,8 +1,9 @@
-// ISO-2 codes of common Turkish export markets; DE first because it is the default market.
+// ISO-2 codes of common Turkish export markets, alphabetical. No default: a company picks one or none.
+// Keep in step with backend/app/core/markets.py MARKETS (tests/test_markets.py checks).
 export const EXPORT_COUNTRIES = [
-  'DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'AT', 'CH', 'GB', 'PL', 'RO', 'BG', 'GR', 'SE', 'DK',
-  'AE', 'SA', 'QA', 'KW', 'IQ', 'IL', 'EG', 'MA', 'DZ', 'TN', 'NG', 'ZA',
-  'US', 'CA', 'MX', 'BR', 'CL', 'AZ', 'GE', 'KZ', 'RU', 'UA', 'CN', 'JP', 'KR', 'IN', 'AU',
+  'AE', 'AT', 'AU', 'AZ', 'BE', 'BG', 'BR', 'CA', 'CH', 'CL', 'CN', 'DE', 'DK', 'DZ',
+  'EG', 'ES', 'FR', 'GB', 'GE', 'GR', 'IL', 'IN', 'IQ', 'IT', 'JP', 'KR', 'KW', 'KZ',
+  'MA', 'MX', 'NG', 'NL', 'PL', 'QA', 'RO', 'RU', 'SA', 'SE', 'TN', 'UA', 'US', 'ZA',
 ]
 
 export function countryName(code: string, lang: string): string {

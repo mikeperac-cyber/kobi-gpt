@@ -33,7 +33,7 @@ async def unique_slug(db, base: str, exclude_id: str | None = None) -> str:
 
 
 def compute_missing(cfg: SiteConfig) -> list[str]:
-    """Dotted paths of facts that are None (or no incoterms) in de/en; language prefix dropped, deduped."""
+    """Dotted paths of facts that are None (or no incoterms) in the buyer languages; language prefix dropped, deduped."""
     found: list[str] = []
 
     def walk(v, path: str) -> None:
@@ -49,8 +49,7 @@ def compute_missing(cfg: SiteConfig) -> list[str]:
                 if isinstance(x, dict):
                     walk(x, f"{path}.{i}")
 
-    for lang in ("de", "en"):
-        c = getattr(cfg, lang)
+    for _, _, c in cfg.slots():
         walk(c.model_dump(), "")
         if len(c.why_us) < 3:
             found.append("why_us")
@@ -59,9 +58,8 @@ def compute_missing(cfg: SiteConfig) -> list[str]:
 
 def publish_blockers(cfg: SiteConfig) -> list[str]:
     """Facts a buyer page cannot go live without; optional facts (year, lead time, ...) never block."""
-    out = [] if cfg.de.products else ["products"]
-    for lang in ("de", "en"):
-        c = getattr(cfg, lang)
+    out = [] if (cfg.local or cfg.en).products else ["products"]
+    for _, lang, c in cfg.slots():  # prefixed with the language code: "fr.hero.headline"
         for path, v in (("hero.headline", c.hero.headline), ("about.story", c.about.story), ("rfq.intro", c.rfq.intro)):
             if not (v or "").strip():
                 out.append(f"{lang}.{path}")
@@ -140,28 +138,30 @@ def _content(t: dict, company: dict, products: list[dict], intake: IntakeIn | No
 
 
 def fallback_site_config(company: dict, products: list[dict], positioning: str, ui_language: str,
-                         intake: IntakeIn | None = None) -> SiteConfig:
-    """Deterministic, facts-only config. de/en are never built from the producer's Turkish prose."""
-    de = _content(_TEMPLATES["de"], company, products, intake, None, "de")
+                         intake: IntakeIn | None = None, local_lang: str | None = None) -> SiteConfig:
+    """Deterministic, facts-only config, never built from the producer's Turkish prose. The local slot exists only
+    where a ready-made template exists for the market language; otherwise the page is English only."""
+    tpl = _TEMPLATES.get(local_lang) if local_lang not in ("en", "tr") else None  # en has its own slot; tr is the review copy
+    local = _content(tpl, company, products, intake, None, local_lang) if tpl else None
     en = _content(_TEMPLATES["en"], company, products, intake, None, "en")
     if ui_language == "tr":
         review = _content(_TEMPLATES["tr"], company, products, intake, company.get("description_tr") or "")
     else:
         review = en.model_copy(deep=True)
     cfg = SiteConfig(
-        de=de, en=en, review=review, review_language="tr" if ui_language == "tr" else "en",
+        local=local, local_lang=local_lang if local else None, en=en, review=review, review_language="tr" if ui_language == "tr" else "en",
         slug_suggestion=slugify_tr(company.get("name", "")), template=template_for_sector(company.get("sector", "")),
         positioning=positioning)
     refresh_checks(cfg)
     return cfg
 
 
-def drop_untranslated_names(cfg: SiteConfig, products: list[dict], langs: tuple[str, ...] = ("de", "en")) -> None:
+def drop_untranslated_names(cfg: SiteConfig, products: list[dict], slots: tuple[str, ...] = ("local", "en")) -> None:
     """Null model-written product names left in Turkish (and a short line built from them); recompute checks.
     Only for model output: a name the producer typed in the editor is never touched."""
     tr = {str(p.get("id") or p["_id"]): p.get("name_tr") or "" for p in products}
-    for c in (getattr(cfg, lang) for lang in langs):
-        for b in c.products:
+    for c in (getattr(cfg, s) for s in slots):
+        for b in (c.products if c else []):
             name_tr = tr_fold(tr.get(b.product_id, "")).strip()
             if name_tr and b.name and tr_fold(b.name).strip() == name_tr:
                 b.name = None
@@ -177,6 +177,7 @@ from datetime import datetime, timezone  # noqa: E402
 from pydantic import BaseModel, TypeAdapter, field_validator  # noqa: E402
 from pymongo.errors import DuplicateKeyError  # noqa: E402
 
+from app.core.markets import market_language  # noqa: E402
 from app.core.serialize import public_product  # noqa: E402
 from app.models.storefront import (  # noqa: E402
     About, ExportInfo, Footer, Hero, MarketAdaptation, ProductAnalysis, Rfq, Seo)
@@ -197,7 +198,7 @@ class _Content(LocalizedContent):
 
 
 class ContentOut(BaseModel):
-    de: _Content
+    local: _Content | None = None
     en: _Content
     review: _Content
     slug_suggestion: str | None = None
@@ -244,9 +245,12 @@ def _floors(products: list[dict]) -> list[float]:
 
 
 async def generate_site_config(job_id: str, company: dict, products: list[dict], intake: IntakeIn,
-                               ui_language: str) -> SiteConfig:
+                               ui_language: str, market: str) -> SiteConfig:
     floors, cid = _floors(products), str(company["_id"])
-    base = _ctx(company, products, ui_language, intake=intake.model_dump())
+    lang = market_language(market)
+    local_lang = None if lang == "en" else lang  # English-language market: English only
+    base = _ctx(company, products, ui_language, intake=intake.model_dump(), market=market,
+                local_lang=local_lang or "none")
     pub = [public_product(p) for p in products]
 
     async def llm(name, schema, t, **extra):
@@ -256,7 +260,7 @@ async def generate_site_config(job_id: str, company: dict, products: list[dict],
     async def analysis_call(t):
         return await llm("sf_product_analysis", ProductAnalysis, t)
 
-    disc = (",".join(str(p["_id"]) for p in products), intake.positioning)  # not the free-text intake
+    disc = (",".join(str(p["_id"]) for p in products), intake.positioning, market)  # not the free-text intake
 
     def key(step):
         return agent_steps.cache_key(step, ui_language, *disc)
@@ -278,8 +282,8 @@ async def generate_site_config(job_id: str, company: dict, products: list[dict],
         return out
 
     def content_fallback():
-        f = fallback_site_config(company, pub, intake.positioning, ui_language, intake)
-        return ContentOut.model_validate({**f.model_dump(include={"de", "en", "review", "slug_suggestion"})})
+        f = fallback_site_config(company, pub, intake.positioning, ui_language, intake, local_lang)
+        return ContentOut.model_validate({**f.model_dump(include={"local", "en", "review", "slug_suggestion"})})
 
     out, _ = await agent_steps.run_ai_step(job_id, "content", company, content_call, content_fallback,
                                          key("content"), ContentOut.model_validate, action="storefront")
@@ -289,27 +293,30 @@ async def generate_site_config(job_id: str, company: dict, products: list[dict],
     await agent_steps._set_step(job_id, "theme", status="done", source="template", elapsed_ms=0)
 
     photos = {str(p["_id"]): p.get("photos") or [] for p in products}
-    for b in (*out.de.products, *out.en.products, *out.review.products):
+    local = out.local if local_lang else None  # a stray local text for an English market is dropped
+    for b in (*(local.products if local else []), *out.en.products, *out.review.products):
         b.photos = list(photos.get(b.product_id, b.photos))
-    out.de.hero.cta, out.en.hero.cta = CTA["de"], CTA["en"]
-    cfg = SiteConfig(de=out.de, en=out.en, review=out.review, review_language=ui_language,
+    cfg = SiteConfig(local=local, local_lang=local_lang if local else None, en=out.en, review=out.review,
+                     review_language=ui_language,
                      slug_suggestion=slugify_tr(out.slug_suggestion or company.get("name", "")),
                      template=template_for_sector(company.get("sector", "")), positioning=intake.positioning)
+    for _, code, c in cfg.slots():
+        c.hero.cta = CTA.get(code, c.hero.cta)  # fixed wording where we have it; the model's elsewhere
     drop_untranslated_names(cfg, products)
     return cfg
 
 
-async def save_generated(db, company: dict, cfg: SiteConfig) -> dict:
-    """One storefront per (company, DE). Regenerating keeps status and slug (a published URL must not move)."""
+async def save_generated(db, company: dict, cfg: SiteConfig, market: str) -> dict:
+    """One storefront per company, made for `market`. Regenerating keeps status and slug (a published URL must not move)."""
     now, cid = datetime.now(timezone.utc), str(company["_id"])
-    data = {"site_config": cfg.model_dump(), "template": cfg.template, "updated_at": now}
-    existing = await db.storefronts.find_one({"company_id": cid, "country": "DE"})
+    data = {"site_config": cfg.model_dump(), "template": cfg.template, "country": market, "updated_at": now}
+    existing = await db.storefronts.find_one({"company_id": cid})
     if existing:
         await db.storefronts.update_one({"_id": existing["_id"]}, {"$set": data})
         return await db.storefronts.find_one({"_id": existing["_id"]})
     base = company.get("storefront_slug") or cfg.slug_suggestion or slugify_tr(company.get("name", ""))
     for _ in range(2):  # the unique index closes the check-then-insert race; retry once
-        doc = {**data, "company_id": cid, "country": "DE", "status": "draft", "published_at": None,
+        doc = {**data, "company_id": cid, "status": "draft", "published_at": None,
                "slug": await unique_slug(db, base), "created_at": now}
         try:
             doc["_id"] = (await db.storefronts.insert_one(doc)).inserted_id
@@ -319,12 +326,13 @@ async def save_generated(db, company: dict, cfg: SiteConfig) -> dict:
     raise RuntimeError("could not allocate a unique slug")
 
 
-async def regenerate_section(company: dict, products: list[dict], cfg: SiteConfig, section: str, lang: str,
+async def regenerate_section(company: dict, products: list[dict], cfg: SiteConfig, section: str, slot: str,
                              instruction: str | None, ui_language: str) -> tuple[object, bool, str]:
-    """Returns (section as plain JSON, used_fallback, source); the unchanged section comes back on fallback.
-    A demo-cache hit counts as a success (fallback False, source "cache")."""
+    """Rewrites one section of one slot ("local" or "en"). Returns (section as plain JSON, used_fallback, source);
+    the unchanged section comes back on fallback. A demo-cache hit counts as a success (fallback False, source "cache")."""
     adapter = TypeAdapter(_SECTION_TYPES[section])
-    current = adapter.dump_python(getattr(getattr(cfg, lang), section), mode="json")
+    lang = (cfg.local_lang or "") if slot == "local" else "en"
+    current = adapter.dump_python(getattr(getattr(cfg, slot), section), mode="json")
     floors = _floors(products)
 
     def check(new):  # also runs on a cache hit
@@ -363,7 +371,7 @@ async def regenerate_section(company: dict, products: list[dict], cfg: SiteConfi
             source, fb = "cache", False
         else:
             source = "template"
-    if section == "hero":
+    if section == "hero" and lang in CTA:
         new["cta"] = CTA[lang]
     return new, fb, source
 

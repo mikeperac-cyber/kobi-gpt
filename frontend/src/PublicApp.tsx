@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import PublicStorefront from './storefront/PublicStorefront'
-import { STR } from './storefront/strings'
+import { str } from './storefront/strings'
 
 const Legal = lazy(() => import('./storefront/LegalPages'))
 
@@ -19,12 +19,11 @@ export default function PublicApp() {
   )
 }
 
-/** Unknown public path: no language is known here, so say it in both buyer languages. */
+/** Unknown public path: no market is known here, so say it in English. */
 function PublicNotFound() {
   return (
     <div className="p-8 text-center space-y-1">
-      <p lang="de">{STR.de.notFound}</p>
-      <p lang="en">{STR.en.notFound}</p>
+      <p lang="en">{str('en').notFound}</p>
     </div>
   )
 }

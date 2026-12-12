@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { PageSkeleton } from '../../components/ui/Skeleton'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError } from '../../api/client'
+import MarketGate from '../../components/MarketGate'
 import Button from '../../components/ui/Button'
 import type { Storefront } from '../../storefront/types'
 import Editor from './Editor'
@@ -30,7 +31,8 @@ export default function StorefrontPage() {
     case 'error': return (
       <div className="space-y-3"><p>{t(view.key)}</p><Button onClick={() => { setView({ kind: 'loading' }); void load() }}>{t('common.retry')}</Button></div>
     )
-    case 'intake': return <Intake initial={lastIntake} onSubmitted={setLastIntake} onDone={() => void load()} onCancel={undefined} />
+    // a storefront is written for one market: choose it first
+    case 'intake': return <MarketGate>{() => <Intake initial={lastIntake} onSubmitted={setLastIntake} onDone={() => void load()} onCancel={undefined} />}</MarketGate>
     case 'edit': return <Editor key={view.sf._id} initial={view.sf} onPublished={(slug) => setView({ kind: 'done', slug, sf: view.sf })} onRestart={() => setView({ kind: 'intake' })} />
     case 'done': return <PublishSuccess slug={view.slug} onBack={() => void load()} />
   }

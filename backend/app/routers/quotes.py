@@ -144,11 +144,13 @@ def _public_parts(company: dict, q: dict, lead: dict) -> tuple[dict, dict]:
 
 async def _product_name(db, company: dict, product: dict, lang: str) -> str:
     """Buyer documents use the storefront's translated name; Turkish only when no translation exists."""
-    if lang in ("de", "en"):
-        sf = await db.storefronts.find_one({"company_id": str(company["_id"])}) or {}
-        for blk in ((sf.get("site_config") or {}).get(lang) or {}).get("products") or []:
-            if blk.get("product_id") == str(product.get("_id")) and blk.get("name"):
-                return blk["name"]
+    sf = await db.storefronts.find_one({"company_id": str(company["_id"])}) or {}
+    sc = sf.get("site_config") or {}
+    local_lang = sc.get("local_lang") or ("de" if sc.get("de") else None)  # pages from before target markets
+    slot = sc.get("en") if lang == "en" else (sc.get("local") or sc.get("de")) if lang == local_lang else None
+    for blk in (slot or {}).get("products") or []:
+        if blk.get("product_id") == str(product.get("_id")) and blk.get("name"):
+            return blk["name"]
     return public_product(product).get("name_tr") or ""
 
 

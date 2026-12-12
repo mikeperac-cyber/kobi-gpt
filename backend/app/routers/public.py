@@ -1,7 +1,6 @@
 import html
 import json
 from datetime import datetime, timezone
-from typing import Literal
 
 from bson import ObjectId
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -15,6 +14,7 @@ from app.core.text import EMAIL as _EMAIL
 from app.core.text import normalize_phone
 from app.core.clock import tr_today
 from app.core.security import current_user
+from app.models.storefront import SiteConfig
 from app.services import analytics_service
 from app.services.scoring import score_for_company
 from app.services.verification_service import public_trust
@@ -90,13 +90,14 @@ async def _is_owner(request: Request, co: dict) -> bool:
 async def get_storefront(slug: str, request: Request):
     doc = await _published(slug)
     co, cfg = await _company(doc), doc["site_config"]
+    sc = SiteConfig.model_validate(cfg)  # reads old German-only pages as local/de too
     if not analytics_service.is_bot(request.headers.get("user-agent")) and not await _is_owner(request, co):
         await analytics_service.record_view(get_db(), str(doc["_id"]))
     contact = co.get("contact") or {}
     pub_contact = {k: contact.get(k) for k in ("phone", "email", "website")}
     return {  # explicit allow-list: never serialize the raw docs
         "slug": doc["slug"],
-        "site_config": {"de": cfg.get("de"), "en": cfg.get("en"), "template": cfg.get("template")},
+        "site_config": {**sc.model_dump(include={"local", "local_lang", "en"}), "template": cfg.get("template")},
         "company": {"name": co.get("name"), "city": co.get("city"), "logo_url": co.get("logo_url"),
                     "contact": pub_contact, "founded_year": co.get("founded_year"),
                     # a judge must never dial an invented seed number: demo companies use the presenter's phone
@@ -108,14 +109,18 @@ async def get_storefront(slug: str, request: Request):
     }
 
 
-_LOCALE = {"de": "de_DE", "en": "en_GB"}
+_LOCALE = {"de": "de_DE", "fr": "fr_FR", "nl": "nl_NL", "it": "it_IT", "es": "es_ES", "pl": "pl_PL", "en": "en_GB"}
 
 
 @router.get("/storefronts/{slug}/share", response_class=HTMLResponse)
-async def share_page(slug: str, lang: Literal["de", "en"] = "de"):
-    """Link-preview page for chat apps and crawlers (they do not run the React app); humans are sent on."""
+async def share_page(slug: str, lang: str | None = None):
+    """Link-preview page for chat apps and crawlers (they do not run the React app); humans are sent on.
+    Defaults to the page's market language; ?lang=en for English."""
     doc = await _published(slug)
-    co, c = await _company(doc), doc["site_config"].get(lang) or {}
+    sc = SiteConfig.model_validate(doc["site_config"])
+    slot = sc.local if lang != "en" and sc.local else sc.en
+    lang = sc.local_lang if slot is sc.local else "en"
+    co, c = await _company(doc), slot.model_dump(mode="json")
     origin = get_settings().frontend_origin.rstrip("/")
     url = f"{origin}/s/{slug}"
     seo, hero = c.get("seo") or {}, c.get("hero") or {}
@@ -129,7 +134,7 @@ async def share_page(slug: str, lang: Literal["de", "en"] = "de"):
         org["logo"] = origin + co["logo_url"]
     e = lambda v: html.escape(str(v), quote=True)  # noqa: E731
     meta = [("name", "description", desc), ("property", "og:type", "website"), ("property", "og:title", title),
-            ("property", "og:description", desc), ("property", "og:url", url), ("property", "og:locale", _LOCALE[lang]),
+            ("property", "og:description", desc), ("property", "og:url", url), ("property", "og:locale", _LOCALE.get(lang, lang)),
             ("name", "twitter:card", "summary_large_image"), ("name", "twitter:title", title)]
     if img:
         meta.append(("property", "og:image", origin + img))

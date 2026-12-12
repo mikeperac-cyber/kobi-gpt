@@ -10,10 +10,10 @@ INTAKE = {"text": "Geleneksel kavrulmuş Antep fıstığı", "positioning": "b2b
 
 
 def _fixture(p, ui="tr", mutate=None):
-    cfg = fallback_site_config(p["company"], [public_product(p["product"])], "b2b", ui).model_dump()
-    cfg["de"]["hero"]["headline"] = "LLM Pistazien"
-    cfg["de"]["hero"]["cta"] = "Jetzt kaufen"  # must be forced
-    cfg["de"]["why_us"] = ["a", "b", "c", "d", "e", "f"]  # must be truncated to 4
+    cfg = fallback_site_config(p["company"], [public_product(p["product"])], "b2b", ui, local_lang="de").model_dump()
+    cfg["local"]["hero"]["headline"] = "LLM Pistazien"
+    cfg["local"]["hero"]["cta"] = "Jetzt kaufen"  # must be forced
+    cfg["local"]["why_us"] = ["a", "b", "c", "d", "e", "f"]  # must be truncated to 4
     cfg["en"]["export_info"]["lead_time"] = None
     cfg["missing"] = []
     if mutate:
@@ -26,7 +26,7 @@ def _llm(p, **kw):
         if prompt.startswith("# sf_product_analysis"):
             return json.dumps({"attributes": ["x"], "selling_points": [], "quality_signals": [], "buyer_types": []})
         if prompt.startswith("# sf_market_adaptation"):
-            return json.dumps({"key_messages_de": ["m"], "avoid": ["weltbeste"]})
+            return json.dumps({"key_messages_local": ["m"], "avoid": ["weltbeste"]})
         if prompt.startswith("# sf_content"):
             return json.dumps(_fixture(p, **kw))
         if prompt.startswith("# sf_regen_section"):
@@ -58,9 +58,9 @@ async def test_generate_happy_path(producer, fake_llm, db):
     sf = (await p["client"].get("/api/storefronts/mine")).json()
     assert sf["status"] == "draft" and sf["country"] == "DE" and sf["slug"] == "bozkurt-gida"
     cfg = sf["site_config"]
-    assert cfg["de"]["hero"]["headline"] == "LLM Pistazien"
-    assert cfg["de"]["hero"]["cta"] == "Angebot anfordern" and cfg["en"]["hero"]["cta"] == "Request a quote"
-    assert cfg["de"]["why_us"] == ["a", "b", "c", "d"]
+    assert cfg["local"]["hero"]["headline"] == "LLM Pistazien"
+    assert cfg["local"]["hero"]["cta"] == "Angebot anfordern" and cfg["en"]["hero"]["cta"] == "Request a quote"
+    assert cfg["local"]["why_us"] == ["a", "b", "c", "d"]
     assert cfg["template"] == "natural" and cfg["review_language"] == "tr"
     assert_no_floor(sf)
 
@@ -71,7 +71,7 @@ async def test_generate_falls_back_when_llm_fails(producer, db):
     assert job["status"] == "done"
     assert [s["status"] for s in job["steps"]] == ["fallback"] * 3 + ["done"]
     sf = (await p["client"].get("/api/storefronts/mine")).json()
-    assert sf["site_config"]["de"]["hero"]["headline"] == "Bozkurt Gıda"
+    assert sf["site_config"]["local"]["hero"]["headline"] == "Bozkurt Gıda"
 
 
 async def test_generation_prompts_exclude_floor(producer, fake_llm):
@@ -85,11 +85,11 @@ async def test_generation_prompts_exclude_floor(producer, fake_llm):
 
 async def test_content_with_floor_value_uses_fallback(producer, fake_llm):
     p = await producer("Ali")
-    fake_llm.responses = _llm(p, mutate=lambda c: c["de"]["hero"].update(subheadline="Ab 9,5 EUR"))
+    fake_llm.responses = _llm(p, mutate=lambda c: c["local"]["hero"].update(subheadline="Ab 9,5 EUR"))
     job = await _generate(p)
     assert [s["status"] for s in job["steps"]][2] == "fallback"
     sf = (await p["client"].get("/api/storefronts/mine")).json()
-    assert sf["site_config"]["de"]["hero"]["subheadline"] != "Ab 9,5 EUR"
+    assert sf["site_config"]["local"]["hero"]["subheadline"] != "Ab 9,5 EUR"
 
 
 async def test_ui_language_in_prompts(producer, fake_llm):
@@ -116,14 +116,14 @@ async def test_regenerate_section_passes_instruction(producer, fake_llm):
     fake_llm.responses = _llm(p)
     await _generate(p)
     fake_llm.prompts.clear()
-    body = {"section": "hero", "lang": "de", "instruction": "kürzer bitte"}
+    body = {"section": "hero", "lang": "local", "instruction": "kürzer bitte"}
     r = await p["client"].post("/api/storefronts/mine/regenerate-section", json=body)
     assert r.status_code == 200, r.text
     assert "kürzer bitte" in fake_llm.prompts[0] and "ui_language: tr" in fake_llm.prompts[0]
     assert r.json()["fallback"] is False and r.json()["section"]["headline"] == "Neu"
     assert r.json()["section"]["cta"] == "Angebot anfordern"
     sf = (await p["client"].get("/api/storefronts/mine")).json()
-    assert sf["site_config"]["de"]["hero"]["headline"] == "Neu"
+    assert sf["site_config"]["local"]["hero"]["headline"] == "Neu"
 
 
 async def test_regenerate_section_fallback_unchanged(producer, fake_llm):
@@ -178,10 +178,10 @@ async def test_regen_products_uses_db_photos_and_ids(producer, fake_llm):
     await _generate(p)
     good = {"product_id": p["product"]["id"], "name": "N", "photos": ["http://evil/x.png"]}
     fake_llm.responses = lambda _: json.dumps({"content": [good, {"product_id": "invented", "name": "X"}]})
-    r = await p["client"].post("/api/storefronts/mine/regenerate-section", json={"section": "products", "lang": "de"})
+    r = await p["client"].post("/api/storefronts/mine/regenerate-section", json={"section": "products", "lang": "local"})
     assert r.status_code == 200 and r.json()["fallback"] is False
     sf = (await p["client"].get("/api/storefronts/mine")).json()
-    blocks = sf["site_config"]["de"]["products"]
+    blocks = sf["site_config"]["local"]["products"]
     assert [b["product_id"] for b in blocks] == [p["product"]["id"]]
     assert blocks[0]["photos"] == ["/uploads/products/a.webp"]
 
@@ -194,7 +194,7 @@ async def test_put_junk_slug_and_cross_company_404(producer, fake_llm):
     body = {"site_config": sf["site_config"], "slug": "!!!", "template": "natural"}
     assert (await a["client"].put("/api/storefronts/mine", json=body)).json()["slug"] == "shop"
     assert (await b["client"].put("/api/storefronts/mine", json=body)).status_code == 404  # b has none
-    r = await b["client"].post("/api/storefronts/mine/regenerate-section", json={"section": "seo", "lang": "de"})
+    r = await b["client"].post("/api/storefronts/mine/regenerate-section", json={"section": "seo", "lang": "local"})
     assert r.status_code == 404
 
 
@@ -205,14 +205,14 @@ async def test_regenerate_section_cache_hit_is_persisted(producer, fake_llm, db)
     await db.companies.update_one({"_id": ObjectId(p["company"]["id"])}, {"$set": {"is_demo_company": True}})
     fake_llm.responses = _llm(p)
     await _generate(p)
-    body = {"section": "hero", "lang": "de"}
+    body = {"section": "hero", "lang": "local"}
     await p["client"].post("/api/storefronts/mine/regenerate-section", json=body)  # live success fills the cache
-    await db.storefronts.update_many({}, {"$set": {"site_config.de.hero.headline": "Alt"}})
+    await db.storefronts.update_many({}, {"$set": {"site_config.local.hero.headline": "Alt"}})
     fake_llm.responses = [LLMProviderError("x")] * 3
     r = (await p["client"].post("/api/storefronts/mine/regenerate-section", json=body)).json()
     assert r["fallback"] is False and r["source"] == "cache" and r["section"]["headline"] == "Neu"
     sf = (await p["client"].get("/api/storefronts/mine")).json()
-    assert sf["site_config"]["de"]["hero"]["headline"] == "Neu"
+    assert sf["site_config"]["local"]["hero"]["headline"] == "Neu"
 
 
 async def test_llm_turkish_name_is_dropped(producer, fake_llm):
@@ -220,12 +220,12 @@ async def test_llm_turkish_name_is_dropped(producer, fake_llm):
     tr = p["product"]["name_tr"]
 
     def mutate(c):
-        c["de"]["products"][0]["name"] = tr
+        c["local"]["products"][0]["name"] = tr
         c["en"]["products"][0]["name"] = "Pistachios"
     fake_llm.responses = _llm(p, mutate=mutate)
     assert (await _generate(p))["status"] == "done"
     cfg = (await p["client"].get("/api/storefronts/mine")).json()["site_config"]
-    assert cfg["de"]["products"][0]["name"] is None and cfg["en"]["products"][0]["name"] == "Pistachios"
+    assert cfg["local"]["products"][0]["name"] is None and cfg["en"]["products"][0]["name"] == "Pistachios"
     assert "products.0.name" in cfg["missing"]
 
 
@@ -235,13 +235,13 @@ async def test_producer_typed_name_is_kept_even_if_identical(producer, fake_llm)
     await _generate(p)
     sf = (await p["client"].get("/api/storefronts/mine")).json()
     cfg = sf["site_config"]
-    for lang in ("de", "en"):
-        cfg[lang]["products"][0]["name"] = p["product"]["name_tr"]
+    for slot in ("local", "en"):
+        cfg[slot]["products"][0]["name"] = p["product"]["name_tr"]
     r = await p["client"].put("/api/storefronts/mine", json={"site_config": cfg, "slug": sf["slug"],
                                                               "template": sf["template"]})
     assert r.status_code == 200, r.text
     out = r.json()["site_config"]
-    assert out["de"]["products"][0]["name"] == p["product"]["name_tr"]
+    assert out["local"]["products"][0]["name"] == p["product"]["name_tr"]
     assert "products.0.name" not in out["missing"]
 
 
@@ -251,8 +251,8 @@ async def test_regen_products_drops_turkish_names(producer, fake_llm):
     await _generate(p)
     pid = p["product"]["id"]
     fake_llm.responses = lambda _: json.dumps({"content": [{"product_id": pid, "name": p["product"]["name_tr"]}]})
-    r = await p["client"].post("/api/storefronts/mine/regenerate-section", json={"section": "products", "lang": "de"})
+    r = await p["client"].post("/api/storefronts/mine/regenerate-section", json={"section": "products", "lang": "local"})
     assert r.status_code == 200 and r.json()["section"][0]["name"] is None
     assert "de.products.0.name" in r.json()["blockers"]
-    saved = (await p["client"].get("/api/storefronts/mine")).json()["site_config"]["de"]["products"][0]["name"]
+    saved = (await p["client"].get("/api/storefronts/mine")).json()["site_config"]["local"]["products"][0]["name"]
     assert saved is None

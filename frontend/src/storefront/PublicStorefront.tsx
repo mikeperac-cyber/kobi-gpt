@@ -4,15 +4,18 @@ import { api, ApiError } from '../api/client'
 import RfqForm from './RfqForm'
 import StorefrontView from './StorefrontView'
 import { waLink } from './whatsapp'
-import { STR, type PublicCompany, type PublicLegal } from './strings'
+import { str, type PublicCompany, type PublicLegal } from './strings'
 import type { Lang, LocalizedContent } from './types'
 
 export type PublicData = {
-  slug: string; site_config: { de: LocalizedContent; en: LocalizedContent; template: string }
+  slug: string; site_config: { local: LocalizedContent | null; local_lang: string | null; en: LocalizedContent; template: string }
   company: PublicCompany; legal: PublicLegal
 }
 
 type Early = { slug: string; res: Promise<Response> }
+
+/** The page in the buyer's language: the market's by default, English on ?lang=en or when there is no local text. */
+const content = (d: PublicData, lang: Lang): LocalizedContent => (lang === 'en' ? d.site_config.en : d.site_config.local ?? d.site_config.en)
 
 /** Uses the request index.html started for this slug once; anything unusual goes through api() for its error handling. */
 function loadPublic(slug: string): Promise<PublicData> {
@@ -27,8 +30,9 @@ function loadPublic(slug: string): Promise<PublicData> {
 export function usePublic() {
   const { slug = '' } = useParams()
   const [sp, setSp] = useSearchParams()
-  const lang: Lang = sp.get('lang') === 'en' ? 'en' : 'de'
   const [data, setData] = useState<PublicData | null>(null)
+  const local = data?.site_config.local ? data.site_config.local_lang : null
+  const lang: Lang = sp.get('lang') === 'en' || !local ? 'en' : local
   const [err, setErr] = useState<'notFound' | 'loadError' | null>(null)
   useEffect(() => {
     let live = true
@@ -38,13 +42,13 @@ export function usePublic() {
     return () => { live = false }
   }, [slug])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
-  return { slug, lang, data, err, setLang: (l: Lang) => setSp(l === 'de' ? {} : { lang: l }, { replace: true }) }
+  return { slug, lang, local, data, err, setLang: (l: Lang) => setSp(l === 'en' ? { lang: 'en' } : {}, { replace: true }) }
 }
 
-export function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
+export function LangSwitch({ lang, local, onChange }: { lang: Lang; local: string; onChange: (l: Lang) => void }) {
   return (
-    <div className="flex justify-end gap-1 px-4 py-2 bg-white text-sm border-b border-slate-200" role="group" aria-label={STR[lang].langLabel}>
-      {(['de', 'en'] as const).map((l) => (
+    <div className="flex justify-end gap-1 px-4 py-2 bg-white text-sm border-b border-slate-200" role="group" aria-label={str(lang).langLabel}>
+      {[local, 'en'].map((l) => (
         <button key={l} onClick={() => onChange(l)} aria-pressed={lang === l}
           className={`min-h-9 px-3 rounded font-semibold ${lang === l ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
           {l.toUpperCase()}
@@ -63,7 +67,7 @@ function setMeta(attr: 'name' | 'property', key: string, content: string) {
 function useHead(d: PublicData | null, lang: Lang, page?: string) {
   useEffect(() => {
     if (!d) return
-    const c = d.site_config[lang]
+    const c = content(d, lang)
     const title = [page, c.seo.title ?? d.company.name].filter(Boolean).join(' | ')
     document.title = title
     const desc = c.seo.description ?? c.hero.subheadline ?? ''
@@ -81,27 +85,28 @@ function useHead(d: PublicData | null, lang: Lang, page?: string) {
 }
 
 export function PublicShell({ children, page }: { children: (p: { data: PublicData; lang: Lang; slug: string }) => ReactNode; page?: string }) {
-  const { slug, lang, data, err, setLang } = usePublic()
+  const { slug, lang, local, data, err, setLang } = usePublic()
   useHead(data, lang, page)
-  const s = STR[lang]
+  const s = str(lang)
   if (err) return <p className="p-8 text-center">{err === 'notFound' ? s.notFound : s.loadError}</p>
   if (!data) return <p className="p-8 text-center" role="status">{s.loading}</p>
-  return <><LangSwitch lang={lang} onChange={setLang} />{children({ data, lang, slug })}</>
+  // English-only page (English-language market): nothing to switch
+  return <>{local && <LangSwitch lang={lang} local={local} onChange={setLang} />}{children({ data, lang, slug })}</>
 }
 
 export default function PublicStorefront() {
   return (
     <PublicShell>
       {({ data, lang, slug }) => {
-        const cfg = data.site_config[lang]
+        const cfg = content(data, lang)
         const q = lang === 'en' ? '?lang=en' : ''
         const link = 'underline mr-4 inline-block py-2'
         return (
           <StorefrontView
             config={cfg} template={data.site_config.template} lang={lang} company={data.company}
-            whatsapp={waLink(data.company.whatsapp, STR[lang].waText.replace('{url}', location.href))}
+            whatsapp={waLink(data.company.whatsapp, str(lang).waText.replace('{url}', location.href))}
             rfq={<RfqForm key={lang} slug={slug} lang={lang} productNames={cfg.products.map((p) => p.name).filter((n): n is string => !!n)} />}
-            footer={<nav><Link className={link} to={`/s/${slug}/impressum${q}`}>{STR[lang].imprint}</Link><Link className={link} to={`/s/${slug}/datenschutz${q}`}>{STR[lang].privacy}</Link></nav>}
+            footer={<nav><Link className={link} to={`/s/${slug}/impressum${q}`}>{str(lang).imprint}</Link><Link className={link} to={`/s/${slug}/datenschutz${q}`}>{str(lang).privacy}</Link></nav>}
           />
         )
       }}

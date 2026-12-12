@@ -213,7 +213,7 @@ async def test_cache_hit_rechecks_floor_and_known_ids(db):
 
 async def _gen_slug(db, company):
     prods = [public_product(p) async for p in db.products.find({"company_id": str(company["_id"])})]
-    return (await save_generated(db, company, fallback_site_config(company, prods, "b2b", "tr")))["slug"]
+    return (await save_generated(db, company, fallback_site_config(company, prods, "b2b", "tr", local_lang="de"), "DE"))["slug"]
 
 
 async def test_demo_storefront_slug_is_fixed_and_survives_reset(db, seeded):

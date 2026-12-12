@@ -31,7 +31,7 @@ type S = {
   privacyBody: (c: { name: string; contact: string }) => { h: string; p: string }[]
 }
 
-export const STR: Record<Lang, S> = {
+const STR: Record<'de' | 'en', S> = {
   de: {
     products: 'Produkte', about: 'Über uns', whyUs: 'Warum wir', exportInfo: 'Export & Lieferung',
     incoterms: 'Incoterms', leadTime: 'Lieferzeit', samples: 'Muster', founded: 'Gegründet', team: 'Mitarbeitende',
@@ -99,3 +99,6 @@ export const STR: Record<Lang, S> = {
     ],
   },
 }
+
+/** Page chrome in the buyer's language; English where there is no translation yet. */
+export const str = (lang: Lang): S => STR[lang as 'de' | 'en'] ?? STR.en

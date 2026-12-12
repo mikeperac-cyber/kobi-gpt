@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from app.core.config import get_settings
 
 from app.core.db import get_db
+from app.core.markets import company_market, require_market
 from app.core.security import current_company, current_user
 from app.core.serialize import to_json
 from app.models.storefront import IntakeIn, RegenIn, SiteConfig, SiteConfigIn
@@ -22,7 +23,7 @@ def _err(status: int, code: str):
 
 
 async def _mine(company: dict) -> dict:
-    doc = await get_db().storefronts.find_one({"company_id": str(company["_id"]), "country": "DE"})
+    doc = await get_db().storefronts.find_one({"company_id": str(company["_id"])})  # one per company
     if not doc:
         raise _err(404, "not_found")
     return doc
@@ -31,6 +32,7 @@ async def _mine(company: dict) -> dict:
 @router.post("/generate")
 async def generate(body: IntakeIn, user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db = get_db()
+    market = await require_market(db, str(company["_id"]))
     await billing_service.require(company, "storefront")  # fail fast, before the job starts
     job_id = await agent_steps.create_job(db, str(company["_id"]), "storefront",
                                           ["analysis", "adaptation", "content", "theme"])
@@ -38,8 +40,8 @@ async def generate(body: IntakeIn, user: dict = Depends(current_user), company: 
 
     async def run():
         products = await db.products.find({"company_id": str(company["_id"])}).to_list(50)
-        cfg = await sf.generate_site_config(job_id, company, products, body, ui)
-        doc = await sf.save_generated(db, company, cfg)
+        cfg = await sf.generate_site_config(job_id, company, products, body, ui, market)
+        doc = await sf.save_generated(db, company, cfg, market)
         await agent_steps.finish_job(job_id, {"storefront_id": str(doc["_id"]), "slug": doc["slug"]})
 
     agent_steps.spawn(run(), job_id)
@@ -51,7 +53,10 @@ async def get_mine(company: dict = Depends(current_company)):
     doc = await _mine(company)
     cfg = SiteConfig.model_validate(doc["site_config"])
     sf.refresh_checks(cfg)  # stored docs from before the checklist have no blockers
-    return to_json({**doc, "site_config": cfg.model_dump()})
+    market = await company_market(get_db(), str(company["_id"]))
+    # the page stays as it is until regenerated; the editor asks for that when the market moved
+    return to_json({**doc, "site_config": cfg.model_dump(), "market": market,
+                    "needs_regen": bool(market) and doc.get("country") != market})
 
 
 @router.get("/mine/analytics")
@@ -77,7 +82,10 @@ async def put_mine(body: SiteConfigIn, company: dict = Depends(current_company))
 @router.post("/mine/regenerate-section")
 async def regenerate(body: RegenIn, user: dict = Depends(current_user), company: dict = Depends(current_company)):
     db, doc = get_db(), await _mine(company)
+    await require_market(db, str(company["_id"]))
     cfg = SiteConfig.model_validate(doc["site_config"])
+    if body.lang == "local" and cfg.local is None:  # English-language market: nothing to rewrite
+        raise _err(422, "validation")
     sf.refresh_checks(cfg)  # stored docs from before the checklist have no blockers
     products = await db.products.find({"company_id": str(company["_id"])}).to_list(50)
     section, fallback, source = await sf.regenerate_section(company, products, cfg, body.section, body.lang,
@@ -107,6 +115,7 @@ async def _set_status(company: dict, status: str, stamp: str) -> dict:
 
 @router.post("/mine/publish")
 async def publish(company: dict = Depends(current_company)):
+    await require_market(get_db(), str(company["_id"]))
     blockers = sf.publish_blockers(SiteConfig.model_validate((await _mine(company))["site_config"]))
     if blockers:
         raise HTTPException(422, {"code": "publish_blocked", "message_key": "errors.publish_blocked",

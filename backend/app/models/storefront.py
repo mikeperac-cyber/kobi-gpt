@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 INCOTERMS = ("EXW", "FCA", "FOB", "CIF", "DAP")
 MissingStr = str | None  # None = no fact available; listed in SiteConfig.missing
@@ -76,7 +76,8 @@ class LocalizedContent(BaseModel):
 
 
 class SiteConfig(BaseModel):
-    de: LocalizedContent
+    local: LocalizedContent | None = None  # the target market's language; None for English-language markets
+    local_lang: str | None = None  # ISO 639-1 code of `local`; None exactly when local is None
     en: LocalizedContent
     review: LocalizedContent
     review_language: Literal["tr", "en"]
@@ -85,6 +86,17 @@ class SiteConfig(BaseModel):
     missing: list[str] = Field(default_factory=list)
     blockers: list[str] = Field(default_factory=list)  # pre-publish checklist; empty = publishable
     positioning: Literal["b2b", "b2c"]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _legacy_de(cls, v):  # storefronts made before target markets stored German as "de"; never rewritten
+        if isinstance(v, dict) and "de" in v and "local" not in v:
+            v = {**{k: x for k, x in v.items() if k != "de"}, "local": v["de"], "local_lang": "de"}
+        return v
+
+    def slots(self) -> list[tuple[str, str, LocalizedContent]]:
+        """(slot, language, content) for each buyer language present: local first, then English."""
+        return ([("local", self.local_lang or "", self.local)] if self.local else []) + [("en", "en", self.en)]
 
 
 class ProductAnalysis(BaseModel):
@@ -95,8 +107,15 @@ class ProductAnalysis(BaseModel):
 
 
 class MarketAdaptation(BaseModel):
-    key_messages_de: list[str] = Field(default_factory=list)
+    key_messages_local: list[str] = Field(default_factory=list)
     avoid: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _legacy_de(cls, v):  # cached adaptations from before target markets
+        if isinstance(v, dict) and "key_messages_de" in v and "key_messages_local" not in v:
+            v = {**v, "key_messages_local": v["key_messages_de"]}
+        return v
 
 
 class SiteConfigIn(BaseModel):
@@ -110,5 +129,5 @@ SECTIONS = ("hero", "about", "products", "why_us", "export_info", "rfq", "footer
 
 class RegenIn(BaseModel):
     section: Literal["hero", "about", "products", "why_us", "export_info", "rfq", "footer", "seo"]
-    lang: Literal["de", "en"]
+    lang: Literal["local", "en"]  # the storefront slot to rewrite
     instruction: str | None = Field(default=None, max_length=200)

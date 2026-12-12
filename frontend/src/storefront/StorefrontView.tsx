@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { LocalizedContent, Lang } from './types'
-import { STR } from './strings'
+import { str } from './strings'
 import { THEMES } from './themes'
 
 export type Trust = {
@@ -9,7 +9,7 @@ export type Trust = {
 }
 export type CompanyInfo = { name?: string | null; city?: string | null; logo_url?: string | null; trust?: Trust }
 
-const day = (iso: string, lang: Lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB')
+const day = (iso: string, lang: Lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : lang)
 
 /** Pure renderer shared by the public page and the producer editor preview. Null values never render. */
 export default function StorefrontView({ config: c, template, lang, company, device = 'desktop', rfq, footer, whatsapp }: {
@@ -17,7 +17,7 @@ export default function StorefrontView({ config: c, template, lang, company, dev
   device?: 'desktop' | 'mobile'; rfq?: ReactNode; footer?: ReactNode; whatsapp?: string | null
 }) {
   const t = THEMES[template] ?? THEMES.industrial
-  const s = STR[lang]
+  const s = str(lang)
   // public page: certificates follow the live company profile, each labelled checked or self-declared;
   // editor preview (no trust): the generated text's list, unlabelled
   const certs = company?.trust ? company.trust.certificates

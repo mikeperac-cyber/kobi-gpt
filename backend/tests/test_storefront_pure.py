@@ -26,7 +26,7 @@ PRODUCT = {
 
 
 def _cfg(**kw):
-    args = dict(positioning="b2b", ui_language="tr")
+    args = dict(positioning="b2b", ui_language="tr", local_lang="de")
     args.update(kw)
     return fallback_site_config(COMPANY, [public_product(PRODUCT)], **args)
 
@@ -52,12 +52,12 @@ def test_fallback_marks_missing():
     cfg = _cfg()
     for path in ("export_info.lead_time", "export_info.sample_policy", "export_info.incoterms", "products.0.packaging"):
         assert path in cfg.missing
-    assert cfg.de.export_info.lead_time is None and cfg.en.export_info.lead_time is None
+    assert cfg.local.export_info.lead_time is None and cfg.en.export_info.lead_time is None
 
 
 def test_fallback_intake_fills_facts():
     cfg = _cfg(intake=IntakeIn(text="x", lead_time="3 weeks", incoterms=["FOB"]))
-    assert cfg.de.export_info.lead_time == "3 weeks"
+    assert cfg.local.export_info.lead_time == "3 weeks"
     assert "export_info.lead_time" not in cfg.missing
     assert "export_info.incoterms" not in cfg.missing
     assert "export_info.sample_policy" in cfg.missing
@@ -71,12 +71,12 @@ def test_fallback_has_no_floor():
 
 def test_fallback_language_rules():
     cfg = _cfg()
-    assert cfg.de.hero.cta == "Angebot anfordern" and cfg.en.hero.cta == "Request a quote"
+    assert cfg.local.hero.cta == "Angebot anfordern" and cfg.en.hero.cta == "Request a quote"
     assert cfg.review_language == "tr" and "antep fıstığı işleriz" in cfg.review.about.story
-    assert "fıstığı işleriz" not in cfg.de.model_dump_json() + cfg.en.model_dump_json()
+    assert "fıstığı işleriz" not in cfg.local.model_dump_json() + cfg.en.model_dump_json()
     en = _cfg(ui_language="en")
     assert en.review_language == "en" and "fıstığı işleriz" not in en.review.model_dump_json()
-    blob = (cfg.de.model_dump_json() + cfg.en.model_dump_json()).lower()
+    blob = (cfg.local.model_dump_json() + cfg.en.model_dump_json()).lower()
     assert not any(w in blob for w in ("beste", "weltbeste", "nr. 1", "best "))
 
 
@@ -105,41 +105,41 @@ def _strings(o):
 def test_no_none_in_text_when_facts_missing():
     company = {"name": "Acme", "sector": "diger", "description_tr": ""}
     prod = {"id": "p9", "name_tr": "Vida", "moq": 100, "photos": []}
-    cfg = fallback_site_config(company, [public_product(prod)], "b2b", "tr")
-    for part in (cfg.de, cfg.en, cfg.review):
+    cfg = fallback_site_config(company, [public_product(prod)], "b2b", "tr", local_lang="de")
+    for part in (cfg.local, cfg.en, cfg.review):
         for txt in _strings(part.model_dump()):
             assert "None" not in txt and "null" not in txt, txt
-    assert cfg.de.products[0].moq == "100" and cfg.de.hero.subheadline is None
+    assert cfg.local.products[0].moq == "100" and cfg.local.hero.subheadline is None
     assert "hero.subheadline" in cfg.missing and "about.founded_year" in cfg.missing
-    assert "why_us" in cfg.missing and len(cfg.de.why_us) <= 4
+    assert "why_us" in cfg.missing and len(cfg.local.why_us) <= 4
 
 
 def test_why_us_uses_product_facts_no_platform_claim():
     cfg = _cfg()
-    assert 3 <= len(cfg.de.why_us) <= 4
-    assert not any("Kontakt" in w for w in cfg.de.why_us)
+    assert 3 <= len(cfg.local.why_us) <= 4
+    assert not any("Kontakt" in w for w in cfg.local.why_us)
     assert "why_us" not in cfg.missing
 
 
 def test_moq_thousands_formatting():
     p = dict(PRODUCT, moq=1000000.0)
-    cfg = fallback_site_config(COMPANY, [public_product(p)], "b2b", "tr")
-    assert cfg.de.products[0].moq == "1.000.000 kg" and cfg.en.products[0].moq == "1,000,000 kg"
+    cfg = fallback_site_config(COMPANY, [public_product(p)], "b2b", "tr", local_lang="de")
+    assert cfg.local.products[0].moq == "1.000.000 kg" and cfg.en.products[0].moq == "1,000,000 kg"
     p = dict(PRODUCT, moq=2.5, unit="adet")
-    cfg = fallback_site_config(COMPANY, [public_product(p)], "b2b", "tr")
-    assert cfg.en.products[0].moq == "2.5 pcs" and cfg.de.products[0].moq == "2,5 Stück"
+    cfg = fallback_site_config(COMPANY, [public_product(p)], "b2b", "tr", local_lang="de")
+    assert cfg.en.products[0].moq == "2.5 pcs" and cfg.local.products[0].moq == "2,5 Stück"
 
 
 def test_empty_products_and_slug_fallback():
-    cfg = fallback_site_config(COMPANY, [], "b2b", "tr")
-    assert ": ." not in cfg.de.seo.description and cfg.de.seo.description.endswith(".")
+    cfg = fallback_site_config(COMPANY, [], "b2b", "tr", local_lang="de")
+    assert ": ." not in cfg.local.seo.description and cfg.local.seo.description.endswith(".")
     assert slugify_tr("???") == "shop"
     assert slugify_tr("Straße") == "strasse" and tr_fold("Käse") == "kase"
 
 
 def test_fallback_never_puts_turkish_name_in_de_en():
     cfg = _cfg()
-    for lang in (cfg.de, cfg.en):
+    for lang in (cfg.local, cfg.en):
         b = lang.products[0]
         assert b.name is None and b.short is None
         assert "Fıstığı" not in lang.model_dump_json()
@@ -149,18 +149,18 @@ def test_fallback_never_puts_turkish_name_in_de_en():
 
 def test_drop_untranslated_names_keeps_translated():
     cfg = _cfg()
-    cfg.de.products[0].name, cfg.de.products[0].short = "antep fistiği", "Antep Fıstığı von Bozkurt"
+    cfg.local.products[0].name, cfg.local.products[0].short = "antep fistiği", "Antep Fıstığı von Bozkurt"
     cfg.en.products[0].name = "Pistachios"
     drop_untranslated_names(cfg, [PRODUCT])
-    assert cfg.de.products[0].name is None and cfg.de.products[0].short is None
+    assert cfg.local.products[0].name is None and cfg.local.products[0].short is None
     assert cfg.en.products[0].name == "Pistachios"
     assert "products.0.name" in cfg.missing
 
 
 def test_fallback_uses_seeded_translated_names():
     p = {**PRODUCT, "name_de": "Pistazien geröstet", "name_en": "Roasted pistachios"}
-    cfg = fallback_site_config(COMPANY, [public_product(p)], "b2b", "tr")
-    assert cfg.de.products[0].name == "Pistazien geröstet" and cfg.en.products[0].name == "Roasted pistachios"
+    cfg = fallback_site_config(COMPANY, [public_product(p)], "b2b", "tr", local_lang="de")
+    assert cfg.local.products[0].name == "Pistazien geröstet" and cfg.en.products[0].name == "Roasted pistachios"
     assert cfg.review.products[0].name == "Antep Fıstığı"
     assert cfg.blockers == []
 
@@ -168,5 +168,5 @@ def test_fallback_uses_seeded_translated_names():
 def test_fallback_why_us_never_lists_certificates():
     """Certificates appear only in About, where each is labelled checked or self-declared."""
     cfg = _cfg()
-    for lang in (cfg.de, cfg.en, cfg.review):
+    for lang in (cfg.local, cfg.en, cfg.review):
         assert not any("ISO 22000" in line for line in lang.why_us), lang.why_us

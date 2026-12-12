@@ -7,21 +7,22 @@ import Field from '../../components/ui/Field'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import StorefrontView from '../../storefront/StorefrontView'
-import type { Lang, LocalizedContent, SiteConfig, Storefront, Template } from '../../storefront/types'
+import { countryName } from '../../data/countries'
+import type { LocalizedContent, SiteConfig, Storefront, Template } from '../../storefront/types'
 import SectionEditor, { SECTIONS, type Section } from './SectionEditor'
 
-type Tab = Lang | 'review'
+type Tab = 'local' | 'en' | 'review' // local = the market's language
 
 export default function Editor({ initial, onPublished, onRestart }: {
   initial: Storefront
   onPublished(slug: string): void
   onRestart(): void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [cfg, setCfg] = useState<SiteConfig>(initial.site_config)
   const [slug, setSlug] = useState(initial.slug)
   const [template, setTemplate] = useState<Template>(initial.template)
-  const [tab, setTab] = useState<Tab>('de')
+  const [tab, setTab] = useState<Tab>(initial.site_config.local ? 'local' : 'en')
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [showPreview, setShowPreview] = useState(false)
   const [busy, setBusy] = useState<'' | 'save' | 'publish' | 'regen'>('')
@@ -29,10 +30,10 @@ export default function Editor({ initial, onPublished, onRestart }: {
   const [err, setErr] = useState('')
   const [unchanged, setUnchanged] = useState<string | null>(null) // `${tab}-${section}` whose regen fell back
 
-  const content = cfg[tab]
+  const content = cfg[tab] ?? cfg.en // the local tab only exists when there is local text
   const setContent = (c: LocalizedContent) => { setUnchanged(null); setCfg((x) => ({ ...x, [tab]: c })) }
   const body = () => ({
-    site_config: { ...cfg, template, de: clean(cfg.de), en: clean(cfg.en) },
+    site_config: { ...cfg, template, local: cfg.local && clean(cfg.local), en: clean(cfg.en) },
     slug,
     template,
   })
@@ -82,8 +83,8 @@ export default function Editor({ initial, onPublished, onRestart }: {
     } finally { setBusy('') }
   }
 
-  const tabs: [Tab, string][] = [['de', t('storefront.tabDe')], ['en', t('storefront.tabEn')],
-    ['review', t('storefront.tabReview', { lang: cfg.review_language.toUpperCase() })]]
+  const tabs: [Tab, string][] = [...(cfg.local_lang ? [['local', languageName(cfg.local_lang, i18n.language)] as [Tab, string]] : []),
+    ['en', t('storefront.tabEn')], ['review', t('storefront.tabReview', { lang: cfg.review_language.toUpperCase() })]]
   const preview = (
     <div className="space-y-2">
       <div className="flex gap-2" role="group" aria-label={t('storefront.preview')}>
@@ -93,7 +94,7 @@ export default function Editor({ initial, onPublished, onRestart }: {
       </div>
       <div className={`border border-slate-300 rounded-lg overflow-auto max-h-[75vh] bg-white ${device === 'mobile' ? 'w-[390px] max-w-full mx-auto rounded-[2rem] border-4 border-navy' : ''}`}>
         <div className="buyer-look">
-          <StorefrontView config={tab === 'review' ? cfg.de : cfg[tab]} template={template} lang={tab === 'en' ? 'en' : 'de'} device={device} />
+          <StorefrontView config={tab === 'review' ? (cfg.local ?? cfg.en) : content} template={template} lang={tab === 'en' || !cfg.local_lang ? 'en' : cfg.local_lang} device={device} />
         </div>
       </div>
     </div>
@@ -105,6 +106,12 @@ export default function Editor({ initial, onPublished, onRestart }: {
         <h1 className="text-2xl font-bold">{t('storefront.editorTitle')}</h1>
         <Button variant="secondary" onClick={onRestart}>{t('storefront.regenerateAll')}</Button>
       </div>
+      {initial.needs_regen && initial.market && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 border border-yellow-400 bg-yellow-50 rounded-md p-3 text-sm">
+          <p>{t('storefront.marketMoved', { old: countryName(initial.country ?? '', i18n.language), new: countryName(initial.market, i18n.language) })}</p>
+          <Button onClick={onRestart}>{t('storefront.marketMovedCta', { new: countryName(initial.market, i18n.language) })}</Button>
+        </div>
+      )}
       <p className="text-sm text-slate-600 bg-slate-100 rounded-md p-3">{t('storefront.legalNote')}</p>
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         <div className="space-y-4">
@@ -166,3 +173,7 @@ function blockerText(b: string, t: TFunction): string {
 
 /** Drop blank why_us lines before saving (the textarea keeps them while typing). */
 const clean = (c: LocalizedContent): LocalizedContent => ({ ...c, why_us: c.why_us.filter((x) => x.trim()) })
+
+function languageName(code: string, ui: string): string {
+  try { return new Intl.DisplayNames([ui], { type: 'language' }).of(code) ?? code } catch { return code }
+}

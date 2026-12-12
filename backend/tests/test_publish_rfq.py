@@ -46,7 +46,7 @@ async def test_public_payload_has_no_private_fields(producer, db, client):
     p, c = await _published(producer, db)
     await c.post("/api/storefronts/mine/publish")
     body = (await client.get("/api/public/storefronts/bozkurt-test")).json()
-    assert set(body["site_config"]) == {"de", "en", "template"}
+    assert set(body["site_config"]) == {"local", "local_lang", "en", "template"}
     assert set(body) == {"site_config", "company", "legal", "slug"}
     text = str(body)
     for bad in ("GEHEIM-TR", "'missing'", "'blockers'", "owner_id", "price_floor", "9.5"):
@@ -133,7 +133,7 @@ async def test_rfq_validation_codes_are_specific(producer, db, client, over, cod
 
 
 def test_publish_blockers_lists_required_only():
-    cfg = fallback_site_config({"name": "Bozkurt Gıda", "city": "Gaziantep", "sector": "gida"}, [], "b2b", "tr")
+    cfg = fallback_site_config({"name": "Bozkurt Gıda", "city": "Gaziantep", "sector": "gida"}, [], "b2b", "tr", local_lang="de")
     b = publish_blockers(cfg)
     assert b[0] == "products"
     assert "about.founded_year" not in " ".join(b) and "export_info.lead_time" not in " ".join(b)
@@ -143,8 +143,8 @@ def test_publish_blockers_lists_required_only():
 def test_publish_blockers_names_language_and_field():
     data = publishable_site_config()
     data["en"]["rfq"]["intro"] = "  "
-    data["de"]["products"][0]["name"] = None
-    data["de"]["hero"]["headline"] = None
+    data["local"]["products"][0]["name"] = None
+    data["local"]["hero"]["headline"] = None
     b = publish_blockers(SiteConfig.model_validate(data))
     assert b == ["de.hero.headline", "de.products.0.name", "en.rfq.intro"]
 
@@ -152,7 +152,7 @@ def test_publish_blockers_names_language_and_field():
 async def test_publish_blocked_returns_422_with_list(producer, db):
     p = await producer("Ali")
     data = publishable_site_config()
-    data["de"]["products"] = []
+    data["local"]["products"] = []
     await db.storefronts.insert_one({"company_id": p["company"]["id"], "country": "DE", "slug": "leer",
                                      "status": "draft", "template": "natural", "site_config": data})
     r = await p["client"].post("/api/storefronts/mine/publish")
@@ -176,7 +176,7 @@ async def test_put_returns_blockers(producer, db):
 async def test_already_published_incomplete_stays_public(producer, db, client):
     p = await producer("Ali")
     data = publishable_site_config()
-    data["de"]["products"] = []
+    data["local"]["products"] = []
     await db.storefronts.insert_one({"company_id": p["company"]["id"], "country": "DE", "slug": "alt",
                                      "status": "published", "template": "natural", "site_config": data})
     assert (await client.get("/api/public/storefronts/alt")).status_code == 200
@@ -200,7 +200,7 @@ async def test_share_page_has_preview_tags(producer, db, client):
 async def test_share_page_escapes_text(producer, db, client):
     p, c = await _published(producer, db)
     await db.storefronts.update_one({"slug": "bozkurt-test"},
-                                    {"$set": {"site_config.de.seo.title": 'A"<script>alert(1)</script>'}})
+                                    {"$set": {"site_config.local.seo.title": 'A"<script>alert(1)</script>'}})
     await db.companies.update_one({}, {"$set": {"name": "Evil</script><script>x()</script>"}})
     await c.post("/api/storefronts/mine/publish")
     html = (await client.get("/api/public/storefronts/bozkurt-test/share")).text

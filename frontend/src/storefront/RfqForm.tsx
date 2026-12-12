@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
-import { COUNTRIES, STR, countryName } from './strings'
+import { COUNTRIES, countryName, str } from './strings'
 import type { Lang } from './types'
 
 export default function RfqForm({ slug, lang, productNames }: { slug: string; lang: Lang; productNames: string[] }) {
-  const s = STR[lang].rfq
+  const s = str(lang).rfq
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'invalid' | 'limit' | 'error'>('idle')
   const [code, setCode] = useState('')
   const [picked, setPicked] = useState<string[]>([])

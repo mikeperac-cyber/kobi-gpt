@@ -794,7 +794,9 @@
           "none": "Not run yet. The first search is on Monday.",
           "paused": "Paused: weekly search is on paid plans"
         }
-      }
+      },
+      "buyCredits": "Buy credits",
+      "notChecked": "We could not check right now whether the sites found are real buyers, so none are shown. No credits were used. Search again in a few minutes."
     },
     "pitch": {
       "prepare": "Prepare product sheet",

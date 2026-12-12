@@ -794,7 +794,9 @@
           "none": "Henüz çalışmadı. İlk arama pazartesi.",
           "paused": "Durduruldu: haftalık arama ücretli planlarda"
         }
-      }
+      },
+      "buyCredits": "Kredi al",
+      "notChecked": "Bulunan sitelerin gerçekten alıcı olup olmadığını şu an kontrol edemedik, bu yüzden hiçbirini göstermiyoruz. Kredi düşülmedi. Birkaç dakika sonra yeniden arayın."
     },
     "pitch": {
       "prepare": "Ürün sunumu hazırla",

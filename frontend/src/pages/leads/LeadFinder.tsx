@@ -24,7 +24,7 @@ interface Candidate {
   email: string | null; phone?: string; fit?: number | null; lead_id: string | null
 }
 interface FinderResult {
-  candidates: Candidate[]; reason: 'search_unavailable' | 'no_results' | null
+  candidates: Candidate[]; reason: 'search_unavailable' | 'no_results' | 'not_checked' | null
   product_id?: string; country?: string; country_name?: string; buyer_type?: string
 }
 interface Billing { plan: string; demo?: boolean; prices?: Record<string, number> }
@@ -56,6 +56,7 @@ export default function LeadFinder({ onDone, onCancel, initialJobId = null }: { 
     api<Billing>('/api/billing').then(setBilling).catch(() => undefined)
   }, [t])
 
+  const errLine = err && <p role="alert" className="text-brand font-semibold">{err}{err === t('errors.no_credits') && <>{' '}<Link to="/billing" className="underline">{t('leads.finder.buyCredits')}</Link></>}</p>
   const fail = (x: unknown) => setErr(x instanceof ApiError ? t(x.messageKey) : t('errors.network'))
   const countries = EXPORT_COUNTRIES.includes(country) ? EXPORT_COUNTRIES : [country, ...EXPORT_COUNTRIES]
 
@@ -122,7 +123,7 @@ export default function LeadFinder({ onDone, onCancel, initialJobId = null }: { 
               </Select>
             </Field>
           </div>
-          {err && <p role="alert" className="text-brand font-semibold">{err}</p>}
+          {errLine}
           <div className="flex gap-2">
             <Button type="submit" disabled={busy || !productId}>{t('leads.finder.start')}</Button>
             <Button type="button" variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
@@ -146,7 +147,7 @@ export default function LeadFinder({ onDone, onCancel, initialJobId = null }: { 
         <div className="space-y-3">
           {result.reason && (
             <div role="status" className="rounded-md bg-slate-100 p-4 space-y-3">
-              <p>{t(result.reason === 'search_unavailable' ? 'leads.finder.unavailable' : 'leads.finder.noResults')}</p>
+              <p>{t({ search_unavailable: 'leads.finder.unavailable', not_checked: 'leads.finder.notChecked', no_results: 'leads.finder.noResults' }[result.reason])}</p>
               <div className="flex gap-2">
                 {result.reason === 'search_unavailable' && <Button onClick={() => setCsv(true)}>{t('leads.importCsv')}</Button>}
                 <Button variant="secondary" onClick={() => setJobId(null)}>{t('leads.finder.again')}</Button>
@@ -196,7 +197,7 @@ export default function LeadFinder({ onDone, onCancel, initialJobId = null }: { 
             </div>
           )}
           {note && <p role="status" className="text-sm font-semibold text-slate-800">{note}</p>}
-          {err &&<p role="alert" className="text-brand font-semibold">{err}</p>}
+          {errLine}
           <div className="flex flex-wrap gap-2">
             {candidates.length > 0 && <Button disabled={busy || picked.length === 0} onClick={() => void accept()}>{t('leads.finder.accept')}</Button>}
             {candidates.length > 0 && billing && !billing.demo && result.product_id && <Button variant="secondary" disabled={busy} onClick={() => void start(result)}>{t('leads.finder.more')}</Button>}

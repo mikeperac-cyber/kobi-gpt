@@ -1,4 +1,5 @@
 """Lead finder agent job: queries -> search -> read contact pages -> LLM judgement checked against the page text."""
+import asyncio
 import re
 from collections.abc import Iterable, Sequence
 
@@ -14,6 +15,8 @@ from app.services.scoring import _SECTOR_KW
 STEPS = ["queries", "search", "read_sites", "qualify"]
 CONTACT_PATHS = ("/contact", "/kontakt", "/impressum", "/contact-us")
 MAX_CANDIDATES = 12
+JUDGE_BATCH = 4  # sites per judge call: one call for all 12 ran past the step timeout
+BUYER_TYPES = ("importer", "distributor", "wholesaler", "retailer")
 TEXT_CAP = 12000
 JUDGE_CAP = 6000  # characters of each page the judge reads
 
@@ -39,22 +42,22 @@ def verify(j: Judged, text: str) -> bool:
 
 
 def build_candidates(results: list[dict], judged: dict[str, Judged], country: str) -> list[dict]:
+    """Only buyers the judge confirmed with a quote found on the page. Unjudged search hits are mostly shops,
+    marketplaces and warehouses, so they are never shown."""
     out = []
     for r in results:
         j = judged.get(r["url"])
-        # LLM output never carries emails, URLs or phone numbers (personal data): such a judgement is unverified
-        ok = bool(j) and verify(j, r["text"]) and not _has_contact(j.company_name, j.fit_reason, j.evidence)
-        if ok and not j.is_buyer:
+        # LLM output never carries emails, URLs or phone numbers (personal data): such a judgement is dropped
+        if not (j and j.is_buyer and j.buyer_type in BUYER_TYPES and verify(j, r["text"])
+                and not _has_contact(j.company_name, j.fit_reason, j.evidence)):
             continue
         out.append({
-            "company_name": j.company_name if ok else r["title"][:200],
-            "website": f"https://{r['domain']}", "domain": r["domain"], "source_url": r["url"],
-            "country": country.upper(), "buyer_type": j.buyer_type if ok else None,
-            "fit_reason": j.fit_reason if ok else "", "evidence": j.evidence if ok else "", "verified": ok, "fit": j.fit if ok else None,
+            "company_name": j.company_name, "website": f"https://{r['domain']}", "domain": r["domain"],
+            "source_url": r["url"], "country": country.upper(), "buyer_type": j.buyer_type,
+            "fit_reason": j.fit_reason, "evidence": j.evidence, "verified": True, "fit": j.fit,
             "email": next(iter(ls.role_emails(r["text"], r["domain"])), ""),
             "phone": next(iter(ls.company_phones(r["text"])), ""), "lead_id": None})
-    out.sort(key=lambda c: (c["verified"], c["fit"] or 0, bool(c["email"]), bool(c["phone"])),
-             reverse=True)  # stable: search order otherwise
+    out.sort(key=lambda c: (c["fit"] or 0, bool(c["email"]), bool(c["phone"])), reverse=True)  # stable otherwise
     return out[:MAX_CANDIDATES]
 
 
@@ -76,8 +79,9 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
     base = {"queries": [], "country": country, "buyer_type": body.buyer_type, "product_id": str(product["_id"]),
             "country_name": body.country_name}
 
-    def done(candidates, reason):
-        seen = sorted(exclude | {c["domain"] for c in candidates})
+    def done(candidates, reason, checked=()):
+        # checked sites count as seen even when rejected, so "find more" reaches new companies
+        seen = sorted(exclude | {c["domain"] for c in candidates} | {r["domain"] for r in checked})
         return {**base, "candidates": candidates, "reason": reason, "seen_domains": seen}
 
     async def skip(*steps):
@@ -91,10 +95,16 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
                              "avoid_queries": list(avoid_queries)},
             QueriesOut, run_type="lead_queries", company_id=cid, timeout=t, light=True)).queries
 
-    queries, _ = await agent_steps.run_ai_step(
+    queries, no_ai = await agent_steps.run_ai_step(
         job_id, "queries", company, qcall,
         lambda: fallback_queries(product, sector, body.country_name, body.buyer_type))
     base["queries"] = queries
+    if no_ai and not company.get("is_demo_company"):
+        # the AI is not answering: the sector's sample words are not this product (towels for any textile), and
+        # the sites could not be checked either, so stop before the paid web search. Demo companies keep their
+        # sample words and cached results.
+        await skip("search", "read_sites", "qualify")
+        return done([], "not_checked")
 
     async def scall(t):
         return await ls.search(queries, company_id=cid)
@@ -123,14 +133,21 @@ async def discover(job_id: str, company: dict, product: dict, body: DiscoverIn, 
 
     async def jcall(t):
         pages = [{"url": r["url"], "title": r["title"], "text": r["text"][:JUDGE_CAP]} for r in results]
-        return await generate_json(
-            "lead_qualify", {"product": pfields, "buyer_type": body.buyer_type, "ui_language": ui, "pages": pages},
+        outs = await asyncio.gather(*(generate_json(
+            "lead_qualify", {"product": pfields, "buyer_type": body.buyer_type, "ui_language": ui,
+                             "pages": pages[i:i + JUDGE_BATCH]},
             QualifyOut, run_type="lead_qualify", company_id=cid, timeout=t, light=True)
+            for i in range(0, len(pages), JUDGE_BATCH)), return_exceptions=True)
+        ok = [o for o in outs if isinstance(o, QualifyOut)]
+        if not ok:  # every batch failed: the step falls back and nothing is charged
+            raise next(o for o in outs if isinstance(o, BaseException))
+        return QualifyOut(candidates=[c for o in ok for c in o.candidates])
 
     out, _ = await agent_steps.run_ai_step(
         job_id, "qualify", company, jcall, lambda: {},
         agent_steps.cache_key("lead_qualify", ui, product["_id"], country, body.buyer_type),
         QualifyOut.model_validate, action="lead_search")
-    judged = {j.url: j for j in out.candidates} if out else {}
-    candidates = build_candidates(results, judged, country)
-    return done(candidates, None if candidates else "no_results")
+    if not out:  # the sites could not be checked: say so instead of showing unchecked search hits
+        return done([], "not_checked")
+    candidates = build_candidates(results, {j.url: j for j in out.candidates}, country)
+    return done(candidates, None if candidates else "no_results", results)

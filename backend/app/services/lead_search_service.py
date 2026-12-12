@@ -59,8 +59,16 @@ def domain_of(url: str) -> str:
     return host if "." in host else ""
 
 
+# marketplaces, trade-data and dictionary sites on any country domain (amazon.ae, ebay.ie, de.shein.com): never buyers
+EXCLUDED_NAMES: frozenset[str] = frozenset(
+    "amazon ebay etsy ubuy aliexpress alibaba temu shein walmart wish zalando otto kaufland trendyol hepsiburada "
+    "zauba volza panjiva importgenius tradeatlas importyeti reverso linguee dict leo".split()
+)
+
+
 def excluded(domain: str) -> bool:
-    return domain.endswith(".tr") or any(domain == d or domain.endswith("." + d) for d in EXCLUDED_DOMAINS)
+    return (domain.endswith(".tr") or any(domain == d or domain.endswith("." + d) for d in EXCLUDED_DOMAINS)
+            or not EXCLUDED_NAMES.isdisjoint(domain.split(".")[:-1]))
 
 
 def _related(a: str, b: str) -> bool:
@@ -131,9 +139,9 @@ async def _log_run(run_type: str, company_id: str, summary: str, output: str, st
 
 
 async def search(queries: list[str], *, company_id: str, max_results: int = 10) -> list[dict]:
-    _require_key()
     start, error, results = time.perf_counter(), None, []
     try:
+        _require_key()  # inside the try: a missing key is logged in agent_runs like any other failure
         replies = await asyncio.gather(
             *(
                 _post("/search", {
@@ -170,9 +178,9 @@ async def search(queries: list[str], *, company_id: str, max_results: int = 10) 
 
 
 async def extract(urls: list[str], *, company_id: str) -> dict[str, str]:
-    _require_key()
     start, error, out = time.perf_counter(), None, {}
     try:
+        _require_key()  # inside the try: a missing key is logged in agent_runs like any other failure
         # concurrent batches, 20 s HTTP cap (Tavily's own timeout 15 s) so extract fits the 25 s demo step budget
         replies = await asyncio.gather(
             *(_post("/extract", {"urls": urls[i:i + 20], "extract_depth": "basic", "format": "text", "timeout": 15}, 20)

@@ -189,7 +189,7 @@ async def test_no_digest_when_nothing_verified(client, db, producer, secret, web
     sid = await _saved(db, p)
     await client.post(URL, headers=HDR)
     s = await db.saved_searches.find_one({"_id": sid})
-    assert s["last_result"] == "found" and s["last_found"] == 0 and mail.sent == []
+    assert s["last_result"] == "nothing_new" and s["last_found"] == 0 and mail.sent == []
 
 
 async def test_no_provider_no_error(client, db, producer, secret, web, judge):

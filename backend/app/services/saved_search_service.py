@@ -171,7 +171,7 @@ async def _run(db, saved: dict, company: dict, week: str) -> dict:
         raise
     await agent_steps.finish_job(job_id, result)
     found = sum(1 for c in result["candidates"] if c.get("verified"))
-    status = {"no_results": "nothing_new", "search_unavailable": "error"}.get(result.get("reason"), "found")
+    status = {"no_results": "nothing_new", "search_unavailable": "error", "not_checked": "error"}.get(result.get("reason"), "found")
     if status == "found" and found:
         await _digest(owner, saved, product, job_id, found, week)
     return {"last_result": status, "last_job_id": job_id, "last_found": found,

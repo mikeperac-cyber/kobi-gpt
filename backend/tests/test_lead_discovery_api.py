@@ -1,3 +1,4 @@
+import json
 from asyncio import sleep
 
 from bson import ObjectId
@@ -139,14 +140,18 @@ async def test_find_more_uses_previous_job(producer, db, fake_llm, monkeypatch):
                                                              "seen_domains": ["nuss.de"]}})
 
     async def fs(queries, *, company_id, max_results=10):
-        return [{"url": f"https://{d}/", "domain": d, "title": d, "snippet": "", "text": ""} for d in ("nuss.de", "neu.de")]
+        return [{"url": f"https://{d}/", "domain": d, "title": d, "snippet": "", "text": "Import von Nüssen"}
+                for d in ("nuss.de", "neu.de")]
 
     async def fe(urls, *, company_id):
         return {}
 
     monkeypatch.setattr(ls, "search", fs)
     monkeypatch.setattr(ls, "extract", fe)
-    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    verdict = json.dumps({"candidates": [{"url": "https://neu.de/", "company_name": "Neu GmbH", "is_buyer": True,
+                                          "buyer_type": "importer", "fit_reason": "importiert",
+                                          "evidence": "Import von Nüssen"}]})
+    fake_llm.responses = lambda prompt: json.dumps({"queries": ["q2"]}) if "# lead_queries" in prompt else verdict
     r = await p["client"].post("/api/leads/discover", json={**BODY, "product_id": p["product"]["id"],
                                                              "previous_job_id": str(prev.inserted_id)})
     assert r.status_code == 200, r.text

@@ -51,9 +51,16 @@ async def test_search_merges_dedupes_and_filters(db, key, monkeypatch):
     assert await db.agent_runs.count_documents({"type": "lead_search"}) == 1
 
 
-async def test_search_without_key_raises(db):
-    with pytest.raises(ls.SearchError):
-        await ls.search(["x"], company_id="c")
+async def test_search_without_key_raises_and_is_logged(db, monkeypatch):
+    monkeypatch.setenv("TAVILY_API_KEY", "")
+    get_settings.cache_clear()
+    for call, run_type in ((ls.search(["x"], company_id="c"), "lead_search"),
+                           (ls.extract(["https://a.de"], company_id="c"), "lead_extract")):
+        with pytest.raises(ls.SearchError):
+            await call
+        run = await db.agent_runs.find_one({"type": run_type})
+        assert run["status"] == "error" and "TAVILY_API_KEY is not configured" in run["error"]
+    get_settings.cache_clear()
 
 
 async def test_search_all_queries_failed_raises(db, key, monkeypatch):

@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from bson import ObjectId
@@ -35,6 +36,16 @@ async def steps(db, job_id):
     return [s["status"] for s in (await db.jobs.find_one({"_id": ObjectId(job_id)}))["steps"]]
 
 
+def judge_every_page(fake_llm, evidence):
+    """The judge confirms every page in its prompt as an importer, quoting `evidence` (must be on each page)."""
+    def answer(prompt):
+        if "# lead_queries" in prompt:
+            return json.dumps({"queries": ["q"]})
+        urls = dict.fromkeys(re.findall(r"https://[a-z0-9.-]+/", prompt.partition("pages (url")[2]))
+        return json.dumps({"candidates": [J(u, evidence=evidence).model_dump() for u in urls]})
+    fake_llm.responses = answer
+
+
 def patch_search(monkeypatch, results, extract=None):
     async def fs(queries, *, company_id, max_results=10):
         return results
@@ -59,23 +70,23 @@ def test_verify_requires_literal_evidence():
     assert not verify(j.model_copy(update={"evidence": ""}), "anything")
 
 
-def test_build_candidates_orders_and_drops_verified_non_buyers():
+def test_build_candidates_shows_only_confirmed_buyers():
     results = [
         R("plain.de", "nothing"),
         R("buyer.de", "Wir: Import von Nüssen. info@buyer.de"),
         R("maker.de", "Wir sind Hersteller. Import von Nüssen"),
+        R("spedition.de", "Lagerung und Import von Nüssen"),
     ]
     judged = {
         results[1]["url"]: J(results[1]["url"], company_name="Buyer GmbH"),
         results[2]["url"]: J(results[2]["url"], is_buyer=False, buyer_type="manufacturer"),
+        results[3]["url"]: J(results[3]["url"], buyer_type="other"),  # a warehouse the judge still called a buyer
     }
     out = build_candidates(results, judged, "de")
-    assert [c["domain"] for c in out] == ["buyer.de", "plain.de"]
-    b, p = out
+    assert [c["domain"] for c in out] == ["buyer.de"]  # no verdict, a maker and a warehouse are all left out
+    b = out[0]
     assert b["verified"] and b["company_name"] == "Buyer GmbH" and b["email"] == "info@buyer.de"
     assert b["website"] == "https://buyer.de" and b["country"] == "DE" and b["lead_id"] is None
-    assert not p["verified"] and p["company_name"] == "plain.de" and p["buyer_type"] is None
-    assert p["fit_reason"] == "" and p["evidence"] == ""
 
 
 async def test_injected_email_and_claim_ignored(db, fake_llm, monkeypatch):
@@ -89,8 +100,7 @@ async def test_injected_email_and_claim_ignored(db, fake_llm, monkeypatch):
                                     "buyer_type": "importer", "fit_reason": "big", "evidence": "we import 500 t/year"}]}),
     ]
     out = await discover(job_id, company, product, BODY, "tr")
-    cand = out["candidates"][0]
-    assert cand["verified"] is False and cand["fit_reason"] == "" and cand["email"] == ""
+    assert out["candidates"] == []  # a claim that is not on the page is not shown at all
     assert "price_floor" not in fake_llm.prompts[1]
 
 
@@ -120,20 +130,76 @@ async def test_known_lead_domains_excluded(db, fake_llm, monkeypatch):
     job_id, company, product = await setup(db)
     await db.leads.insert_one({"company_id": str(company["_id"]), "website": "https://nuss-import.de"})
     await db.leads.insert_one({"company_id": str(company["_id"]), "email": "a@other-known.de"})
-    patch_search(monkeypatch, [R("nuss-import.de"), R("other-known.de"), R("fresh.de")])
-    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    patch_search(monkeypatch, [R(d, "Import von Nüssen") for d in ("nuss-import.de", "other-known.de", "fresh.de")])
+    judge_every_page(fake_llm, "Import von Nüssen")
     out = await discover(job_id, company, product, BODY, "tr")
     assert [c["domain"] for c in out["candidates"]] == ["fresh.de"]
 
 
-async def test_llm_failure_still_returns_real_results(db, fake_llm, monkeypatch):
+async def test_unchecked_sites_are_not_shown_and_cost_nothing(db, fake_llm, monkeypatch):
     job_id, company, product = await setup(db)
     patch_search(monkeypatch, [R("a.de", "x"), R("b.de", "y")])
-    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    fake_llm.responses = [json.dumps({"queries": ["q"]})] + [LLMProviderError("x")] * 3
     out = await discover(job_id, company, product, BODY, "tr")
-    assert out["queries"][0] == "pistazien importer Germany"
-    assert len(out["candidates"]) == 2 and not any(c["verified"] for c in out["candidates"])
-    assert await steps(db, job_id) == ["fallback", "done", "done", "fallback"]
+    assert out["candidates"] == [] and out["reason"] == "not_checked"  # raw search hits are shops and warehouses
+    assert await steps(db, job_id) == ["done", "done", "done", "fallback"]
+    assert not await db.credit_ledger.count_documents({"kind": "usage"})
+
+
+async def test_ai_down_stops_before_the_paid_web_search(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    searched = []
+
+    async def fs(queries, *, company_id, max_results=10):
+        searched.append(queries)
+        return [R("a.de", "x")]
+    monkeypatch.setattr(ls, "search", fs)
+    fake_llm.responses = [LLMProviderError("x")] * 3
+    out = await discover(job_id, company, product, BODY, "tr")
+    # the sector's sample words (towels for any textile) are not this product: no search, no cost
+    assert searched == [] and out["candidates"] == [] and out["reason"] == "not_checked"
+    assert (await steps(db, job_id))[0] == "fallback"
+
+
+async def test_demo_company_keeps_sample_queries(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    company["is_demo_company"] = True
+    patch_search(monkeypatch, [])
+    fake_llm.responses = [LLMProviderError("x")] * 3
+    out = await discover(job_id, company, product, BODY, "tr")
+    assert out["queries"][0] == "pistazien importer Germany" and out["reason"] == "no_results"
+
+
+async def test_judge_reads_sites_in_small_batches(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    results = [R(f"n{i}.de", "Import von Nüssen") for i in range(9)]
+    patch_search(monkeypatch, results)
+    fake_llm.responses = [json.dumps({"queries": ["q"]})] + [
+        json.dumps({"candidates": [J(r["url"]).model_dump() for r in results[i:i + 4]]}) for i in (0, 4, 8)]
+    out = await discover(job_id, company, product, BODY, "tr")
+    assert len(fake_llm.prompts) == 4  # one query call, three small judge calls instead of one slow one
+    assert len(out["candidates"]) == 9 and all(c["verified"] for c in out["candidates"])
+
+
+async def test_one_failed_batch_keeps_the_others(db, fake_llm, monkeypatch):
+    job_id, company, product = await setup(db)
+    results = [R(f"n{i}.de", "Import von Nüssen") for i in range(5)]
+    patch_search(monkeypatch, results)
+    fake_llm.responses = [json.dumps({"queries": ["q"]}),
+                          json.dumps({"candidates": [J(r["url"]).model_dump() for r in results[:4]]}),
+                          LLMProviderError("x"), LLMProviderError("x"), LLMProviderError("x")]
+    out = await discover(job_id, company, product, BODY, "tr")
+    assert len(out["candidates"]) == 4 and out["reason"] is None
+
+
+@pytest.mark.parametrize("domain", ["amazon.ae", "ebay.ie", "etsy.com", "ubuy.com", "www.zauba.com",
+                                    "context.reverso.net", "de.shein.com", "temu.com", "volza.com"])
+def test_marketplaces_and_data_sites_are_never_buyers(domain):
+    assert ls.excluded(domain)
+
+
+def test_real_firm_with_shop_word_is_kept():
+    assert not ls.excluded("kissen-import.de") and not ls.excluded("ebayer-textil.de")
 
 
 async def test_read_sites_appends_contact_page_text(db, fake_llm, monkeypatch):
@@ -146,7 +212,7 @@ async def test_read_sites_appends_contact_page_text(db, fake_llm, monkeypatch):
 
     patch_search(monkeypatch, [R("a.de", "no mail")])
     monkeypatch.setattr(ls, "extract", fe)
-    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    judge_every_page(fake_llm, "no mail")
     out = await discover(job_id, company, product, BODY, "tr")
     assert seen == ["https://a.de/contact", "https://a.de/kontakt", "https://a.de/impressum", "https://a.de/contact-us"]
     assert out["candidates"][0]["email"] == "einkauf@a.de"
@@ -157,10 +223,7 @@ def test_contact_data_in_llm_fields_makes_candidate_unverified():
     r = R("nuss-import.de", f"Impressum. {quote}. Import von Nüssen")
     for field in ("evidence", "fit_reason", "company_name"):
         bad = quote if field == "evidence" else "see www.nuss-import.de or +49 30 1234567"
-        out = build_candidates([r], {r["url"]: J(r["url"], **{field: bad})}, "de")
-        c = out[0]
-        assert not c["verified"] and c["evidence"] == "" and c["fit_reason"] == "" and "@" not in c["company_name"]
-        assert c["company_name"] == "nuss-import.de"
+        assert build_candidates([r], {r["url"]: J(r["url"], **{field: bad})}, "de") == []
 
 
 def test_candidate_gets_labelled_phone():
@@ -179,7 +242,7 @@ async def test_contact_pages_fetched_when_email_but_no_phone(db, fake_llm, monke
 
     patch_search(monkeypatch, [R("a.de", "Schreiben Sie an info@a.de")])
     monkeypatch.setattr(ls, "extract", fe)
-    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    judge_every_page(fake_llm, "Schreiben Sie")
     out = await discover(job_id, company, product, BODY, "tr")
     assert "https://a.de/kontakt" in seen
     assert out["candidates"][0]["phone"] == "+49407654321" and out["candidates"][0]["email"] == "info@a.de"
@@ -207,9 +270,9 @@ def test_fit_orders_verified_candidates():
     assert [c["fit"] for c in out] == [5, 4, 2]
 
 
-def test_unverified_has_no_fit():
+def test_evidence_not_on_the_page_is_dropped():
     r = R("a.de", "nothing here")
-    assert build_candidates([r], {r["url"]: J(r["url"], fit=5)}, "de")[0]["fit"] is None
+    assert build_candidates([r], {r["url"]: J(r["url"], fit=5)}, "de") == []
 
 
 async def test_judge_sees_6000_chars(db, fake_llm, monkeypatch):
@@ -230,9 +293,9 @@ def test_fit_out_of_range_rejected():
 async def test_excluded_domains_skipped(db, fake_llm, monkeypatch):
     job_id, company, product = await setup(db)
     patch_search(monkeypatch, [R("a.de"), R("b.de")])
-    fake_llm.responses = [LLMProviderError("x"), LLMProviderError("x")]
+    fake_llm.responses = [json.dumps({"queries": ["q"]}), json.dumps({"candidates": []})]
     out = await discover(job_id, company, product, BODY, "tr", exclude_domains=["a.de"])
-    assert [c["domain"] for c in out["candidates"]] == ["b.de"]
+    assert "https://b.de/" in fake_llm.prompts[1] and "https://a.de/" not in fake_llm.prompts[1]
     assert out["seen_domains"] == ["a.de", "b.de"]
 
 
